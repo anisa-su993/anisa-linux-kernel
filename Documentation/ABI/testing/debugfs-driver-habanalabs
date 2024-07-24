@@ -232,7 +232,7 @@ Description:    Check and display page fault or access violation mmu errors for
 What:           /sys/kernel/debug/accel/<parent_device>/monitor_dump
 Date:           Mar 2022
 KernelVersion:  5.19
-Contact:        osharabi@habana.ai
+Contact:        oshareabi@habana.ai
 Description:    Allows the root user to dump monitors status from the device's
                 protected config space.
                 This property is a binary blob that contains the result of the
@@ -246,7 +246,7 @@ Description:    Allows the root user to dump monitors status from the device's
 What:           /sys/kernel/debug/accel/<parent_device>/monitor_dump_trig
 Date:           Mar 2022
 KernelVersion:  5.19
-Contact:        osharabi@habana.ai
+Contact:        oshareabi@habana.ai
 Description:    Triggers dump of monitor data. The value to trigger the operation
                 must be 1. Triggering the monitor dump operation initiates dump of
                 current registers values of all monitors.
