@@ -70,7 +70,7 @@ Description:
 		backed by DCD capacity, or the backing extents are untagged.
 
 		Writes are accepted only on dax devices in sparse (DCD)
-		regions; writes to non-sparse devices return -EOPNOTSUPP.
+		regions; on other devices the attribute is read-only.
 		Writing a non-null uuid claims every dax_resource in the
 		parent region whose tag matches the written uuid, consuming
 		any available capacity in each matching resource.  Writing
