@@ -6,6 +6,7 @@
 #include <linux/mutex.h>
 #include <linux/unaligned.h>
 #include <linux/list.h>
+#include <linux/pgtable.h>
 #include <cxlpci.h>
 #include <cxlmem.h>
 #include <cxl.h>
@@ -1337,6 +1338,19 @@ static int stage_pending_extent(struct list_head *pending,
 }
 
 /*
+ * Extents need to be aligned to dax region's mapping granularity.
+ * Use PMD_SIZE, since cxl_dax_region_probe() calls alloc_dax_region() with
+ * PMD_SIZE for the 'align' parameter.
+ */
+static bool cxl_extent_dcd_aligned(const struct cxl_extent *extent)
+{
+	u64 start = le64_to_cpu(extent->start_dpa);
+	u64 len = le64_to_cpu(extent->length);
+
+	return IS_ALIGNED(start, PMD_SIZE) && IS_ALIGNED(len, PMD_SIZE);
+}
+
+/*
  * Move every pending extent whose tag matches @tag onto @group, preserving
  * the order they appear in @pending.
  */
@@ -1409,6 +1423,32 @@ err_discard:
 }
 
 /*
+ * Validate a tag @group before building it.  Returns 0 if the group may be
+ * added, or a negative errno if it must be dropped.
+ */
+static int cxl_validate_group(struct cxl_memdev_state *mds, const uuid_t *tag,
+			      struct list_head *group)
+{
+	struct device *dev = mds->cxlds.dev;
+	struct cxl_extent_list_node *pos;
+
+	/* Alignment gate — drop the group if any member fails */
+	list_for_each_entry(pos, group, list) {
+		if (!cxl_extent_dcd_aligned(&pos->extent)) {
+			dev_warn_ratelimited(dev,
+					     "Tag %pUb: dropping group, extent DPA:%#llx LEN:%#llx not %#llx-aligned\n",
+					     tag,
+					     le64_to_cpu(pos->extent.start_dpa),
+					     le64_to_cpu(pos->extent.length),
+					     (u64)PMD_SIZE);
+			return -EINVAL;
+		}
+	}
+
+	return 0;
+}
+
+/*
  * Online an accepted @group.  The device already counts its extents as the
  * host's, so a group that fails to online goes back with a Release DC.
  */
@@ -1468,6 +1508,11 @@ static int cxl_add_pending(struct cxl_memdev_state *mds,
 			list_move_tail(&first->list, &group);
 		else
 			extract_tag_group(pending, &tag, &group);
+
+		if (cxl_validate_group(mds, &tag, &group)) {
+			drop_extent_group(&group);
+			continue;
+		}
 
 		cnt = cxl_build_tag_group(mds, &tag, &group);
 		if (cnt < 0) {
