@@ -134,6 +134,13 @@ static int cxl_mem_probe(struct device *dev)
 	if (rc)
 		return rc;
 
+	/* A DC event chain still open when the driver detaches goes with it */
+	if (mds) {
+		rc = devm_add_action_or_reset(dev, cxl_drop_dc_chain, mds);
+		if (rc)
+			return rc;
+	}
+
 	rc = devm_cxl_enumerate_ports(cxlmd);
 	if (rc)
 		return rc;
