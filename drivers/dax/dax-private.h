@@ -152,13 +152,15 @@ struct dax_resource_spec {
 };
 
 /*
- * Similar to run_dax(), dax_region_add_resources() is exported but is not
- * intended to be a generic operation outside the dax subsystem.  It is only
- * generic between the dax layer and the dax drivers.
+ * Similar to run_dax(), dax_region_{add,rm}_resources() are exported but are
+ * not intended to be generic operations outside the dax subsystem.  They are
+ * only generic between the dax layer and the dax drivers.
  */
 int dax_region_add_resources(struct dax_region *dax_region,
 			     const struct dax_resource_spec *specs,
 			     unsigned int n, const uuid_t *tag);
+int dax_region_rm_resources(struct dax_region *dax_region,
+			    struct device * const *devs, unsigned int n);
 
 static inline struct dev_dax *to_dev_dax(struct device *dev)
 {
