@@ -795,8 +795,9 @@ the More flag.  A region teardown and a release chain never release the
 same group twice: each waits for the other.
 
 A Forced Capacity Release event means the device has already taken the
-capacity back.  The host can neither agree to it nor refuse it, and
-panics.
+capacity back, and the host can neither agree to it nor refuse it.  It
+is handled like a release: capacity that is not in use is given up and
+acknowledged.  The host panics if the capacity is in use.
 
 A forced release can also go unreported, when the Dynamic Capacity Event
 Log overflows.  After an overflow the host reads the device's extent

@@ -1662,6 +1662,7 @@ static int cxl_queue_group_release(struct cxl_dc_tag_group *group,
  */
 static int cxl_rm_pending(struct cxl_memdev_state *mds)
 {
+	bool forced = mds->dc_chain.event_type == DCD_FORCED_CAPACITY_RELEASE;
 	struct list_head *pending = &mds->dc_chain.pending_extents;
 	struct device *dev = mds->cxlds.dev;
 	struct cxl_extent_list_node *pos, *tmp;
@@ -1699,6 +1700,10 @@ static int cxl_rm_pending(struct cxl_memdev_state *mds)
 
 		rc = cxl_queue_group_release(group, &acks);
 		if (rc < 0) {
+			/* The device has already taken back what is in use */
+			if (forced && rc == -EBUSY)
+				panic("%s: DC capacity forcibly released\n",
+				      dev_name(dev));
 			dev_dbg(dev, "DC release of tag %pUb deferred: %d\n",
 				&group->uuid, rc);
 			continue;
@@ -1794,11 +1799,9 @@ static void cxl_handle_dcd_event_records(struct cxl_memdev_state *mds,
 	switch (event->event_type) {
 	case DCD_ADD_CAPACITY:
 	case DCD_RELEASE_CAPACITY:
+	case DCD_FORCED_CAPACITY_RELEASE:
 		rc = handle_dcd_chain_event(mds, event);
 		break;
-	case DCD_FORCED_CAPACITY_RELEASE:
-		/* Nothing can tell yet whether the capacity was in use */
-		panic("%s: DC capacity forcibly released\n", dev_name(dev));
 	case DCD_REGION_CONFIGURATION_UPDATED:
 		dev_dbg(dev, "Region configuration updated event ignored.\n");
 		rc = 0;
@@ -2519,6 +2522,7 @@ static void cxl_dc_resync(struct cxl_memdev_state *mds)
 	struct range all = { .end = U64_MAX };
 	int retry = CXL_READ_EXTENT_LIST_RETRY;
 	struct device *dev = mds->cxlds.dev;
+	struct cxl_dc_tag_group *group;
 	LIST_HEAD(listed);
 	LIST_HEAD(unused);
 	int rc;
@@ -2534,8 +2538,13 @@ static void cxl_dc_resync(struct cxl_memdev_state *mds)
 
 	if (rc)
 		dev_err(dev, "DC extent list not read after log overflow: %d\n", rc);
-	else if (cxl_unlisted_group(mds, &listed))
-		panic("%s: DC capacity forcibly released\n", dev_name(dev));
+	/* Give up what the device took back; in use, that cannot be done */
+	while (!rc && (group = cxl_unlisted_group(mds, &listed))) {
+		rc = cxl_flush_rm_tag_group(group);
+		if (rc == -EBUSY)
+			panic("%s: DC capacity forcibly released\n",
+			      dev_name(dev));
+	}
 	drop_extent_group(&listed);
 }
 
