@@ -730,9 +730,10 @@ The failure is logged at error level, and the device goes on counting
 that capacity as the host's although the host no longer tracks it.
 Either side can recover it.  The fabric manager's next release of the
 range is acknowledged because the host holds nothing there, the same
-path that cleans up after a host crash.  Or the host reclaims it when
-the region's :code:`dax_region` driver next binds and reads the
-device's extent list, as described below for existing extents.
+path that cleans up after a host crash; a forced release of it needs
+no answer at all.  Or the host reclaims it when the region's
+:code:`dax_region` driver next binds and reads the device's extent
+list, as described below for existing extents.
 
 A chain that cannot be completed is refused as a whole with an empty
 Add Dynamic Capacity Response, so that the device can reclaim the
@@ -810,13 +811,22 @@ release chain never release the same group twice: each waits for the
 other.
 
 A Forced Capacity Release event means the device has already taken the
-capacity back.  The host can neither agree to it nor refuse it, and
-panics.
+capacity back, and the host can neither agree to it nor refuse it.  The
+records only tell the host that its view of the device is stale, so the
+host does not act on them: it reads the device's extent list (Section
+9.13.3), and every extent it holds that the device no longer lists is
+gone.  The group of such an extent is removed from the host without a
+response; the members of that group the device still lists are returned
+with a Release Dynamic Capacity command, since a release of any member
+releases the group.  The region's cached lines are invalidated as for
+any release, but a failure there cannot keep capacity the device no
+longer offers.  The DAX layer refuses to give up only capacity in use;
+a group that cannot be removed panics the host.
 
 A forced release can also go unreported, when the Dynamic Capacity Event
-Log overflows.  After an overflow the host reads the device's extent
-list again (Section 9.13.3) and treats an extent it holds that is no
-longer listed as forcibly released.
+Log overflows.  After an overflow the host drops a chain the lost
+records may have belonged to, then reads the extent list and proceeds
+as above.
 
 Example Configurations
 ======================

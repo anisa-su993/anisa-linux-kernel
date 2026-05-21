@@ -661,26 +661,45 @@ struct cxl_dc_tag_group *cxl_unlisted_group(struct cxl_memdev_state *mds,
 /**
  * cxl_flush_rm_tag_group() - tear a tag group down for a device release
  * @group: the group to release
+ * @forced: the device has already taken the capacity back
  *
- * The caller acknowledges the group to the device as a whole; the group is
- * dropped without a Release DC of its own.
+ * The caller answers the device for the group as a whole; the group is
+ * dropped without a Release DC of its own.  A cooperative release also
+ * fails when the region's cached lines cannot be invalidated, and the
+ * device may retry it; a forced one cannot wait for that and only reports
+ * it.
  *
- * Return: 0 when the group is gone, negative when the caller must leave it
- * intact and let the device retry.
+ * Return: 0 when the group is gone, negative when the DAX layer kept it
+ * (-EBUSY while a member is claimed) or, unforced, the invalidation failed.
  */
-int cxl_flush_rm_tag_group(struct cxl_dc_tag_group *group)
+int cxl_flush_rm_tag_group(struct cxl_dc_tag_group *group, bool forced)
 {
 	int rc;
 
 	/*
 	 * Invalidate CPU caches for the region before releasing the capacity
 	 * back to the device so it cannot reassign the range while stale
-	 * cached data lingers.  On failure do not release: leave the tag
-	 * group intact and let the device retry.
+	 * cached data lingers.
 	 */
 	rc = cxl_region_invalidate_memregion(group->cxlr_dax->cxlr);
-	if (rc)
+	if (rc) {
+		if (!forced)
+			return rc;
+		dev_err(&group->cxlr_dax->dev,
+			"Tag %pUb: cache invalidation failed (%d); the device took the capacity back regardless\n",
+			&group->uuid, rc);
+	}
+
+	rc = cxlr_notify_extent(group, DCD_RELEASE_CAPACITY);
+	if (rc) {
+		/*
+		 * dax layer refused (-EBUSY) or failed (-ENOMEM, etc.).  Do
+		 * not proceed to tear down the tag group — leave its
+		 * dax_resources alive so we do not free them out from under
+		 * live dev_dax ranges.  The device will retry the release.
+		 */
 		return rc;
+	}
 
 	cxl_rm_tag_group(group);
 	return 0;

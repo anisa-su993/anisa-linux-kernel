@@ -1623,6 +1623,38 @@ static int cxl_add_pending(struct cxl_memdev_state *mds,
 	return 0;
 }
 
+/* Stage the members of @group that the device still lists, for a Release DC */
+static int stage_listed_members(struct cxl_dc_tag_group *group,
+				struct list_head *listed,
+				struct list_head *acks)
+{
+	struct cxl_extent_list_node *pos;
+	struct cxl_dc_extent *dc_extent;
+	LIST_HEAD(members);
+	unsigned long idx;
+	int cnt = 0, rc;
+
+	xa_for_each(&group->dc_extents, idx, dc_extent) {
+		struct range *r = &dc_extent->dpa_range;
+
+		list_for_each_entry(pos, listed, list)
+			if (le64_to_cpu(pos->extent.start_dpa) == r->start &&
+			    le64_to_cpu(pos->extent.length) == range_len(r))
+				break;
+		if (list_entry_is_head(pos, listed, list))
+			continue;
+		rc = stage_release_ack(&members, r);
+		if (rc) {
+			drop_extent_group(&members);
+			return rc;
+		}
+		cnt++;
+	}
+
+	list_splice_tail(&members, acks);
+	return cnt;
+}
+
 /*
  * Tear @group down and queue every member on @acks.  Members are queued
  * before cxl_rm_tag_group() frees them; on failure nothing is queued and the
@@ -1638,7 +1670,7 @@ static int cxl_queue_group_release(struct cxl_dc_tag_group *group,
 	if (cnt < 0)
 		return cnt;
 
-	rc = cxl_flush_rm_tag_group(group);
+	rc = cxl_flush_rm_tag_group(group, false);
 	if (rc) {
 		drop_extent_group(&members);
 		return rc;
@@ -1692,6 +1724,8 @@ static int count_release_acks(struct cxl_memdev_state *mds,
  * it outgrows the mailbox payload), allocated before the first teardown:
  * the groups are gone by then, so only the device can still refuse it.
  */
+static void __cxl_dc_resync(struct cxl_memdev_state *mds);
+
 static int cxl_rm_pending(struct cxl_memdev_state *mds)
 {
 	struct list_head *pending = &mds->dc_chain.pending_extents;
@@ -1815,8 +1849,16 @@ static int handle_dcd_chain_event(struct cxl_memdev_state *mds,
 		guard(rwsem_read)(&cxl_rwsem.dpa);
 		/* Fresh add events: extents are not yet accepted (not existing). */
 		rc = cxl_add_pending(mds, &chain->pending_extents, false);
-	} else {
+	} else if (event->event_type == DCD_RELEASE_CAPACITY) {
 		rc = cxl_rm_pending(mds);
+	} else {
+		/*
+		 * Forced: the device has taken the capacity back and wants
+		 * none of it returned.  Its extent list, not these records,
+		 * says what the host lost.
+		 */
+		__cxl_dc_resync(mds);
+		rc = 0;
 	}
 	clear_pending_extents(mds);
 	return rc;
@@ -1841,10 +1883,9 @@ static void cxl_handle_dcd_event_records(struct cxl_memdev_state *mds,
 	switch (event->event_type) {
 	case DCD_ADD_CAPACITY:
 	case DCD_RELEASE_CAPACITY:
+	case DCD_FORCED_CAPACITY_RELEASE:
 		rc = handle_dcd_chain_event(mds, event);
 		break;
-	case DCD_FORCED_CAPACITY_RELEASE:
-		panic("%s: DC capacity forcibly released\n", dev_name(dev));
 	case DCD_REGION_CONFIGURATION_UPDATED:
 		dev_dbg(dev, "Region configuration updated event ignored.\n");
 		rc = 0;
@@ -2573,28 +2614,23 @@ int cxl_process_extent_list(struct cxl_dax_region *cxlr_dax)
 }
 
 /*
- * Records were lost to a DC event log overflow (CXL r4.0 9.13.3).  A lost
- * add is still pending on the device and a lost release is still listed, so
- * only a forced removal changes what the host may use: capacity the host
- * holds that the device no longer lists.
+ * Capacity the device no longer lists is gone: give up every group that lost
+ * a member and return the members the device still lists, since the host
+ * releases a group whole.  Capacity in use cannot be given up: panic.
+ * Runs for a Forced Capacity Release chain and after a DC event log
+ * overflow, under the memdev device lock and the chain lock.
  */
-static void cxl_dc_resync(struct cxl_memdev_state *mds)
+static void __cxl_dc_resync(struct cxl_memdev_state *mds)
 {
 	struct range all = { .end = U64_MAX };
 	int retry = CXL_READ_EXTENT_LIST_RETRY;
 	struct device *dev = mds->cxlds.dev;
+	struct cxl_dc_tag_group *group;
 	LIST_HEAD(listed);
 	LIST_HEAD(unused);
 	int rc;
 
-	guard(device)(&mds->cxlds.cxlmd->dev);
-	guard(mutex)(&mds->dc_chain.lock);
-
-	/* The lost records may be the rest of an open chain: drop it too */
-	if (!list_empty(&mds->dc_chain.pending_extents) ||
-	    mds->dc_chain.discard)
-		cxl_dc_chain_abort(mds);
-
+	lockdep_assert_held(&mds->dc_chain.lock);
 	guard(rwsem_read)(&cxl_rwsem.region);
 
 	do {
@@ -2602,11 +2638,51 @@ static void cxl_dc_resync(struct cxl_memdev_state *mds)
 		rc = cxl_read_extent_list(mds, &all, &listed, &unused);
 	} while (rc == -EAGAIN && --retry);
 
-	if (rc)
-		dev_err(dev, "DC extent list not read after log overflow: %d\n", rc);
-	else if (cxl_unlisted_group(mds, &listed))
-		panic("%s: DC capacity forcibly released\n", dev_name(dev));
+	if (rc) {
+		dev_err(dev, "DC extent list not read: %d\n", rc);
+		goto out;
+	}
+
+	while ((group = cxl_unlisted_group(mds, &listed))) {
+		LIST_HEAD(acks);
+		uuid_t tag;
+		int cnt;
+
+		/* Stage first: the flush frees @group */
+		uuid_copy(&tag, &group->uuid);
+		cnt = stage_listed_members(group, &listed, &acks);
+		if (cxl_flush_rm_tag_group(group, true))
+			panic("%s: DC capacity forcibly released\n",
+			      dev_name(dev));
+		rc = cnt < 0 ? cnt : 0;
+		if (!rc && !list_empty(&acks))
+			rc = cxl_send_dc_response(mds, CXL_MBOX_OP_RELEASE_DC,
+						  &acks);
+		if (rc)
+			dev_err(dev,
+				"Tag %pUb: failed to release (%d); capacity stays assigned to the host\n",
+				&tag, rc);
+		drop_extent_group(&acks);
+	}
+out:
 	drop_extent_group(&listed);
+}
+
+/*
+ * Records were lost to a DC event log overflow (CXL r4.0 9.13.3).  A lost
+ * add is still pending on the device and a lost release is still listed, so
+ * only a forced removal changes what the host may use.  An open chain may
+ * have lost its remaining records: drop it.
+ */
+static void cxl_dc_resync(struct cxl_memdev_state *mds)
+{
+	guard(device)(&mds->cxlds.cxlmd->dev);
+	guard(mutex)(&mds->dc_chain.lock);
+
+	if (!list_empty(&mds->dc_chain.pending_extents) ||
+	    mds->dc_chain.discard)
+		cxl_dc_chain_abort(mds);
+	__cxl_dc_resync(mds);
 }
 
 int cxl_get_dirty_count(struct cxl_memdev_state *mds, u32 *count)
