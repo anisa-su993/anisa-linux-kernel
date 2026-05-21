@@ -90,6 +90,7 @@ struct cxl_dc_tag_group *cxl_unlisted_group(struct cxl_memdev_state *mds,
 int cxl_flush_rm_tag_group(struct cxl_dc_tag_group *group);
 int cxl_online_tag_group(struct cxl_dc_tag_group *group);
 void cxl_rm_tag_group(struct cxl_dc_tag_group *group);
+int cxlr_notify_extent(struct cxl_dc_tag_group *group, enum dc_event event);
 #else
 static inline u64 cxl_dpa_to_hpa(struct cxl_region *cxlr,
 				 const struct cxl_memdev *cxlmd, u64 dpa)
@@ -129,6 +130,12 @@ static inline int cxl_online_tag_group(struct cxl_dc_tag_group *group)
 }
 
 static inline void cxl_rm_tag_group(struct cxl_dc_tag_group *group) { }
+
+static inline int cxlr_notify_extent(struct cxl_dc_tag_group *group,
+				     enum dc_event event)
+{
+	return 0;
+}
 
 static inline
 struct cxl_region *cxl_dpa_to_region(const struct cxl_memdev *cxlmd, u64 dpa,
