@@ -6,6 +6,7 @@
 #include <linux/mutex.h>
 #include <linux/unaligned.h>
 #include <linux/list.h>
+#include <linux/list_sort.h>
 #include <linux/pgtable.h>
 #include <cxlpci.h>
 #include <cxlmem.h>
@@ -1351,6 +1352,29 @@ static bool cxl_extent_dcd_aligned(const struct cxl_extent *extent)
 }
 
 /*
+ * Compare two extents by shared_extn_seq (ascending).  list_sort is
+ * stable, so extents with equal keys keep their arrival order from
+ * stage_pending_extent()'s list_add_tail().
+ */
+static int extent_seq_compare(void *priv,
+			      const struct list_head *a,
+			      const struct list_head *b)
+{
+	const struct cxl_extent_list_node *ea =
+		list_entry(a, struct cxl_extent_list_node, list);
+	const struct cxl_extent_list_node *eb =
+		list_entry(b, struct cxl_extent_list_node, list);
+	u16 sa = le16_to_cpu(ea->extent.shared_extn_seq);
+	u16 sb = le16_to_cpu(eb->extent.shared_extn_seq);
+
+	if (sa < sb)
+		return -1;
+	if (sa > sb)
+		return 1;
+	return 0;
+}
+
+/*
  * Move every pending extent whose tag matches @tag onto @group, preserving
  * the order they appear in @pending.
  */
@@ -1508,6 +1532,13 @@ static int cxl_add_pending(struct cxl_memdev_state *mds,
 			list_move_tail(&first->list, &group);
 		else
 			extract_tag_group(pending, &tag, &group);
+
+		/*
+		 * Only a shareable allocation carries a meaningful per-extent
+		 * shared_extn_seq; order those by it.  For non-shareable
+		 * groups, the stable sort maintains arrival order.
+		 */
+		list_sort(NULL, &group, extent_seq_compare);
 
 		if (cxl_validate_group(mds, &tag, &group)) {
 			drop_extent_group(&group);
