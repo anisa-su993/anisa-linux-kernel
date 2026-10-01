@@ -217,6 +217,11 @@ static int fsdev_open(struct inode *inode, struct file *filp)
 	struct dax_device *dax_dev = inode_dax(inode);
 	struct dev_dax *dev_dax = dax_get_private(dax_dev);
 
+	/* The device drops writes to read-only capacity; fail loudly instead */
+	if ((filp->f_mode & FMODE_WRITE) &&
+	    (dev_dax->region->res.flags & IORESOURCE_DAX_READONLY))
+		return -EROFS;
+
 	filp->private_data = dev_dax;
 
 	return 0;
