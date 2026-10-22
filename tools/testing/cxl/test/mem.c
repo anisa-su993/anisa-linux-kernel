@@ -2404,12 +2404,6 @@ static int cxl_mock_mem_probe(struct platform_device *pdev)
 	if (rc)
 		return rc;
 
-	/*
-	 * cxl_walk_cel() forces DCD off until the dax plumbing lands; the
-	 * mock devices are the one place the extent handling can be
-	 * exercised before then, so enable it for them here.
-	 */
-	mds->dcd_supported = true;
 	if (cxl_dcd_supported(mds))
 		cxl_configure_dcd(mds, &range_info);
 
