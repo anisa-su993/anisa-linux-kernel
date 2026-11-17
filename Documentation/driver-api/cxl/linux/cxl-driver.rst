@@ -698,7 +698,8 @@ is dropped if any of its extents breaks one of these rules:
   Number of each extent (Table 8-230).  The sequence numbers of a
   shareable group must be exactly 0, 1, ..., n-1.  An extent on a
   non-shareable partition must carry 0, and its group keeps the order
-  in which the extents arrived.
+  in which the extents arrived.  The DAX layer sees the same dense
+  0..n-1 order in both cases.
 * `Alignment`: the host physical address the extent maps to, and its
   length, must be aligned to :code:`PMD_SIZE`, the alignment the DAX
   region is created with.
@@ -714,9 +715,17 @@ of the response is rejected.  Only then are the accepted groups put
 online: a tagged group becomes a :code:`tag_groupX.Y` child of the
 :code:`dax_region` device and each of its extents an :code:`extentX.Y`
 child of the group, while an untagged extent is an :code:`extentX.Y`
-child of the :code:`dax_region` itself.  A group that fails to come
-online is by then the host's, and is returned with a Release Dynamic
-Capacity command rather than left pending on the device.
+child of the :code:`dax_region` itself.  The DAX layer is told of each
+group as it comes online.  A group that fails to come online, or that
+the DAX layer refuses, is by then the host's, and is returned with a
+Release Dynamic Capacity command rather than left pending on the
+device.  A :code:`tag_groupX.Y` device reports its tag as :code:`uuid`
+and the total :code:`size` of its extents.
+
+Each extent becomes one :code:`dax_resource` on the DAX side, and a
+tagged DAX device is built by claiming every :code:`dax_resource` that
+carries the tag.  See :doc:`dax-driver` for how accepted extents become
+DAX devices.
 
 One rule is checked as a group comes online: a non-null tag may be
 online only once on the host, across all regions and memdevs.  The spec
@@ -788,10 +797,11 @@ name (an FM mistake or firmware bug) are returned with it.  Each extent
 of a closed chain is handled as follows:
 
 * An extent that names an extent the host holds releases that extent's
-  group: the region's cached lines are invalidated and the group's
-  devices are removed.  If the invalidation fails the group is left out
-  of the response, so the host keeps the capacity and the device may
-  retry.
+  group: the region's cached lines are invalidated, the DAX layer is
+  asked to let the capacity go, and the group's devices are removed.
+  If the invalidation fails, or the DAX layer refuses because the
+  capacity is still in use, the group is left out of the response, so
+  the host keeps the capacity and the device may retry.
 * An extent that overlaps nothing the host holds is acknowledged, so
   the device knows the host is not using it (for example, an extent
   left over from a host crash that has not yet been reclaimed).
