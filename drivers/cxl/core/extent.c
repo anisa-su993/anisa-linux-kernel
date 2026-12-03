@@ -467,6 +467,38 @@ int cxl_resolve_extent(struct cxl_memdev_state *mds, struct cxl_extent *extent,
 	return -ENXIO;
 }
 
+/*
+ * First online group of @mds with an extent missing from @listed, the
+ * device's extent list, or NULL.
+ */
+struct cxl_dc_tag_group *cxl_unlisted_group(struct cxl_memdev_state *mds,
+					    struct list_head *listed)
+{
+	struct cxl_extent_list_node *pos;
+	struct cxl_dc_extent *dc_extent;
+	struct cxl_dc_tag_group *group;
+	unsigned long idx;
+
+	lockdep_assert_held(&cxl_rwsem.region);
+
+	guard(mutex)(&cxl_dc_group_lock);
+	list_for_each_entry(group, &cxl_dc_groups, node) {
+		if (cxled_to_mds(group->cxlr_dax->cxled) != mds)
+			continue;
+		xa_for_each(&group->dc_extents, idx, dc_extent) {
+			struct range *r = &dc_extent->dpa_range;
+
+			list_for_each_entry(pos, listed, list)
+				if (le64_to_cpu(pos->extent.start_dpa) == r->start &&
+				    le64_to_cpu(pos->extent.length) == range_len(r))
+					break;
+			if (list_entry_is_head(pos, listed, list))
+				return group;
+		}
+	}
+	return NULL;
+}
+
 /**
  * cxl_flush_rm_tag_group() - tear a tag group down for a device release
  * @group: the group to release

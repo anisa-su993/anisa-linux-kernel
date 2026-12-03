@@ -798,6 +798,11 @@ A Forced Capacity Release event means the device has already taken the
 capacity back.  The host can neither agree to it nor refuse it, and
 panics.
 
+A forced release can also go unreported, when the Dynamic Capacity Event
+Log overflows.  After an overflow the host reads the device's extent
+list again (Section 9.13.3) and treats an extent it holds that is no
+longer listed as forcibly released.
+
 Example Configurations
 ======================
 .. toctree::
