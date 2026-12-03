@@ -81,6 +81,8 @@ int cxl_add_extent(struct cxl_memdev_state *mds, struct cxl_extent *extent,
 		   u16 seq_num, bool existing);
 int cxl_resolve_extent(struct cxl_memdev_state *mds, struct cxl_extent *extent,
 		       struct cxl_dc_tag_group **groupp);
+struct cxl_dc_tag_group *cxl_unlisted_group(struct cxl_memdev_state *mds,
+					    struct list_head *listed);
 int cxl_flush_rm_tag_group(struct cxl_dc_tag_group *group);
 int cxl_online_tag_group(struct cxl_dc_tag_group *group);
 void cxl_rm_tag_group(struct cxl_dc_tag_group *group);
@@ -104,6 +106,12 @@ static inline int cxl_resolve_extent(struct cxl_memdev_state *mds,
 {
 	*groupp = NULL;
 	return -ENXIO;
+}
+
+static inline struct cxl_dc_tag_group *
+cxl_unlisted_group(struct cxl_memdev_state *mds, struct list_head *listed)
+{
+	return NULL;
 }
 
 static inline int cxl_flush_rm_tag_group(struct cxl_dc_tag_group *group)
