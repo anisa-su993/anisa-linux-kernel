@@ -1,0 +1,4 @@
+3. The release functions are renamed for what they do:
+   cxl_queue_group_release() and cxl_flush_rm_tag_group() here,
+   cxl_send_group_release() and cxl_rm_tag_group() in the Add Capacity
+   patch (Alison Schofield).

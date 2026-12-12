@@ -1,0 +1,2 @@
+4. cxl_send_dc_response() returns -ENOMEM when its empty fallback
+   refused extents the caller accepted (Sashiko).

@@ -1,0 +1,2 @@
+untagged claim).  The attribute is read-only (0444) on non-DC dax
+devices, so a write to it fails at open with EACCES.

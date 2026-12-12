@@ -1,0 +1,172 @@
+[   27.222145] cxl_core:cxl_detach_ep:1631: cxl_mem mem0: disconnect mem0 from port1
+[   28.259693] cxl_core:cxl_map_regblock:441: cxl_pci 0000:0d:00.0: Mapped CXL Memory Device resource 0x00000000fe800000
+[   28.259793] cxl_core:cxl_probe_device_regs:148: cxl_pci 0000:0d:00.0: found Status capability (0x80)
+[   28.259810] cxl_core:cxl_probe_device_regs:152: cxl_pci 0000:0d:00.0: found Mailbox capability (0x88)
+[   28.259821] cxl_core:cxl_probe_device_regs:159: cxl_pci 0000:0d:00.0: found Memory Device capability (0x1a8)
+[   28.259832] cxl_core:cxl_probe_regs:476: cxl_pci 0000:0d:00.0: Probing device registers...
+[   28.259972] cxl_core:cxl_map_regblock:441: cxl_pci 0000:0d:00.0: Mapped CXL Memory Device resource 0x00000000fe840000
+[   28.259991] cxl_core:cxl_probe_component_regs:91: cxl_pci 0000:0d:00.0: found RAS capability (0x80)
+[   28.260002] cxl_core:cxl_probe_component_regs:97: cxl_pci 0000:0d:00.0: Unknown CM cap ID: 4 (0xd8)
+[   28.260013] cxl_core:cxl_probe_component_regs:82: cxl_pci 0000:0d:00.0: found HDM decoder capability (0x128)
+[   28.260023] cxl_core:cxl_probe_regs:462: cxl_pci 0000:0d:00.0: Set up component registers
+[   28.263685] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   28.263714] cxl_pci:cxl_pci_setup_mailbox:444: cxl_pci 0000:0d:00.0: Mailbox payload sized 256
+[   28.264945] cxl_pci:cxl_pci_setup_mailbox:460: cxl_pci 0000:0d:00.0: Mailbox interrupts enabled
+[   28.265018] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x0400
+[   28.265038] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   28.265057] cxl_core:cxl_enumerate_cmds:903: cxl_pci 0000:0d:00.0: Found LOG type 0da9c0b5-bf41-4b78-8f79-96b1623b3f17 of size 156
+[   28.265079] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x0401
+[   28.265090] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   28.265113] cxl_core:cxl_walk_cel:826: cxl_pci 0000:0d:00.0: Opcode 0x0005 unsupported by driver
+[   28.265123] cxl_core:cxl_walk_cel:826: cxl_pci 0000:0d:00.0: Opcode 0x0100 unsupported by driver
+[   28.265134] cxl_core:cxl_walk_cel:826: cxl_pci 0000:0d:00.0: Opcode 0x0101 unsupported by driver
+[   28.265147] cxl_core:cxl_walk_cel:826: cxl_pci 0000:0d:00.0: Opcode 0x0102 unsupported by driver
+[   28.265160] cxl_core:cxl_walk_cel:826: cxl_pci 0000:0d:00.0: Opcode 0x0103 unsupported by driver
+[   28.265174] cxl_core:cxl_walk_cel:826: cxl_pci 0000:0d:00.0: Opcode 0x0200 enabled
+[   28.265189] cxl_core:cxl_walk_cel:826: cxl_pci 0000:0d:00.0: Opcode 0x0201 unsupported by driver
+[   28.265203] cxl_core:cxl_walk_cel:826: cxl_pci 0000:0d:00.0: Opcode 0x0202 unsupported by driver
+[   28.265216] cxl_core:cxl_walk_cel:826: cxl_pci 0000:0d:00.0: Opcode 0x0300 enabled
+[   28.265229] cxl_core:cxl_walk_cel:826: cxl_pci 0000:0d:00.0: Opcode 0x0301 unsupported by driver
+[   28.265242] cxl_core:cxl_walk_cel:826: cxl_pci 0000:0d:00.0: Opcode 0x0400 enabled
+[   28.265255] cxl_core:cxl_walk_cel:826: cxl_pci 0000:0d:00.0: Opcode 0x0401 enabled
+[   28.265269] cxl_core:cxl_walk_cel:826: cxl_pci 0000:0d:00.0: Opcode 0x0402 enabled
+[   28.265282] cxl_core:cxl_walk_cel:826: cxl_pci 0000:0d:00.0: Opcode 0x0403 enabled
+[   28.265296] cxl_core:cxl_walk_cel:826: cxl_pci 0000:0d:00.0: Opcode 0x0404 unsupported by driver
+[   28.265311] cxl_core:cxl_walk_cel:826: cxl_pci 0000:0d:00.0: Opcode 0x0500 enabled
+[   28.265496] cxl_core:cxl_walk_cel:826: cxl_pci 0000:0d:00.0: Opcode 0x0501 enabled
+[   28.265520] cxl_core:cxl_walk_cel:826: cxl_pci 0000:0d:00.0: Opcode 0x0502 enabled
+[   28.265535] cxl_core:cxl_walk_cel:826: cxl_pci 0000:0d:00.0: Opcode 0x0600 unsupported by driver
+[   28.265549] cxl_core:cxl_walk_cel:826: cxl_pci 0000:0d:00.0: Opcode 0x4000 enabled
+[   28.265564] cxl_core:cxl_walk_cel:826: cxl_pci 0000:0d:00.0: Opcode 0x4100 enabled
+[   28.265577] cxl_core:cxl_walk_cel:826: cxl_pci 0000:0d:00.0: Opcode 0x4102 enabled
+[   28.265589] cxl_core:cxl_walk_cel:826: cxl_pci 0000:0d:00.0: Opcode 0x4103 enabled
+[   28.265598] cxl_core:cxl_walk_cel:826: cxl_pci 0000:0d:00.0: Opcode 0x4201 enabled
+[   28.265607] cxl_core:cxl_walk_cel:826: cxl_pci 0000:0d:00.0: Opcode 0x4202 enabled
+[   28.265617] cxl_core:cxl_walk_cel:826: cxl_pci 0000:0d:00.0: Opcode 0x4300 enabled
+[   28.265626] cxl_core:cxl_walk_cel:826: cxl_pci 0000:0d:00.0: Opcode 0x4301 enabled
+[   28.265636] cxl_core:cxl_walk_cel:826: cxl_pci 0000:0d:00.0: Opcode 0x4302 enabled
+[   28.265646] cxl_core:cxl_walk_cel:826: cxl_pci 0000:0d:00.0: Opcode 0x4303 enabled
+[   28.265655] cxl_core:cxl_walk_cel:826: cxl_pci 0000:0d:00.0: Opcode 0x4304 enabled
+[   28.265664] cxl_core:cxl_walk_cel:826: cxl_pci 0000:0d:00.0: Opcode 0x4305 enabled
+[   28.265673] cxl_core:cxl_walk_cel:826: cxl_pci 0000:0d:00.0: Opcode 0x4400 enabled
+[   28.265683] cxl_core:cxl_walk_cel:826: cxl_pci 0000:0d:00.0: Opcode 0x4402 enabled
+[   28.265692] cxl_core:cxl_walk_cel:826: cxl_pci 0000:0d:00.0: Opcode 0x4500 enabled
+[   28.265701] cxl_core:cxl_walk_cel:826: cxl_pci 0000:0d:00.0: Opcode 0x4800 enabled
+[   28.265710] cxl_core:cxl_walk_cel:826: cxl_pci 0000:0d:00.0: Opcode 0x4801 enabled
+[   28.265719] cxl_core:cxl_walk_cel:826: cxl_pci 0000:0d:00.0: Opcode 0x4802 enabled
+[   28.265728] cxl_core:cxl_walk_cel:826: cxl_pci 0000:0d:00.0: Opcode 0x4803 enabled
+[   28.265765] cxl_core:cxl_walk_cel:826: cxl_pci 0000:0d:00.0: Opcode 0x5500 unsupported by driver
+[   28.265815] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x0301
+[   28.265843] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   28.265890] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x4000
+[   28.265929] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   28.266136] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x4800
+[   28.266203] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   28.266496] cxl_core:cxl_get_dc_config:2218: cxl_pci 0000:0d:00.0: Read 5/8 DC partitions
+[   28.266632] cxl_core:cxl_dc_check:2168: cxl_pci 0000:0d:00.0: DC partition 0 start 0xa0000000 size 0x20000000 blk_size: 0x200000
+[   28.266702] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x4800
+[   28.266760] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   28.267065] cxl_core:cxl_get_dc_config:2218: cxl_pci 0000:0d:00.0: Read 3/8 DC partitions
+[   28.267078] cxl_core:cxl_dev_dc_identify:2314: cxl_pci 0000:0d:00.0: Returning partition 0 0xa0000000 size 0x20000000
+[   28.267093] cxl_core:cxl_configure_dcd:778: cxl_pci 0000:0d:00.0: Adding dynamic ram partition; 0xa0000000 size 0x20000000
+[   28.267111] cxl_core:add_dpa_res:468: cxl_pci 0000:0d:00.0: DPA(ram): [mem 0x00000000-0x7fffffff flags 0x200]
+[   28.267133] cxl_core:add_dpa_res:468: cxl_pci 0000:0d:00.0: DPA(pmem): [mem 0x80000000-0x9fffffff flags 0x200]
+[   28.267154] cxl_core:add_dpa_res:468: cxl_pci 0000:0d:00.0: DPA(dynamic_ram_1): [mem 0xa0000000-0xbfffffff flags 0x200]
+[   28.267184] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x0500
+[   28.267214] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   28.267323] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x0500
+[   28.267577] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   28.268104] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x0500
+[   28.268171] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   28.269563] cxl_core:devm_cxl_enumerate_ports:1967: cxl_mem mem0: scan: iter: mem0 dport_dev: 0000:0c:00.0 parent: pci0000:0c
+[   28.269603] cxl_core:devm_cxl_enumerate_ports:1973: cxl_mem mem0: found already registered port port1:pci0000:0c
+[   28.269883] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x4204
+[   28.269915] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   28.269949] cxl_pci:__cxl_pci_mbox_send_cmd:347: cxl_pci 0000:0d:00.0: Mailbox operation had an error: cmd is not supported
+[   28.269964] cxl_nvdimm pmem0: GPF: could not set dirty shutdown state
+[   28.270019] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x4500
+[   28.270059] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   28.270080] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x4500
+[   28.270136] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   28.273074] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x4500
+[   28.273112] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   28.275683] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x4102
+[   28.275779] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   28.276251] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x4102
+[   28.276279] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   28.276715] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x4102
+[   28.276732] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   28.278252] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x4102
+[   28.278293] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   28.278590] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x4102
+[   28.278618] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   28.278708] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x4102
+[   28.278770] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   28.279193] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x4102
+[   28.279207] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   28.279645] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x4102
+[   28.279662] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   28.280147] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x4102
+[   28.280192] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   28.280560] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x4102
+[   28.280597] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   28.280968] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x4102
+[   28.281024] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   28.281859] cxl_core:cxl_bus_probe:2412: cxl_nvdimm pmem0: probe: 0
+[   28.281970] cxl_core:devm_cxl_add_nvdimm:298: cxl_mem mem0: register pmem0
+[   28.282038] cxl_core:cxl_port_alloc:799: cxl_mem mem0: host-bridge: pci0000:0c
+[   28.288273] cxl_core:cxl_cdat_get_length:487: cxl_port endpoint2: CDAT length 1456
+[   28.327604] cxl_core:cxl_port_perf_data_calculate:216: cxl_port endpoint2: Failed to retrieve ep perf coordinates.
+[   28.327647] cxl_core:cxl_endpoint_parse_cdat:499: cxl_port endpoint2: Failed to do perf coord calculations.
+[   28.327666] cxl_core:cxl_memdev_apply_dsmas:354: cxl_pci 0000:0d:00.0: no partition for dsmas dpa: [range 0x00000000c0000000-0x00000000dfffffff]
+[   28.327687] cxl_core:cxl_memdev_apply_dsmas:354: cxl_pci 0000:0d:00.0: no partition for dsmas dpa: [range 0x00000000e0000000-0x00000000ffffffff]
+[   28.327698] cxl_core:cxl_memdev_apply_dsmas:354: cxl_pci 0000:0d:00.0: no partition for dsmas dpa: [range 0x0000000100000000-0x000000011fffffff]
+[   28.327710] cxl_core:cxl_memdev_apply_dsmas:354: cxl_pci 0000:0d:00.0: no partition for dsmas dpa: [range 0x0000000120000000-0x000000013fffffff]
+[   28.327721] cxl_core:cxl_memdev_apply_dsmas:354: cxl_pci 0000:0d:00.0: no partition for dsmas dpa: [range 0x0000000140000000-0x000000015fffffff]
+[   28.327732] cxl_core:cxl_memdev_apply_dsmas:354: cxl_pci 0000:0d:00.0: no partition for dsmas dpa: [range 0x0000000160000000-0x000000017fffffff]
+[   28.327780] cxl_core:cxl_memdev_apply_dsmas:354: cxl_pci 0000:0d:00.0: no partition for dsmas dpa: [range 0x0000000180000000-0x000000019fffffff]
+[   28.348609] cxl_core:init_hdm_decoder:1140: cxl_port endpoint2: decoder2.0: range: 0x0-0xffffffffffffffff iw: 1 ig: 256
+[   28.349017] cxl_core:add_hdm_decoder:40: cxl_mem mem0: decoder2.0 added to endpoint2
+[   28.349050] cxl_core:init_hdm_decoder:1140: cxl_port endpoint2: decoder2.1: range: 0x0-0xffffffffffffffff iw: 1 ig: 256
+[   28.349177] cxl_core:add_hdm_decoder:40: cxl_mem mem0: decoder2.1 added to endpoint2
+[   28.349196] cxl_core:init_hdm_decoder:1140: cxl_port endpoint2: decoder2.2: range: 0x0-0xffffffffffffffff iw: 1 ig: 256
+[   28.349302] cxl_core:add_hdm_decoder:40: cxl_mem mem0: decoder2.2 added to endpoint2
+[   28.349502] cxl_core:init_hdm_decoder:1140: cxl_port endpoint2: decoder2.3: range: 0x0-0xffffffffffffffff iw: 1 ig: 256
+[   28.349640] cxl_core:add_hdm_decoder:40: cxl_mem mem0: decoder2.3 added to endpoint2
+[   28.349664] cxl_core:cxl_bus_probe:2412: cxl_port endpoint2: probe: 0
+[   28.349875] cxl_core:devm_cxl_add_port:1014: cxl_mem mem0: endpoint2 added to port1
+[   28.349900] cxl_core:cxl_bus_probe:2412: cxl_mem mem0: probe: 0
+[   28.352158] cxl_pci:cxl_pci_probe:1030: cxl_pci 0000:0d:00.0: No CXL FWCTL setup
+[   28.352206] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x0102
+[   28.352229] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   28.352256] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x0103
+[   28.352269] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   28.352284] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x0102
+[   28.352298] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   28.366781] cxl_core:cxl_mem_get_event_records:1894: cxl_pci 0000:0d:00.0: Reading event logs: 1f
+[   28.366847] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x0100
+[   28.366868] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   28.366891] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x0100
+[   28.366902] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   28.366927] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x0100
+[   28.366940] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   28.366955] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x0100
+[   28.366965] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   28.367031] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x0100
+[   28.367045] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   28.367060] cxl_pci:cxl_event_config:801: cxl_pci 0000:0d:00.0: Event config : OS DCD supported
+[   31.982716] cxl_core:cxl_region_can_probe:4168: cxl_region region0: config state: 0
+[   31.982868] cxl_core:cxl_bus_probe:2412: cxl_region region0: probe: -6
+[   31.983122] cxl_core:devm_cxl_add_region:2805: cxl_acpi ACPI0017:00: decoder0.0: created region0
+[   32.144046] cxl_core:cxl_port_attach_region:1302: cxl region0: mem0:endpoint2 decoder2.0 add: mem0:decoder2.0 @ 0 next: none nr_eps: 1 nr_targets: 1
+[   32.145834] cxl_core:cxl_port_attach_region:1302: cxl region0: pci0000:0c:port1 decoder1.0 add: mem0:decoder2.0 @ 0 next: mem0 nr_eps: 1 nr_targets: 1
+[   32.147101] cxl_core:cxl_port_setup_targets:1621: cxl region0: pci0000:0c:port1 iw: 1 ig: 256
+[   32.147308] cxl_core:cxl_port_setup_targets:1646: cxl region0: pci0000:0c:port1 target[0] = 0000:0c:00.0 for mem0:decoder2.0 @ 0
+[   32.149193] cxl_core:cxl_calc_interleave_pos:2025: cxl_mem mem0: decoder:decoder2.0 parent:0000:0d:00.0 port:endpoint2 range:0x190000000-0x1afffffff pos:0
+[   32.159507] cxl region0: Bypassing cpu_cache_invalidate_memregion() for testing!
+[   32.162980] cxl_core:devm_cxl_add_dax_region:192: cxl_region region0: region0: register dax_region0
+[   32.163037] cxl_core:cxl_bus_probe:2412: cxl_region region0: probe: 0
+[   32.164991] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x4801
+[   32.165023] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   32.165129] cxl_core:cxl_read_extent_list:2391: cxl_pci 0000:0d:00.0: Got extent list 0-0 of 0 generation Num:0
+[   32.175522] cxl_core:cxl_bus_probe:2412: cxl_dax_region dax_region0: probe: 0

@@ -1,0 +1,3 @@
+region to the device with a Release DC and removes it. A teardown
+cannot be refused, so a failed invalidation is reported and the groups
+are returned all the same.

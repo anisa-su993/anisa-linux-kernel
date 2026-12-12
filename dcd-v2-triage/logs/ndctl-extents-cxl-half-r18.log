@@ -1,0 +1,2272 @@
+TEST: non-shareable bus:root0 decoder:decoder0.0 mem:mem2 device:cxl_mem.4 size:536870912
+TEST: shareable     bus:root0 decoder:decoder0.0 mem:mem3 device:cxl_mem.0 size:536870912
+
+Test: pre-existing extents (untagged + tagged)
+
+
+Test: untagged extents in one More-chain are independent, not one group
+
+
+Test: shared extent inject on shareable partition
+
+
+Test: shareable extents with seq gap (0,2) are refused
+
+
+Test: cross-More uniqueness drops second event with same tag
+
+
+Test: misaligned extent drops the group
+
+
+Test: Destroy region without extent removal
+
+
+Test: Rejecting overlapping extents
+
+
+Test: re-offered accepted capacity drops the group
+
+
+Test: duplicate extents inside one More-chain drop their group
+
+
+Test: zero-length release record is refused
+
+
+Test: per-extent failure drops the whole tag group
+
+
+Test: shareable group with one bad extent is refused whole
+
+
+Test: create 2 regions in the same DC partition
+
+
+Test: tag group with an extent in each of two regions is dropped
+
+
+Test: More bit
+
+
+Test: driver remove tear down
+
+
+Test: no driver inject refused
+
+Test: Prep event trace
+Test: Events seen
+     LOG     (Expected) : (Found)
+     DCD events    (2) : 2
+CXL_DCD_EXIT=0
+[   45.622681] cxl decoder19.1: Extent [range 0x0000000089000000-0x0000000089ffffff] already accepted; dropping group
+[   46.009588] cxl decoder19.1: Extent [range 0x0000000089000000-0x0000000089ffffff] already accepted; dropping group
+[   49.370838] cxl decoder19.1: Extent [range 0x0000000081000000-0x0000000081ffffff] already accepted; dropping group
+[   53.491684] cxl_mock_mem cxl_mem.4: DC release [range 0x0000000082000000-0x0000000081ffffff] (11111111-1111-1111-1111-111111111111) names no owned extent; holding for retry
+[   87.978515] cxl_mock_mem cxl_mem.4: Extent 0x80000000 not in accepted state
+em.4
++ '[' 5 == 56540 ']'
++ '[' -z '' ']'
++ mem=mem2
++ decoder=decoder0.0
++ bus=root0
++ device=cxl_mem.4
++ dra_size=536870912
++ '[' -n mem2 ']'
++ '[' -n '' ']'
++ for cand in ${memdevs[@]}
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -m mem3
+++ jq -r '.[].dynamic_ram_1_size'
++ cand_dra=536870912
++ '[' 536870912 == null ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -b cxl_test -D -d root -m mem3
+++ jq -r '.[] |
+		  select(.volatile_capable == true) |
+		  select(.nr_targets == 1) |
+		  select(.max_available_extent >= 536870912) |
+		  .decoder'
++ cand_decoder=decoder0.0
++ [[ -z decoder0.0 ]]
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -m mem3
+++ jq -r '.[].serial'
++ cand_serial=56540
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -b cxl_test -m mem3
+++ jq -r '.[].bus'
++ cand_bus=root0
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -m mem3
+++ jq -r '.[].host'
++ cand_device=cxl_mem.0
++ '[' 56540 == 56540 ']'
++ '[' -z '' ']'
++ shareable_mem=mem3
++ shareable_decoder=decoder0.0
++ shareable_bus=root0
++ shareable_device=cxl_mem.0
++ shareable_dra_size=536870912
++ '[' -n mem2 ']'
++ '[' -n mem3 ']'
++ break
++ echo 'TEST: non-shareable bus:root0 decoder:decoder0.0 mem:mem2 device:cxl_mem.4 size:536870912'
++ echo 'TEST: shareable     bus:root0 decoder:decoder0.0 mem:mem3 device:cxl_mem.0 size:536870912'
++ '[' decoder0.0 == '' ']'
++ '[' cxl_mem.4 == '' ']'
++ '[' 536870912 == '' ']'
++ '[' mem3 == '' ']'
++ test_pre_existing_extents
++ echo ''
++ echo 'Test: pre-existing extents (untagged + tagged)'
++ echo ''
+++ create_dcd_region mem2 decoder0.0
+++ local mem=mem2
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' '' '!=' '' ']'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem2
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
++ check_extent region6 0x8000000 0x4000000
++ local region=region6
++ local offset=134217728
++ local length=67108864
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[] | select(.offset == 134217728) | .length'
++ result=67108864
++ [[ 67108864 != 67108864 ]]
++ check_extent region6 0x10000000 0x4000000
++ local region=region6
++ local offset=268435456
++ local length=67108864
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[] | select(.offset == 268435456) | .length'
++ result=67108864
++ [[ 67108864 != 67108864 ]]
++ remove_extent cxl_mem.4 2281701376 0x4000000 ''
++ local device=cxl_mem.4
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000::0
++ '[' '' '!=' '' ']'
++ echo 2281701376:0x4000000::0
++ remove_extent cxl_mem.4 2415919104 0x4000000 deadbeef-cafe-baad-f00d-fedcba987654
++ local device=cxl_mem.4
++ local dpa=2415919104
++ local length=0x4000000
++ local tag=deadbeef-cafe-baad-f00d-fedcba987654
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2415919104:0x4000000:deadbeef-cafe-baad-f00d-fedcba987654:0
++ '[' '' '!=' '' ']'
++ echo 2415919104:0x4000000:deadbeef-cafe-baad-f00d-fedcba987654:0
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_untagged_extents_not_grouped
++ echo ''
++ echo 'Test: untagged extents in one More-chain are independent, not one group'
++ echo ''
+++ create_dcd_region mem2 decoder0.0
+++ local mem=mem2
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' '' '!=' '' ']'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem2
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
++ inject_extent cxl_mem.4 2147483648 0x4000000 '' 1
++ local device=cxl_mem.4
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=
++ local seq=
++ local more=0
++ local cmd
++ '[' 1 '!=' '' ']'
++ more=1
++ cmd=2147483648:0x4000000::1
++ '[' -n '' ']'
++ echo 2147483648:0x4000000::1
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ inject_extent cxl_mem.4 2281701376 0x4000000 ''
++ local device=cxl_mem.4
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000::0
++ '[' -n '' ']'
++ echo 2281701376:0x4000000::0
++ check_extent_cnt region6 2
++ local region=region6
++ local count=2
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=2
++ [[ 2 != 2 ]]
++ remove_extent cxl_mem.4 2147483648 0x4000000 ''
++ local device=cxl_mem.4
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2147483648:0x4000000::0
++ '[' '' '!=' '' ']'
++ echo 2147483648:0x4000000::0
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=1
++ [[ 1 != 1 ]]
++ remove_extent cxl_mem.4 2281701376 0x4000000 ''
++ local device=cxl_mem.4
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000::0
++ '[' '' '!=' '' ']'
++ echo 2281701376:0x4000000::0
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_shared_extent_inject
++ echo ''
++ echo 'Test: shared extent inject on shareable partition'
++ echo ''
+++ create_dcd_region mem3 decoder0.0
+++ local mem=mem3
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' '' '!=' '' ']'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem3
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
++ inject_shared_extent cxl_mem.0 2147483648 0x4000000 22222222-2222-2222-2222-222222222222 1 0
++ local device=cxl_mem.0
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=22222222-2222-2222-2222-222222222222
++ local seq=0
++ local more=0
++ local cmd
++ '[' 1 '!=' '' ']'
++ more=1
++ cmd=2147483648:0x4000000:22222222-2222-2222-2222-222222222222:1
++ '[' -n 0 ']'
++ cmd=2147483648:0x4000000:22222222-2222-2222-2222-222222222222:1:0
++ echo 2147483648:0x4000000:22222222-2222-2222-2222-222222222222:1:0
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ inject_shared_extent cxl_mem.0 2281701376 0x4000000 22222222-2222-2222-2222-222222222222 '' 1
++ local device=cxl_mem.0
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=22222222-2222-2222-2222-222222222222
++ local seq=1
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000:22222222-2222-2222-2222-222222222222:0
++ '[' -n 1 ']'
++ cmd=2281701376:0x4000000:22222222-2222-2222-2222-222222222222:0:1
++ echo 2281701376:0x4000000:22222222-2222-2222-2222-222222222222:0:1
++ check_extent_cnt region6 2
++ local region=region6
++ local count=2
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=2
++ [[ 2 != 2 ]]
++ remove_extent cxl_mem.0 2147483648 0x4000000 22222222-2222-2222-2222-222222222222 1 0
++ local device=cxl_mem.0
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=22222222-2222-2222-2222-222222222222
++ local more=0
++ local cmd
++ '[' 1 '!=' '' ']'
++ more=1
++ cmd=2147483648:0x4000000:22222222-2222-2222-2222-222222222222:1
++ '[' 0 '!=' '' ']'
++ cmd=2147483648:0x4000000:22222222-2222-2222-2222-222222222222:1:0
++ echo 2147483648:0x4000000:22222222-2222-2222-2222-222222222222:1:0
++ remove_extent cxl_mem.0 2281701376 0x4000000 22222222-2222-2222-2222-222222222222 '' 1
++ local device=cxl_mem.0
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=22222222-2222-2222-2222-222222222222
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000:22222222-2222-2222-2222-222222222222:0
++ '[' 1 '!=' '' ']'
++ cmd=2281701376:0x4000000:22222222-2222-2222-2222-222222222222:0:1
++ echo 2281701376:0x4000000:22222222-2222-2222-2222-222222222222:0:1
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_seq_integrity_gap
++ echo ''
++ echo 'Test: shareable extents with seq gap (0,2) are refused'
++ echo ''
+++ create_dcd_region mem3 decoder0.0
+++ local mem=mem3
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' '' '!=' '' ']'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem3
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
+++ dmesg_count 'must be dense 0..n-1'
+++ dmesg
+++ grep -c -- 'must be dense 0..n-1'
+++ true
++ gap_msgs=0
++ inject_shared_extent cxl_mem.0 2147483648 0x4000000 22222222-2222-2222-2222-222222222222 1 0
++ local device=cxl_mem.0
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=22222222-2222-2222-2222-222222222222
++ local seq=0
++ local more=0
++ local cmd
++ '[' 1 '!=' '' ']'
++ more=1
++ cmd=2147483648:0x4000000:22222222-2222-2222-2222-222222222222:1
++ '[' -n 0 ']'
++ cmd=2147483648:0x4000000:22222222-2222-2222-2222-222222222222:1:0
++ echo 2147483648:0x4000000:22222222-2222-2222-2222-222222222222:1:0
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ inject_shared_extent cxl_mem.0 2281701376 0x4000000 22222222-2222-2222-2222-222222222222 '' 2
++ local device=cxl_mem.0
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=22222222-2222-2222-2222-222222222222
++ local seq=2
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000:22222222-2222-2222-2222-222222222222:0
++ '[' -n 2 ']'
++ cmd=2281701376:0x4000000:22222222-2222-2222-2222-222222222222:0:2
++ echo 2281701376:0x4000000:22222222-2222-2222-2222-222222222222:0:2
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ check_dmesg_logged 'must be dense 0..n-1' 0
++ local 'pattern=must be dense 0..n-1'
++ local before=0
++ local now
+++ dmesg_count 'must be dense 0..n-1'
+++ dmesg
+++ grep -c -- 'must be dense 0..n-1'
++ now=1
++ '[' 1 -le 0 ']'
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ jq -r '.[].region'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_cross_more_uniqueness
++ echo ''
++ echo 'Test: cross-More uniqueness drops second event with same tag'
++ echo ''
+++ create_dcd_region mem2 decoder0.0
+++ local mem=mem2
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' '' '!=' '' ']'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem2
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
++ inject_extent cxl_mem.4 2147483648 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.4
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' -n '' ']'
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=1
++ [[ 1 != 1 ]]
++ inject_extent cxl_mem.4 2281701376 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.4
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' -n '' ']'
++ echo 2281701376:0x4000000:11111111-1111-1111-1111-111111111111:0
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=1
++ [[ 1 != 1 ]]
++ remove_extent cxl_mem.4 2147483648 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.4
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' '' '!=' '' ']'
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_alignment_rejection
++ echo ''
++ echo 'Test: misaligned extent drops the group'
++ echo ''
+++ create_dcd_region mem2 decoder0.0
+++ local mem=mem2
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' '' '!=' '' ']'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem2
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
++ mis_dpa=2148532224
++ inject_extent cxl_mem.4 2148532224 0x4000000 ''
++ local device=cxl_mem.4
++ local dpa=2148532224
++ local length=0x4000000
++ local tag=
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2148532224:0x4000000::0
++ '[' -n '' ']'
++ echo 2148532224:0x4000000::0
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ wc -l
+++ jq -r '.[].extents[].offset'
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_destroy_region_without_extent_removal
++ echo ''
++ echo 'Test: Destroy region without extent removal'
++ echo ''
+++ create_dcd_region mem2 decoder0.0
+++ local mem=mem2
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' '' '!=' '' ']'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem2
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
++ inject_extent cxl_mem.4 2281701376 0x4000000 ''
++ local device=cxl_mem.4
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000::0
++ '[' -n '' ']'
++ echo 2281701376:0x4000000::0
++ inject_extent cxl_mem.4 2147483648 0x4000000 ''
++ local device=cxl_mem.4
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2147483648:0x4000000::0
++ '[' -n '' ']'
++ echo 2147483648:0x4000000::0
++ check_extent_cnt region6 2
++ local region=region6
++ local count=2
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=2
++ [[ 2 != 2 ]]
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_reject_overlapping
++ echo ''
++ echo 'Test: Rejecting overlapping extents'
++ echo ''
+++ create_dcd_region mem2 decoder0.0
+++ local mem=mem2
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' '' '!=' '' ']'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem2
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
++ inject_extent cxl_mem.4 2281701376 0x4000000 ''
++ local device=cxl_mem.4
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000::0
++ '[' -n '' ']'
++ echo 2281701376:0x4000000::0
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=1
++ [[ 1 != 1 ]]
++ partial_ext_dpa=2315255808
++ partial_ext_length=0x4000000
++ inject_extent cxl_mem.4 2315255808 0x4000000 ''
++ local device=cxl_mem.4
++ local dpa=2315255808
++ local length=0x4000000
++ local tag=
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2315255808:0x4000000::0
++ '[' -n '' ']'
++ echo 2315255808:0x4000000::0
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=1
++ [[ 1 != 1 ]]
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_reject_duplicate
++ echo ''
++ echo 'Test: re-offered accepted capacity drops the group'
++ echo ''
+++ create_dcd_region mem2 decoder0.0
+++ local mem=mem2
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' '' '!=' '' ']'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem2
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
++ inject_extent cxl_mem.4 2281701376 0x4000000 ''
++ local device=cxl_mem.4
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000::0
++ '[' -n '' ']'
++ echo 2281701376:0x4000000::0
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=1
++ [[ 1 != 1 ]]
++ dup_dpa=2298478592
++ dup_length=16777216
++ inject_extent cxl_mem.4 2298478592 16777216 ''
++ local device=cxl_mem.4
++ local dpa=2298478592
++ local length=16777216
++ local tag=
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2298478592:16777216::0
++ '[' -n '' ']'
++ echo 2298478592:16777216::0
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=1
++ [[ 1 != 1 ]]
++ inject_extent cxl_mem.4 2147483648 0x4000000 11111111-1111-1111-1111-111111111111 1
++ local device=cxl_mem.4
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' 1 '!=' '' ']'
++ more=1
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1
++ '[' -n '' ']'
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1
++ inject_extent cxl_mem.4 2298478592 16777216 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.4
++ local dpa=2298478592
++ local length=16777216
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2298478592:16777216:11111111-1111-1111-1111-111111111111:0
++ '[' -n '' ']'
++ echo 2298478592:16777216:11111111-1111-1111-1111-111111111111:0
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=1
++ [[ 1 != 1 ]]
++ inject_extent cxl_mem.4 2147483648 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.4
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' -n '' ']'
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ check_extent_cnt region6 2
++ local region=region6
++ local count=2
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=2
++ [[ 2 != 2 ]]
++ check_extent region6 0x0 0x4000000
++ local region=region6
++ local offset=0
++ local length=67108864
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[] | select(.offset == 0) | .length'
++ result=67108864
++ [[ 67108864 != 67108864 ]]
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_reject_chain_duplicate
++ echo ''
++ echo 'Test: duplicate extents inside one More-chain drop their group'
++ echo ''
+++ create_dcd_region mem2 decoder0.0
+++ local mem=mem2
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' '' '!=' '' ']'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem2
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
++ dup_dpa=2164260864
++ dup_length=16777216
+++ dmesg_count 'already accepted; dropping group'
+++ dmesg
+++ grep -c -- 'already accepted; dropping group'
++ dup_msgs=2
++ inject_extent cxl_mem.4 2147483648 0x4000000 11111111-1111-1111-1111-111111111111 1
++ local device=cxl_mem.4
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' 1 '!=' '' ']'
++ more=1
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1
++ '[' -n '' ']'
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1
++ inject_extent cxl_mem.4 2164260864 16777216 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.4
++ local dpa=2164260864
++ local length=16777216
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2164260864:16777216:11111111-1111-1111-1111-111111111111:0
++ '[' -n '' ']'
++ echo 2164260864:16777216:11111111-1111-1111-1111-111111111111:0
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ check_dmesg_logged 'already accepted; dropping group' 2
++ local 'pattern=already accepted; dropping group'
++ local before=2
++ local now
+++ dmesg_count 'already accepted; dropping group'
+++ dmesg
+++ grep -c -- 'already accepted; dropping group'
++ now=3
++ '[' 3 -le 2 ']'
++ ovl_dpa=2181038080
++ ovl_length=0x4000000
++ inject_extent cxl_mem.4 2147483648 0x4000000 11111111-1111-1111-1111-111111111111 1
++ local device=cxl_mem.4
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' 1 '!=' '' ']'
++ more=1
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1
++ '[' -n '' ']'
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1
++ inject_extent cxl_mem.4 2181038080 0x4000000 22222222-2222-2222-2222-222222222222
++ local device=cxl_mem.4
++ local dpa=2181038080
++ local length=0x4000000
++ local tag=22222222-2222-2222-2222-222222222222
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2181038080:0x4000000:22222222-2222-2222-2222-222222222222:0
++ '[' -n '' ']'
++ echo 2181038080:0x4000000:22222222-2222-2222-2222-222222222222:0
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=1
++ [[ 1 != 1 ]]
++ check_extent region6 0x0 0x4000000
++ local region=region6
++ local offset=0
++ local length=67108864
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[] | select(.offset == 0) | .length'
++ result=67108864
++ [[ 67108864 != 67108864 ]]
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_zero_length_release
++ echo ''
++ echo 'Test: zero-length release record is refused'
++ echo ''
+++ create_dcd_region mem2 decoder0.0
+++ local mem=mem2
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' '' '!=' '' ']'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem2
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
++ inject_extent cxl_mem.4 2147483648 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.4
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' -n '' ']'
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=1
++ [[ 1 != 1 ]]
++ zero_dpa=2181038080
+++ dmesg_count 'names no owned extent; holding for retry'
+++ dmesg
+++ grep -c -- 'names no owned extent; holding for retry'
+++ true
++ held_msgs=0
++ remove_extent cxl_mem.4 2181038080 0 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.4
++ local dpa=2181038080
++ local length=0
++ local tag=11111111-1111-1111-1111-111111111111
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2181038080:0:11111111-1111-1111-1111-111111111111:0
++ '[' '' '!=' '' ']'
++ echo 2181038080:0:11111111-1111-1111-1111-111111111111:0
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=1
++ [[ 1 != 1 ]]
++ check_extent region6 0x0 0x4000000
++ local region=region6
++ local offset=0
++ local length=67108864
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[] | select(.offset == 0) | .length'
++ result=67108864
++ [[ 67108864 != 67108864 ]]
++ check_dmesg_logged 'names no owned extent; holding for retry' 0
++ local 'pattern=names no owned extent; holding for retry'
++ local before=0
++ local now
+++ dmesg_count 'names no owned extent; holding for retry'
+++ dmesg
+++ grep -c -- 'names no owned extent; holding for retry'
++ now=1
++ '[' 1 -le 0 ']'
++ remove_extent cxl_mem.4 2147483648 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.4
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' '' '!=' '' ']'
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_group_all_or_nothing
++ echo ''
++ echo 'Test: per-extent failure drops the whole tag group'
++ echo ''
+++ create_dcd_region mem2 decoder0.0
+++ local mem=mem2
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' '' '!=' '' ']'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem2
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
++ inject_extent cxl_mem.4 2281701376 0x4000000 ''
++ local device=cxl_mem.4
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000::0
++ '[' -n '' ']'
++ echo 2281701376:0x4000000::0
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=1
++ [[ 1 != 1 ]]
++ partial_ext_dpa=2315255808
++ inject_extent cxl_mem.4 2147483648 0x4000000 11111111-1111-1111-1111-111111111111 1
++ local device=cxl_mem.4
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' 1 '!=' '' ']'
++ more=1
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1
++ '[' -n '' ']'
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ wc -l
+++ jq -r '.[].extents[].offset'
++ result=1
++ [[ 1 != 1 ]]
++ inject_extent cxl_mem.4 2315255808 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.4
++ local dpa=2315255808
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2315255808:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' -n '' ']'
++ echo 2315255808:0x4000000:11111111-1111-1111-1111-111111111111:0
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=1
++ [[ 1 != 1 ]]
++ check_extent region6 0x8000000 0x4000000
++ local region=region6
++ local offset=134217728
++ local length=67108864
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[] | select(.offset == 134217728) | .length'
++ result=67108864
++ [[ 67108864 != 67108864 ]]
++ inject_extent cxl_mem.4 2147483648 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.4
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' -n '' ']'
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ check_extent_cnt region6 2
++ local region=region6
++ local count=2
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=2
++ [[ 2 != 2 ]]
++ check_extent region6 0x0 0x4000000
++ local region=region6
++ local offset=0
++ local length=67108864
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[] | select(.offset == 0) | .length'
++ result=67108864
++ [[ 67108864 != 67108864 ]]
++ remove_extent cxl_mem.4 2147483648 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.4
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' '' '!=' '' ']'
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ remove_extent cxl_mem.4 2281701376 0x4000000 ''
++ local device=cxl_mem.4
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000::0
++ '[' '' '!=' '' ']'
++ echo 2281701376:0x4000000::0
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_shared_group_all_or_nothing
++ echo ''
++ echo 'Test: shareable group with one bad extent is refused whole'
++ echo ''
+++ create_dcd_region mem3 decoder0.0
+++ local mem=mem3
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' '' '!=' '' ']'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem3
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
++ inject_shared_extent cxl_mem.0 2281701376 0x4000000 22222222-2222-2222-2222-222222222222 '' 0
++ local device=cxl_mem.0
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=22222222-2222-2222-2222-222222222222
++ local seq=0
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000:22222222-2222-2222-2222-222222222222:0
++ '[' -n 0 ']'
++ cmd=2281701376:0x4000000:22222222-2222-2222-2222-222222222222:0:0
++ echo 2281701376:0x4000000:22222222-2222-2222-2222-222222222222:0:0
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=1
++ [[ 1 != 1 ]]
++ partial_ext_dpa=2315255808
++ inject_shared_extent cxl_mem.0 2147483648 0x4000000 11111111-1111-1111-1111-111111111111 1 0
++ local device=cxl_mem.0
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=0
++ local more=0
++ local cmd
++ '[' 1 '!=' '' ']'
++ more=1
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1
++ '[' -n 0 ']'
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1:0
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1:0
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=1
++ [[ 1 != 1 ]]
++ inject_shared_extent cxl_mem.0 2315255808 0x4000000 11111111-1111-1111-1111-111111111111 '' 1
++ local device=cxl_mem.0
++ local dpa=2315255808
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=1
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2315255808:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' -n 1 ']'
++ cmd=2315255808:0x4000000:11111111-1111-1111-1111-111111111111:0:1
++ echo 2315255808:0x4000000:11111111-1111-1111-1111-111111111111:0:1
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=1
++ [[ 1 != 1 ]]
++ inject_shared_extent cxl_mem.0 2147483648 0x4000000 11111111-1111-1111-1111-111111111111 '' 0
++ local device=cxl_mem.0
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=0
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' -n 0 ']'
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0:0
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0:0
++ check_extent_cnt region6 2
++ local region=region6
++ local count=2
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=2
++ [[ 2 != 2 ]]
++ remove_extent cxl_mem.0 2147483648 0x4000000 11111111-1111-1111-1111-111111111111 '' 0
++ local device=cxl_mem.0
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' 0 '!=' '' ']'
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0:0
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0:0
++ remove_extent cxl_mem.0 2281701376 0x4000000 22222222-2222-2222-2222-222222222222 '' 0
++ local device=cxl_mem.0
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=22222222-2222-2222-2222-222222222222
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000:22222222-2222-2222-2222-222222222222:0
++ '[' 0 '!=' '' ']'
++ cmd=2281701376:0x4000000:22222222-2222-2222-2222-222222222222:0:0
++ echo 2281701376:0x4000000:22222222-2222-2222-2222-222222222222:0:0
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_two_regions
++ echo ''
++ echo 'Test: create 2 regions in the same DC partition'
++ echo ''
++ region_size=268435456
+++ create_dcd_region mem2 decoder0.0 268435456
+++ local mem=mem2
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' 268435456 '!=' '' ']'
+++ reg_size_string='-s 268435456'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem2 -s 268435456
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 268435456
++ local search=region6
++ local region_size=268435456
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=268435456
++ '[' 268435456 '!=' 268435456 ']'
+++ create_dcd_region mem2 decoder0.0 268435456
+++ local mem=mem2
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' 268435456 '!=' '' ']'
+++ reg_size_string='-s 268435456'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem2 -s 268435456
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region7
+++ [[ ! -n region7 ]]
+++ echo region7
++ region_two=region7
++ check_region region7 268435456
++ local search=region7
++ local region_size=268435456
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region7
+++ jq -r '.[].region'
++ result=region7
++ '[' region7 '!=' region7 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region7
+++ jq -r '.[].size'
++ result=268435456
++ '[' 268435456 '!=' 268435456 ']'
++ destroy_region region7
++ local region=region7
++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl disable-region region7
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl destroy-region region7
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region7
++ local search=region7
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region7
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region7 ']'
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_group_spanning_regions
++ echo ''
++ echo 'Test: tag group with an extent in each of two regions is dropped'
++ echo ''
++ region_size=268435456
+++ create_dcd_region mem2 decoder0.0 268435456
+++ local mem=mem2
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' 268435456 '!=' '' ']'
+++ reg_size_string='-s 268435456'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem2 -s 268435456
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 268435456
++ local search=region6
++ local region_size=268435456
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=268435456
++ '[' 268435456 '!=' 268435456 ']'
+++ create_dcd_region mem2 decoder0.0 268435456
+++ local mem=mem2
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' 268435456 '!=' '' ']'
+++ reg_size_string='-s 268435456'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem2 -s 268435456
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region7
+++ [[ ! -n region7 ]]
+++ echo region7
++ region_two=region7
++ check_region region7 268435456
++ local search=region7
++ local region_size=268435456
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region7
+++ jq -r '.[].region'
++ result=region7
++ '[' region7 '!=' region7 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region7
+++ jq -r '.[].size'
++ result=268435456
++ '[' 268435456 '!=' 268435456 ']'
++ span_dpa=2550136832
++ inject_extent cxl_mem.4 2147483648 0x4000000 11111111-1111-1111-1111-111111111111 1
++ local device=cxl_mem.4
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' 1 '!=' '' ']'
++ more=1
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1
++ '[' -n '' ']'
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ check_extent_cnt region7 0
++ local region=region7
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region7 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ inject_extent cxl_mem.4 2550136832 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.4
++ local dpa=2550136832
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2550136832:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' -n '' ']'
++ echo 2550136832:0x4000000:11111111-1111-1111-1111-111111111111:0
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ check_extent_cnt region7 0
++ local region=region7
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region7 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ inject_extent cxl_mem.4 2147483648 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.4
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' -n '' ']'
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=1
++ [[ 1 != 1 ]]
++ inject_extent cxl_mem.4 2550136832 0x4000000 22222222-2222-2222-2222-222222222222
++ local device=cxl_mem.4
++ local dpa=2550136832
++ local length=0x4000000
++ local tag=22222222-2222-2222-2222-222222222222
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2550136832:0x4000000:22222222-2222-2222-2222-222222222222:0
++ '[' -n '' ']'
++ echo 2550136832:0x4000000:22222222-2222-2222-2222-222222222222:0
++ check_extent_cnt region7 1
++ local region=region7
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region7 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=1
++ [[ 1 != 1 ]]
++ remove_extent cxl_mem.4 2147483648 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.4
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' '' '!=' '' ']'
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ remove_extent cxl_mem.4 2550136832 0x4000000 22222222-2222-2222-2222-222222222222
++ local device=cxl_mem.4
++ local dpa=2550136832
++ local length=0x4000000
++ local tag=22222222-2222-2222-2222-222222222222
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2550136832:0x4000000:22222222-2222-2222-2222-222222222222:0
++ '[' '' '!=' '' ']'
++ echo 2550136832:0x4000000:22222222-2222-2222-2222-222222222222:0
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ check_extent_cnt region7 0
++ local region=region7
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region7 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ destroy_region region7
++ local region=region7
++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl disable-region region7
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl destroy-region region7
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region7
++ local search=region7
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region7
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region7 ']'
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_more_bit
++ echo ''
++ echo 'Test: More bit'
++ echo ''
+++ create_dcd_region mem2 decoder0.0
+++ local mem=mem2
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' '' '!=' '' ']'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem2
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
++ inject_extent cxl_mem.4 2281701376 0x4000000 '' 1
++ local device=cxl_mem.4
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=
++ local seq=
++ local more=0
++ local cmd
++ '[' 1 '!=' '' ']'
++ more=1
++ cmd=2281701376:0x4000000::1
++ '[' -n '' ']'
++ echo 2281701376:0x4000000::1
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ inject_extent cxl_mem.4 2147483648 0x4000000 ''
++ local device=cxl_mem.4
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2147483648:0x4000000::0
++ '[' -n '' ']'
++ echo 2147483648:0x4000000::0
++ check_extent_cnt region6 2
++ local region=region6
++ local count=2
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=2
++ [[ 2 != 2 ]]
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_driver_reload
++ test_driver_tear_down
++ echo ''
++ echo 'Test: driver remove tear down'
++ echo ''
+++ create_dcd_region mem2 decoder0.0
+++ local mem=mem2
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' '' '!=' '' ']'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem2
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
++ inject_extent cxl_mem.4 2281701376 0x4000000 ''
++ local device=cxl_mem.4
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000::0
++ '[' -n '' ']'
++ echo 2281701376:0x4000000::0
++ check_extent region6 0x8000000 0x4000000
++ local region=region6
++ local offset=134217728
++ local length=67108864
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[] | select(.offset == 134217728) | .length'
++ result=67108864
++ [[ 67108864 != 67108864 ]]
++ modprobe -r dax_cxl
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ test_driver_bring_up
++ echo ''
++ echo 'Test: no driver inject refused'
++ echo ''
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
++ inject_extent cxl_mem.4 2281701376 0x4000000 ''
++ local device=cxl_mem.4
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000::0
++ '[' -n '' ']'
++ echo 2281701376:0x4000000::0
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ modprobe dax_cxl
++ wait_dax_region_probe region6
++ local drv=/sys/bus/cxl/devices/dax_region6/driver
++ local i
+++ seq 100
++ for i in $(seq 100)
++ '[' -e /sys/bus/cxl/devices/dax_region6/driver ']'
++ return 0
++ inject_extent cxl_mem.4 2281701376 0x4000000 ''
++ local device=cxl_mem.4
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000::0
++ '[' -n '' ']'
++ echo 2281701376:0x4000000::0
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=1
++ [[ 1 != 1 ]]
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/ndctl-extents/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_event_reporting
++ num_dcd_events_expected=2
++ echo 'Test: Prep event trace'
++ echo ''
++ echo 1
++ echo 1
++ inject_extent cxl_mem.4 2147483648 0x4000000 ''
++ local device=cxl_mem.4
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2147483648:0x4000000::0
++ '[' -n '' ']'
++ echo 2147483648:0x4000000::0
++ remove_extent cxl_mem.4 2147483648 0x4000000 ''
++ local device=cxl_mem.4
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2147483648:0x4000000::0
++ '[' '' '!=' '' ']'
++ echo 2147483648:0x4000000::0
++ echo 0
++ echo 'Test: Events seen'
+++ cat /sys/kernel/tracing/trace
++ trace_out='# tracer: nop
+#
+# entries-in-buffer/entries-written: 2/2   #P:2
+#
+#                                _-----=> irqs-off/BH-disabled
+#                               / _----=> need-resched
+#                              | / _---=> hardirq/softirq
+#                              || / _--=> preempt-depth
+#                              ||| / _-=> migrate-disable
+#                              |||| /     delay
+#           TASK-PID     CPU#  |||||  TIMESTAMP  FUNCTION
+#              | |         |   |||||     |         |
+            bash-105     [000] .....    87.988347: cxl_dynamic_capacity: memdev=mem2 host=cxl_mem.4 serial=5 log=Dynamic Capacity : time=0 uuid=ca95afa7-f183-4018-8c2f-95268e101a2a len=128 flags='\'''\'' handle=c related_handle=0 maint_op_class=0 maint_op_sub_class=0 ld_id=0 head_id=0 : event_type='\''Add capacity'\'' updated_region_index='\''255'\'' flags='\''0x0'\'' start_dpa=80000000 length=4000000 uuid=00000000-0000-0000-0000-000000000000 shared_extn_seq=0
+            bash-105     [000] .....    87.991129: cxl_dynamic_capacity: memdev=mem2 host=cxl_mem.4 serial=5 log=Dynamic Capacity : time=0 uuid=ca95afa7-f183-4018-8c2f-95268e101a2a len=128 flags='\'''\'' handle=d related_handle=0 maint_op_class=0 maint_op_sub_class=0 ld_id=0 head_id=0 : event_type='\''Release capacity'\'' updated_region_index='\''255'\'' flags='\''0x0'\'' start_dpa=80000000 length=4000000 uuid=00000000-0000-0000-0000-000000000000 shared_extn_seq=0'
+++ grep -c cxl_dynamic_capacity
++ num_dcd_events=2
++ echo '     LOG     (Expected) : (Found)'
++ echo '     DCD events    (2) : 2'
++ '[' 2 -ne 2 ']'
++ modprobe -r cxl_test
++ check_dmesg 942
++ sleep 1
+++ journalctl -r -k --since -82s
+No journal files were found.
++ log='-- No entries --'
++ grep -q 'Call Trace'
++ true
++ exit 0
+VNG EXIT 0

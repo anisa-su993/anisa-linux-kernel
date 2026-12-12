@@ -1,0 +1,4 @@
+2. The DCD check for an attach is in cxl_region_attach(), which every
+   attach goes through, instead of in store_targetN(), which is left
+   with a __free(put_device) reference and early returns in place of
+   the goto the check had needed (Sashiko).

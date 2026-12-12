@@ -1,0 +1,4 @@
+11. An extent must resolve to a dynamic capacity region, and a zero
+    length, or one that wraps the address space, is refused as an
+    invalid length in its own right, here rather than two patches later
+    (Alison Schofield).

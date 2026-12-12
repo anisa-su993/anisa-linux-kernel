@@ -1,0 +1,8 @@
+1. Forced Capacity Release, and capacity found missing after a DC event
+   log overflow, no longer panic outright: the host re-reads the extent
+   list and gives up what the device no longer lists, and panics when a
+   group cannot be removed, which the dax layer refuses only for
+   capacity in use (Jonathan Cameron, Alison Schofield).  A forced
+   release is not answered: the device has removed what the records
+   name, so a Release Dynamic Capacity command for it would be refused
+   (Sashiko, D5; ties to Alison's A64/A66).

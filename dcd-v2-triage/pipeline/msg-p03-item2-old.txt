@@ -1,0 +1,2 @@
+2. The DCD check for an attach is in cxl_region_attach(), which every
+   attach goes through, instead of in store_targetN() (Sashiko).

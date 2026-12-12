@@ -1,0 +1,2 @@
+The delete format is <start>:<length>:<uuid>[:<more>[:<seq>]]; the
+optional fields set the release record's More flag and shared_extn_seq.

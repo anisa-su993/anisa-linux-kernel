@@ -1,0 +1,21 @@
+ndctl branch ndctl-part-1: per-commit build check (base e859fd8), 2026-12-11
+Build: fresh detached worktree, meson setup build -Dtest=enabled -Ddestructive=enabled -Dasciidoctor=disabled -Dsystemd=disabled -Dkeyutils=disabled; meson compile -C build per commit
+Diagnostic count = lines matching 'warning:' or 'error:' (filename-only matches such as inject-error.c excluded)
+
+pos  sha      subject                                                                  build-exit  warnings  new-warnings
+base e859fd8  cxl/list: list locked zero-sized decoders                                0           0         -
+1    c46447d  libcxl, cxl/region: Add dynamic_ram partition mode support               0           0         0
+2    c8f7e22  libcxl: Add extent functionality to DC regions                           0           0         0
+3    8479890  cxl/region: Add extent output to region query                            0           0         0
+4    04ad890  cxl: select the DC partition kind for decoder mode and region create     0           0         0
+5    0393ae8  cxl/test: Add Dynamic Capacity extent tests                              0           0         0
+
+Result: every commit compiles cleanly with zero C compiler warnings or errors; no new warnings relative to the base.
+Notes (non-compiler, pre-existing in base, not counted above):
+  - asciidoc 'WARNING: libcxl.txt: line N: missing section: [sect4]' x6 appears whenever Documentation/cxl/lib/libcxl.txt is regenerated
+    (base lines 345/362/503/524/568/585; same 6 at +1 in c46447d/c8f7e22 and +5 in 04ad890 - line shift only, no new ones).
+  - 'SyntaxWarning: invalid escape sequence' comes from asciidoc's own Python under Python 3.12 during doc generation (present in base).
+Author | Committer (git show --format='%an | %cn'): committer is 'Anisa Su' on all 5 commits.
+  c46447d Ira Weiny | Anisa Su;  c8f7e22 Ira Weiny | Anisa Su;  8479890 Ira Weiny | Anisa Su;
+  04ad890 Anisa Su | Anisa Su;   0393ae8 Ira Weiny | Anisa Su
+Logs: /tmp/claude-0/s/801040892204/scratchpad/ndctl-percommit-logs/<n>-<sha>.log

@@ -1,0 +1,14 @@
+libcxl, cxl/region: Add dynamic_ram partition mode support
+
+Dynamic capacity partitions are exposed as a singular dynamic ram
+partition, memX/dynamic_ram_1; decoders and regions pointed at it
+carry the dynamic_ram mode.
+
+Add CXL library support to read this partition information, and use the
+new partition in cxl-cli.
+
+Signed-off-by: Ira Weiny <iweiny@kernel.org>
+[anisa.su@samsung.com: follow the kernel's region-level naming:
+ create_dynamic_ram_region, cap_dynamic_ram and dynamic_ram* region modes]
+Signed-off-by: Anisa Su <anisa.su@samsung.com>
+

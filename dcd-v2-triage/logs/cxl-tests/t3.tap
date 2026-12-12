@@ -1,0 +1,15 @@
+# DCD guest tests, suite t3, kernel 7.4.0-rc1+
+ok 1 - DCD enumerated: dynamic_ram_1 partition present
+ok 2 - only partition 0 is validated
+ok 3 - dynamic_ram_1 has non-zero size
+ok 4 - dynamic_ram_1 begins at end of static capacity
+ok 5 - no DCD failure reported
+ok 6 - no partition-0 validation error
+ok 7 - no pmem partition on this device
+ok 8 - dynamic_ram_1 follows ram directly
+ok 9 - no static-capacity complaint
+ok 10 - DC region commits
+ok 11 - dax_region created for DC region
+ok 12 - no extents before any are added
+1..12
+# pass 12 fail 0 skip 0

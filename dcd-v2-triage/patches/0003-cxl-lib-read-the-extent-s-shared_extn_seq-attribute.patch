@@ -1,0 +1,31 @@
+From f1c2fb65dee1daa85cc493b5eef7b7888a201266 Mon Sep 17 00:00:00 2001
+From: Anisa Su <anisa.su@samsung.com>
+Date: Fri, 11 Dec 2026 18:26:23 +0000
+Subject: [PATCH 3/3] cxl/lib: read the extent's shared_extn_seq attribute
+
+The kernel spells the extent's sequence attribute shared_extn_seq,
+like the struct field, the trace event and the documentation; libcxl
+looked for shared_extent_seq and so reported no sequence for any
+extent of a shareable partition.
+
+Signed-off-by: Anisa Su <anisa.su@samsung.com>
+---
+ cxl/lib/libcxl.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/cxl/lib/libcxl.c b/cxl/lib/libcxl.c
+index c637836..b5e13a7 100644
+--- a/cxl/lib/libcxl.c
++++ b/cxl/lib/libcxl.c
+@@ -1317,7 +1317,7 @@ static void cxl_extents_add_extent(struct cxl_region *region,
+ 
+ 	/* Only extents of a shareable partition carry a sequence */
+ 	extent->shared_extent_seq = -1;
+-	sprintf(path, "%s/shared_extent_seq", extent_path);
++	sprintf(path, "%s/shared_extn_seq", extent_path);
+ 	if (sysfs_read_attr(ctx, path, buf) == 0)
+ 		extent->shared_extent_seq = strtol(buf, NULL, 0);
+ 
+-- 
+2.43.0
+

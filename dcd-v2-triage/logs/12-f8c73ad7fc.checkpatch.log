@@ -1,0 +1,28 @@
+CHECK: Alignment should match open parenthesis
+#74: FILE: drivers/cxl/core/trace.h:1130:
++TRACE_EVENT(cxl_dynamic_capacity,
++
+
+CHECK: Lines should not end with a '('
+#80: FILE: drivers/cxl/core/trace.h:1136:
++	TP_STRUCT__entry(
+
+CHECK: Lines should not end with a '('
+#93: FILE: drivers/cxl/core/trace.h:1149:
++	TP_fast_assign(
+
+WARNING: Avoid unnecessary line continuations
+#117: FILE: drivers/cxl/core/trace.h:1173:
++	CXL_EVT_TP_printk("event_type='%s' updated_region_index='%d' flags='%#x' " \
+
+total: 0 errors, 1 warnings, 3 checks, 91 lines checked
+
+NOTE: For some of the reported defects, checkpatch may be able to
+      mechanically convert to the typical style using --fix or --fix-inplace.
+
+/tmp/claude-0/s/801040892204/scratchpad/percommit-logs-squashed-r10/09-f8c73ad7fc.patch has style problems, please review.
+
+NOTE: Ignored message types: FILE_PATH_CHANGES
+
+NOTE: If any of the errors are false positives, please report
+      them to the maintainer, see CHECKPATCH in MAINTAINERS.

@@ -1,0 +1,4 @@
+   teardown no longer acks capacity the teardown is still returning,
+   cxl_flush_rm_tag_group() takes the group alone, and cxl_rm_pending()
+   holds cxl_rwsem.region alone, no longer the DPA lock the decoder
+   lookup needed (Richard Cheng, Sashiko).

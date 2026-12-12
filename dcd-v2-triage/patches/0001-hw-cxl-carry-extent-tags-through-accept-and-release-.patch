@@ -1,0 +1,144 @@
+From 73c7f41b26f28d781eb36abe09e92f2794048e20 Mon Sep 17 00:00:00 2001
+From: Anisa Su <anisa.su@samsung.com>
+Date: Wed, 9 Dec 2026 20:01:39 +0000
+Subject: [PATCH] hw/cxl: carry extent tags through accept and release;
+ validate the QMP tag
+
+Four fixes the cxl-tests DCD suites tripped over on the v2 kernel:
+
+1. cmd_dcd_add_dyn_cap_rsp() inserted an accepted extent with a NULL tag
+   unless total_capacity_cmd was set, so the committed list never carried
+   the tag the extent was offered with.  Look the pending extent up and
+   keep its tag.
+
+2. The tag-based release built its event records without the tag (and
+   with shared_seq 0), so the host saw a null-tagged release of tagged
+   capacity and held it ("names no owned extent") while
+   cxl-release-dynamic-capacity-status answered "Released".  Copy the
+   committed extent's tag and shared_seq into the record.
+
+3. A prescriptive release with the QMP 'tag' omitted now puts each
+   extent's own tag in its record, as a real device does; that lets one
+   command release extents of two tag groups in one chain.  An explicit
+   tag, the null uuid included, is still sent as given, so a mismatched
+   release can be provoked on purpose.
+
+4. qmp_cxl_process_dynamic_capacity_prescriptive() passed the optional
+   'tag' straight to qemu_uuid_parse(); an omitted tag dereferenced NULL
+   and took QEMU down.  Treat a missing tag as the null uuid and reject a
+   malformed one; the tag-based path rejects a malformed tag the same way.
+
+Signed-off-by: Anisa Su <anisa.su@samsung.com>
+---
+ hw/cxl/cxl-mailbox-utils.c | 17 ++++++++++++++++-
+ hw/mem/cxl_type3.c         | 39 ++++++++++++++++++++++++++++++++------
+ 2 files changed, 49 insertions(+), 7 deletions(-)
+
+diff --git a/hw/cxl/cxl-mailbox-utils.c b/hw/cxl/cxl-mailbox-utils.c
+index e26dcf1..d38f3b8 100644
+--- a/hw/cxl/cxl-mailbox-utils.c
++++ b/hw/cxl/cxl-mailbox-utils.c
+@@ -3984,9 +3984,24 @@ static CXLRetCode cmd_dcd_add_dyn_cap_rsp(const struct cxl_cmd *cmd,
+                                              hmb_dc, fw, dpa, len,
+                                              tag, 0, rid, offset, mr_idx);
+         } else {
++            HostMemoryBackend *phmb;
++            struct CXLFixedWindow *pfw;
++            uint64_t poffset;
++            uint8_t *ptag = NULL;
++            int prid;
++
++            /*
++             * Keep the tag the extent was offered with: a later tag-based
++             * release selects accepted extents by it.
++             */
++            if (cxl_extent_find_extent_detail(&ct3d->dc.extents_pending,
++                                              dpa, len, tag, &phmb, &pfw,
++                                              &prid, &poffset)) {
++                ptag = tag;
++            }
+             cxl_insert_extent_to_extent_list(extent_list,
+                                              NULL, NULL, dpa, len,
+-                                             NULL, 0, -1,
++                                             ptag, 0, -1,
+                                              (uint64_t)-1, -1);
+         }
+         ct3d->dc.total_extent_count += 1;
+diff --git a/hw/mem/cxl_type3.c b/hw/mem/cxl_type3.c
+index 0e8e086..3082d47 100644
+--- a/hw/mem/cxl_type3.c
++++ b/hw/mem/cxl_type3.c
+@@ -2425,12 +2425,17 @@ static void qmp_cxl_process_dynamic_capacity_prescriptive(const char *path,
+         error_setg(errp, "region id is too large");
+         return;
+     }
++    /* The tag is optional; an omitted one means an untagged extent */
++    QemuUUID uuid = { };
++    if (tag && qemu_uuid_parse(tag, &uuid) < 0) {
++        error_setg(errp, "tag is not a valid UUID");
++        return;
++    }
++
+     block_size = dcd->dc.regions[rid].block_size;
+     blk_bitmap = bitmap_new(dcd->dc.regions[rid].len / block_size);
+ 
+     /* Sanity check and count the extents */
+-    QemuUUID uuid;
+-    qemu_uuid_parse(tag, &uuid);
+     list = records;
+     while (list) {
+         offset = list->value->offset;
+@@ -2534,6 +2539,23 @@ static void qmp_cxl_process_dynamic_capacity_prescriptive(const char *path,
+         extents[i].len = len;
+         memcpy(extents[i].tag, &uuid.data, 0x10);
+         extents[i].shared_seq = 0;
++        if (type == DC_EVENT_RELEASE_CAPACITY && !tag) {
++            CXLDCExtent *acc;
++
++            /*
++             * No tag given: a device releases an extent under the tag it
++             * was accepted with, so take it from the committed extent.
++             * An explicit tag (the null uuid included) is sent as given.
++             */
++            QTAILQ_FOREACH(acc, &dcd->dc.extents, node) {
++                if (acc->start_dpa <= dpa &&
++                    dpa + len <= acc->start_dpa + acc->len) {
++                    memcpy(extents[i].tag, acc->tag, sizeof(extents[i].tag));
++                    extents[i].shared_seq = acc->shared_seq;
++                    break;
++                }
++            }
++        }
+         if (type == DC_EVENT_ADD_CAPACITY) {
+             if (!dcd->dc.total_capacity_cmd) {
+                 group = cxl_insert_extent_to_extent_group(group,
+@@ -2598,7 +2620,10 @@ static void qmp_cxl_process_dynamic_capacity_tag_based(const char *path,
+     }
+ 
+     QemuUUID uuid_req;
+-    qemu_uuid_parse(tag, &uuid_req);
++    if (!tag || qemu_uuid_parse(tag, &uuid_req) < 0) {
++        error_setg(errp, "tag-based removal needs a valid tag");
++        return;
++    }
+ 
+     list = &dcd->dc.extents;
+     size_t cap = 8, n = 0;
+@@ -2615,9 +2640,11 @@ static void qmp_cxl_process_dynamic_capacity_tag_based(const char *path,
+             extents = g_renew(CXLDCExtentRaw, extents, cap);
+         }
+ 
+-        extents[n++] = (CXLDCExtentRaw){ .start_dpa = ent->start_dpa,
+-                                         .len = ent->len,
+-                                         .shared_seq = 0 };
++        extents[n] = (CXLDCExtentRaw){ .start_dpa = ent->start_dpa,
++                                       .len = ent->len,
++                                       .shared_seq = ent->shared_seq };
++        memcpy(extents[n].tag, ent->tag, sizeof(extents[n].tag));
++        n++;
+     }
+ 
+     if (n == 0) {
+-- 
+2.43.0
+

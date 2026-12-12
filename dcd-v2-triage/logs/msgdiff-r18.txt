@@ -1,0 +1,287 @@
+===  1 11cf855c0b -> 11cf855c0b  cxl/core: Return endpoint decoder information from region search
+    author/committer: Ira Weiny <iweiny@kernel.org> / Anisa Su <anisa.su@samsung.com>
+===  2 13d402d0a8 -> 1c8ff43f6e  cxl/port: Add dynamic capacity options to endpoint decoder mode
+    author/committer: Anisa Su <anisa.su@samsung.com> / Anisa Su <anisa.su@samsung.com>
+    MESSAGE DIFF:
+      25a26
+      > 2. cxl_dc_mode_parse() is static to port.c; nothing else uses it.
+===  3 7bfa912141 -> 9ca54144d4  cxl/region: Add dynamic DAX region support
+    author/committer: Ira Weiny <iweiny@kernel.org> / Anisa Su <anisa.su@samsung.com>
+    MESSAGE DIFF:
+      51c51,53
+      <    attach goes through, instead of in store_targetN() (Sashiko).
+      ---
+      >    attach goes through, instead of in store_targetN(), which is left
+      >    with a __free(put_device) reference and early returns in place of
+      >    the goto the check had needed (Sashiko).
+===  4 7b86530e5f -> e0ad78810d  cxl/mem: Introduce DC event handlers
+    author/committer: Ira Weiny <iweiny@kernel.org> / Anisa Su <anisa.su@samsung.com>
+    MESSAGE DIFF:
+      56,57c56,57
+      < 4. The devres action that drops an open chain is registered last in
+      <    cxl_mem_probe(), after the steps that fail while the port topology is
+      ---
+      > 4. The devres action that drops an open chain is registered in
+      >    cxl_mem_probe() after the steps that fail while the port topology is
+      62a63,64
+      > 6. cxl_send_dc_response() sends no Release Dynamic Capacity command for
+      >    an empty extent list: an empty one is invalid (CXL r4.0 Table 8-352).
+===  5 1d3556cde8 -> b23d3a1214  cxl/extent: Handle DC Add Capacity events
+    author/committer: Ira Weiny <iweiny@kernel.org> / Anisa Su <anisa.su@samsung.com>
+    TREE:  6 files changed, 55 insertions(+), 12 deletions(-)
+    MESSAGE DIFF:
+      51,54c51,54
+      < teardown drains its groups from it. A group is found there by what it
+      < records itself, its dax region and the region's single endpoint decoder
+      < (DC regions are not interleaved), so no lookup depends on a pointer
+      < that a concurrent region teardown clears.
+      ---
+      > teardown drains its groups from it. A group is found there by the dax
+      > region it records, and the dax region records the region's single
+      > endpoint decoder (DC regions are not interleaved) and its memdev, so no
+      > lookup depends on a pointer that a concurrent region teardown clears.
+      61c61,65
+      < are returned all the same.
+      ---
+      > are returned all the same. The detach that starts a teardown drops the
+      > region lock before the region driver is released, so the dax region
+      > holds its decoder and memdev, as a pmem region holds the memdevs it
+      > maps, and uses the memdev's driver state under cxl_memdev_rwsem; a
+      > memdev already deleted gets no Release DC.
+      78c82,84
+      <    left pending on the device (Richard Cheng, Sashiko).
+      ---
+      >    left pending on the device.  A response that fails, or a chain still
+      >    open when the memdev driver unbinds, discards its built groups, which
+      >    the device has not been told are the host's (Richard Cheng, Sashiko).
+      84,85c90,92
+      < 4. cxl_send_dc_response() returns -ENOMEM when its empty fallback
+      <    refused extents the caller accepted (Sashiko).
+      ---
+      > 4. cxl_send_dc_response() returns -ENOMEM when its payload allocation
+      >    fails and the empty fallback refused the extents the caller accepted,
+      >    instead of reporting the fallback's success (Sashiko).
+      104,106c111,119
+      < 10. cxl_dax_region records the region's endpoint decoder here, with a
+      <     reference, rather than in the existing-extents commit; the release
+      <     paths reach the memdev through it instead of through each extent.
+      ---
+      > 10. cxl_dax_region records the region's endpoint decoder and the memdev
+      >     behind it, each with a reference, as a pmem region holds the
+      >     memdevs it maps; the decoder reference was taken in the
+      >     existing-extents commit and the release paths reached the memdev
+      >     through each extent.  The teardown uses the memdev's driver state
+      >     under cxl_memdev_rwsem with a cxlmd->cxlds check, as the memdev
+      >     ioctls do: the detach that starts it drops cxl_rwsem.region before
+      >     the region driver is released, so the memdev can be deleted by then
+      >     (Sashiko).
+      126c139,144
+      <     retry it (Richard Cheng).
+      ---
+      >     retry it.  The release of a group that fails to online is staged
+      >     before the online is attempted, as a failed online frees the group
+      >     (Richard Cheng).
+      > 17. cxl_build_tag_group() refuses a group of more than 65536 extents, the
+      >     most the u16 seq_num can number, instead of wrapping the position
+      >     into the duplicate-seq_num warning (Sashiko).
+===  6 805559dc81 -> 178f57e775  cxl/mem: Drop misaligned DCD extent groups
+    author/committer: Ira Weiny <iweiny@kernel.org> / Anisa Su <anisa.su@samsung.com>
+    TREE:  6 files changed, 55 insertions(+), 12 deletions(-)
+    MESSAGE DIFF:
+      29,30c29,30
+      <    cxl_validate_extent(), which already holds the decoder, instead of
+      <    in a gate of its own that looked the region up again.
+      ---
+      >    cxl_validate_extent(), which holds the decoder the HPA comes from,
+      >    instead of in a group-wide gate of its own.
+===  7 3cf6a1688f -> d6281ead9b  cxl/extent: Validate DC extents against their partition
+    author/committer: Ira Weiny <iweiny@kernel.org> / Anisa Su <anisa.su@samsung.com>
+    TREE:  6 files changed, 55 insertions(+), 12 deletions(-)
+===  8 6ff293852e -> 953ee24e9a  cxl/mem: Enforce tag-group semantics
+    author/committer: Anisa Su <anisa.su@samsung.com> / Anisa Su <anisa.su@samsung.com>
+    TREE:  6 files changed, 55 insertions(+), 12 deletions(-)
+===  9 9b00ecfb62 -> a86ef09e40  cxl/extent: Enforce cross-region tag uniqueness
+    author/committer: Anisa Su <anisa.su@samsung.com> / Anisa Su <anisa.su@samsung.com>
+    TREE:  6 files changed, 55 insertions(+), 12 deletions(-)
+=== 10 4dee5b6f70 -> f346ab9b19  cxl/extent: Handle DC Release Capacity events
+    author/committer: Ira Weiny <iweiny@kernel.org> / Anisa Su <anisa.su@samsung.com>
+    TREE:  6 files changed, 56 insertions(+), 13 deletions(-)
+    MESSAGE DIFF:
+      58,59c58,60
+      <    and cxl_flush_rm_tag_group() takes the group alone (Richard Cheng,
+      <    Sashiko).
+      ---
+      >    cxl_flush_rm_tag_group() takes the group alone, and cxl_rm_pending()
+      >    holds cxl_rwsem.region alone, no longer the DPA lock the decoder
+      >    lookup needed (Richard Cheng, Sashiko).
+      64,65c65,67
+      <    cxl_send_group_release(), cxl_queue_group_release(),
+      <    cxl_flush_rm_tag_group() and cxl_rm_tag_group() (Alison Schofield).
+      ---
+      >    cxl_queue_group_release() and cxl_flush_rm_tag_group() here,
+      >    cxl_send_group_release() and cxl_rm_tag_group() in the Add Capacity
+      >    patch (Alison Schofield).
+=== 11 5bf946109a -> 097d38e50f  cxl/region: Read existing extents when the dax region probes
+    author/committer: Ira Weiny <iweiny@kernel.org> / Anisa Su <anisa.su@samsung.com>
+    TREE:  6 files changed, 72 insertions(+), 16 deletions(-)
+    MESSAGE DIFF:
+      32c32
+      < through it back to the region.  So the scan uses the decoder
+      ---
+      > through it back to the region.  So the scan uses the decoder the
+      38a39,41
+      > The memdev's removal waits only for an attached decoder, so the scan
+      > also holds cxl_memdev_rwsem, and recovers nothing if the memdev's
+      > driver state is already gone.
+      70,72c73,76
+      <    region's groups on unbind in place of one action per onlined group; the
+      <    decoder reference moved into the Add Capacity commit (follows the
+      <    single-list rework, Richard Cheng).
+      ---
+      >    region's groups on unbind in place of one action per onlined group;
+      >    the decoder reference moved into the Add Capacity commit, which also
+      >    takes one on the memdev (follows the single-list rework, Richard
+      >    Cheng).
+      92a97,101
+      > 9. The scan holds cxl_memdev_rwsem and recovers nothing if the memdev's
+      >    driver state is already gone: an admin's detach clears the decoder's
+      >    region without waiting for the probe, and the memdev's removal waits
+      >    only for an attached decoder, so the memdev can be deleted mid-scan
+      >    (Sashiko).
+=== 12 f0ba337be7 -> 9cb8a39955  cxl/mem: Trace Dynamic capacity Event Record
+    author/committer: Ira Weiny <iweiny@kernel.org> / Anisa Su <anisa.su@samsung.com>
+    TREE:  6 files changed, 72 insertions(+), 16 deletions(-)
+=== 13 070e218565 -> b9b00799bb  cxl/mem: Read the extent list when the DC event log overflows
+    author/committer: Anisa Su <anisa.su@samsung.com> / Anisa Su <anisa.su@samsung.com>
+    TREE:  6 files changed, 73 insertions(+), 17 deletions(-)
+=== 14 02340458b3 -> 23d737d33d  Documentation/cxl: Document DCD extent handling
+    author/committer: Anisa Su <anisa.su@samsung.com> / Anisa Su <anisa.su@samsung.com>
+    TREE:  7 files changed, 76 insertions(+), 21 deletions(-)
+    MESSAGE DIFF:
+      28,31c28,32
+      <    function, lock and file names are gone, and so is the partition
+      <    rule, which the same-region rule implies (Alison Schofield).
+      < 6. Tag groups are validated and put online one at a time; only the Add
+      <    response waits for the whole chain (Alison Schofield).
+      ---
+      >    function and file names are gone, and so is the partition rule,
+      >    which the same-region rule implies (Alison Schofield).
+      > 6. Tag groups are validated one at a time, and each is put online in
+      >    turn once the Add response for the whole chain has gone out (Alison
+      >    Schofield).
+=== 15 4b8065cf88 -> f9dd8df499  cxl/mem: Expose dynamic ram 1 partition in sysfs
+    author/committer: Ira Weiny <iweiny@kernel.org> / Anisa Su <anisa.su@samsung.com>
+    TREE:  7 files changed, 76 insertions(+), 21 deletions(-)
+=== 16 2aae55b0c2 -> e8b1cfc683  cxl/region/extent: Expose dc_extent information in sysfs
+    author/committer: Ira Weiny <iweiny@kernel.org> / Anisa Su <anisa.su@samsung.com>
+    TREE:  7 files changed, 79 insertions(+), 23 deletions(-)
+    MESSAGE DIFF:
+      39,43c39,43
+      < 2. dc_extent_visible() reaches the decoder through the group's dax
+      <    region; dc_extent no longer records it (follows the single-list
+      <    rework).
+      < 3. The attribute is spelled shared_extn_seq, like the struct field, the
+      <    trace event and the documentation (Alison Schofield).
+      ---
+      > 2. dc_extent_visible() reaches the decoder and the memdev through the
+      >    group's dax region; dc_extent no longer records the decoder (follows
+      >    the single-list rework).
+      > 3. The attribute is spelled shared_extn_seq, like the struct field and
+      >    the trace event (Alison Schofield).
+=== 17 a9cfa93e5b -> 91411c5147  cxl/region/extent: Expose tag group uuid and size in sysfs
+    author/committer: Anisa Su <anisa.su@samsung.com> / Anisa Su <anisa.su@samsung.com>
+    TREE:  7 files changed, 79 insertions(+), 23 deletions(-)
+=== 18 9486c02e8a -> 5149566cff  cxl/region: Add create_dynamic_ram*_region to root decoders
+    author/committer: Anisa Su <anisa.su@samsung.com> / Anisa Su <anisa.su@samsung.com>
+    TREE:  8 files changed, 81 insertions(+), 25 deletions(-)
+    MESSAGE DIFF:
+      21a22,29
+      > ---
+      > Changes:
+      > 1. The files are create_dynamic_ram_shareable_region and
+      >    create_dynamic_ram_shareable_ro_region, spelled like the decoder mode
+      >    selectors (Jonathan Cameron).
+      > 2. The ABI entry dates the create_dynamic_ram*_region files v7.5, like
+      >    the series' other new entries.
+      > 
+=== 19 ad2de47f7c -> 2005923cc4  tools/testing/cxl: Make event logs dynamic
+    author/committer: Ira Weiny <iweiny@kernel.org> / Anisa Su <anisa.su@samsung.com>
+    TREE:  8 files changed, 81 insertions(+), 25 deletions(-)
+=== 20 e98e6c4273 -> c2a4737f91  tools/testing/cxl: Add DC Regions to mock mem data
+    author/committer: Ira Weiny <iweiny@kernel.org> / Anisa Su <anisa.su@samsung.com>
+    TREE:  8 files changed, 81 insertions(+), 25 deletions(-)
+    MESSAGE DIFF:
+      23c23,24
+      < The delete format is <start>:<length>:<uuid>
+      ---
+      > The delete format is <start>:<length>:<uuid>[:<more>[:<seq>]]; the
+      > optional fields set the release record's More flag and shared_extn_seq.
+=== 21 eccaec9118 -> 22d8a5da7d  cxl + dax: Surface dax_resources on DCD Add Capacity events
+    author/committer: Ira Weiny <iweiny@kernel.org> / Anisa Su <anisa.su@samsung.com>
+    TREE:  8 files changed, 81 insertions(+), 25 deletions(-)
+=== 22 11ac301365 -> 290fab1132  cxl + dax: Release dax_resources on DCD Release Capacity events
+    author/committer: Ira Weiny <iweiny@kernel.org> / Anisa Su <anisa.su@samsung.com>
+    TREE:  7 files changed, 78 insertions(+), 21 deletions(-)
+    MESSAGE DIFF:
+      38,39c38,39
+      <    group cannot be removed, which the dax layer refuses only for
+      <    capacity in use (Jonathan Cameron, Alison Schofield).  A forced
+      ---
+      >    group cannot be removed, as the dax layer refuses for capacity in
+      >    use (Jonathan Cameron, Alison Schofield).  A forced
+      49a50,53
+      > 4. cxl_flush_rm_tag_group() takes a forced flag: a forced release
+      >    reports a failed cache invalidation and goes on, as the device no
+      >    longer offers the capacity, where a device-initiated release holds
+      >    the group for retry.
+=== 23 8dc348b9bc -> 342a00db64  dax/bus: Factor out dev dax resize logic
+    author/committer: Ira Weiny <iweiny@kernel.org> / Anisa Su <anisa.su@samsung.com>
+    TREE:  7 files changed, 78 insertions(+), 21 deletions(-)
+=== 24 e15436c6d1 -> 33f9d64c18  dax/bus: Add uuid sysfs attribute to dax devices
+    author/committer: Anisa Su <anisa.su@samsung.com> / Anisa Su <anisa.su@samsung.com>
+    TREE:  7 files changed, 78 insertions(+), 21 deletions(-)
+=== 25 1eda0ffaa1 -> 588689e031  dax/bus: Reject resize on DC dax devices and enforce 0-size creation
+    author/committer: Ira Weiny <iweiny@kernel.org> / Anisa Su <anisa.su@samsung.com>
+    TREE:  7 files changed, 78 insertions(+), 21 deletions(-)
+    MESSAGE DIFF:
+      16,18c16,18
+      < __dev_dax_resize() and gains an explicit @parent resource plus an
+      < optional @dax_resource; a thin dev_dax_resize_static() wrapper passes
+      < the region resource and NULL, so static behaviour is unchanged.  The
+      ---
+      > __dev_dax_resize() and gains an optional @dax_resource; a thin
+      > dev_dax_resize_static() wrapper passes the region resource and NULL,
+      > so static behaviour is unchanged.  The
+=== 26 686be7f65d -> 617dc7e80f  dax/bus: Tag-aware uuid claim and show on DC dax devices
+    author/committer: Anisa Su <anisa.su@samsung.com> / Anisa Su <anisa.su@samsung.com>
+    TREE:  8 files changed, 79 insertions(+), 22 deletions(-)
+    MESSAGE DIFF:
+      32c32
+      < devices; writes to it on non-DC regions return -EOPNOTSUPP.
+      ---
+      > devices, so a write to it fails at open with EACCES.
+      51c51,54
+      < 2. A tagged claim that fails part-way also unregisters the mapping
+      ---
+      > 2. The uuid ABI entry says the attribute is read-only on devices outside
+      >    a DC region, where it promised -EOPNOTSUPP for a write the file mode
+      >    refuses first.
+      > 3. A tagged claim that fails part-way also unregisters the mapping
+=== 27 5f84ca143c -> e107a295d7  dax: Refuse writable opens of read-only dynamic capacity
+    author/committer: Anisa Su <anisa.su@samsung.com> / Anisa Su <anisa.su@samsung.com>
+    TREE:  8 files changed, 79 insertions(+), 22 deletions(-)
+    MESSAGE DIFF:
+      18c18,19
+      < read-only, which the region's read_only attribute tells it.
+      ---
+      > read-only, which the region's mode attribute (dynamic_ram_ro,
+      > dynamic_ram_shareable_ro) tells it.
+=== 28 eab57e1869 -> 2713e5687c  Documentation/cxl: Document DC-backed DAX regions
+    author/committer: Anisa Su <anisa.su@samsung.com> / Anisa Su <anisa.su@samsung.com>
+    TREE:  8 files changed, 79 insertions(+), 22 deletions(-)
+=== 29 b8ac3d52cf -> 4b71f203a2  cxl/mem: Enable dynamic capacity support
+    author/committer: Anisa Su <anisa.su@samsung.com> / Anisa Su <anisa.su@samsung.com>
+    TREE:  8 files changed, 79 insertions(+), 22 deletions(-)
+=== 30 6679a2997c -> afc433ab6e  .github: add ndctl-test-runner
+    author/committer: Anisa Su <anisa.su@samsung.com> / Anisa Su <anisa.su@samsung.com>
+    TREE:  8 files changed, 79 insertions(+), 22 deletions(-)

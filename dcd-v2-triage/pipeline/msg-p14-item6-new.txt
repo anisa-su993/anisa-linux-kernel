@@ -1,0 +1,3 @@
+6. Tag groups are validated one at a time, and each is put online in
+   turn once the Add response for the whole chain has gone out (Alison
+   Schofield).

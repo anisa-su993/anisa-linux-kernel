@@ -1,0 +1,11 @@
+A Forced Capacity Release no longer panics outright.  The device has
+already taken the capacity back and wants none of it returned, so the
+records only say that the host's view is stale: the host reads the
+device's extent list, as it does after a DC event log overflow, and
+every extent it holds that the device no longer lists is gone.  The
+group of such an extent is removed without a response; the members the
+device still lists are returned with a Release Dynamic Capacity
+command, since a release of any member releases the group.  A failed
+cache invalidation cannot keep capacity the device no longer offers.
+The host panics when a group cannot be removed, which the dax layer
+refuses only for capacity in use.

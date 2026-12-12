@@ -1,0 +1,3 @@
+10. cxl_dax_region records the region's endpoint decoder here, with a
+    reference, rather than in the existing-extents commit; the release
+    paths reach the memdev through it instead of through each extent.

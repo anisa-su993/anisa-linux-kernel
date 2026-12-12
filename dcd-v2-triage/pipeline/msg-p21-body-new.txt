@@ -1,0 +1,3 @@
+does, is not stopped by that: it has to mount read-only capacity
+read-only, which the region's mode attribute (dynamic_ram_ro,
+dynamic_ram_shareable_ro) tells it.

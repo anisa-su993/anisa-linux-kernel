@@ -1,0 +1,2 @@
+   group cannot be removed, which the dax layer refuses only for
+   capacity in use (Jonathan Cameron, Alison Schofield).  A forced

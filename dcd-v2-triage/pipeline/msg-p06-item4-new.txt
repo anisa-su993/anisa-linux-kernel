@@ -1,0 +1,3 @@
+4. cxl_send_dc_response() returns -ENOMEM when its payload allocation
+   fails and the empty fallback refused the extents the caller accepted,
+   instead of reporting the fallback's success (Sashiko).

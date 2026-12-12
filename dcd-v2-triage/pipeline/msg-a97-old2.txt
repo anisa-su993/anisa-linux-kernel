@@ -1,0 +1,1 @@
+group's uuid.  shared_extent_seq, present only on a shareable partition,

@@ -1,0 +1,7 @@
+fails with -EROFS instead of onlining memory that silently drops
+stores.
+
+The fsdev character device refuses writable opens the same way.  A
+filesystem that reaches the capacity through the dax_device, as famfs
+does, is not stopped by that: it has to mount read-only capacity
+read-only, which the region's read_only attribute tells it.
