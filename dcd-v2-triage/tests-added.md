@@ -65,12 +65,14 @@ refused"), which is why the QEMU t10 suite below was dropped.
 
 ## ndctl, extent-only branch ndctl-part-1 (pushed to anisa-ndctl; patches/ndctl-extents/0001-0005, 11 Dec, A93)
 
-15 Dec: ndctl-part-1 (b7e641b) and ndctl-part-2 (02a6731 = part-1 + "daxctl: Add --uuid option"
+15 Dec: ndctl-part-1 (723a6d1, 4 commits after the message clean-up in HANDOFF.md; b7e641b before) and
+ndctl-part-2 (44f2870 (02a6731 before) = part-1 + "daxctl: Add --uuid option"
 + "cxl/test: Add Dynamic Capacity DAX device tests", replacing dcd-v2-tests) are on upstream
 pmem/ndctl pending (v86); the series' libcxl symbols are in a new LIBCXL_14 section.  The
 section above describes the dcd-v2-tests layout before the split; HANDOFF.md has the current one.
 
-Each of the 5 commits builds on its own with meson, no warnings (logs/ndctl-part-1-percommit.txt).
+Each of the 5 commits builds on its own with meson, no warnings (logs/ndctl-part-1-percommit.txt);
+the 6 commits of the cleaned-up series likewise (logs/ndctl-percommit-r3.txt).
 
 For the CXL half of the series on its own (tag cxl-half-r13, position 20).  Four libcxl/cxl
 commits (Ira's three of dcd-v8 with Anisa's fixes folded in, libcxl reading `shared_extn_seq`, and

@@ -14,8 +14,8 @@ series.  Rules Anisa set for the work are at the end; they still apply.
 | Base | Linux 7.4-rc1 | 6628e7d4c6 |
 | Fetched (pre-triage) 30 commits the pipeline cherry-picks | tag dcd-dax-v2-fetched; origin serves it by full SHA | fe11feccc8716e39a30bb591711174fd22015805 |
 | v1 as posted ([PATCH v1 00/14]; the branch has 30 commits, the audits' "v1 did X" baseline) | origin `dcd-dax-v1` | 3412081789 |
-| ndctl extent-only tests for the CXL half (5 patches; send with dcd-cxl-v2) | anisa-ndctl `ndctl-part-1` | b7e641b on upstream pmem/ndctl `pending` 1a23dd5 (v86), 15 Dec; before that 6c8626d on e859fd822 (patches/ndctl-extents/); passes against cxl-half-r22, build-and-tests.md |
-| ndctl DAX-side tests (the full 38-test suite; send with the DAX half) | anisa-ndctl `ndctl-part-2` (= `ndctl-part-1` + daxctl --uuid + "cxl/test: Add Dynamic Capacity DAX device tests") | 02a6731 on upstream pending, 15 Dec; replaces `dcd-v2-tests` f1c2fb6 (= dcd-v8 + 3), which is still on GitHub only because the git proxy refuses branch deletes; passes against squashed-r22 |
+| ndctl extent-only tests for the CXL half (4 patches; send with dcd-cxl-v2) | anisa-ndctl `ndctl-part-1` | 723a6d1 on upstream pmem/ndctl `pending` 1a23dd5 (v86), 15 Dec (was b7e641b, 5 patches, before the message clean-up below); before that 6c8626d on e859fd822 (patches/ndctl-extents/); passes against cxl-half-r22, build-and-tests.md |
+| ndctl DAX-side tests (the full 38-test suite; send with the DAX half) | anisa-ndctl `ndctl-part-2` (= `ndctl-part-1` + daxctl --uuid + "cxl/test: Add Dynamic Capacity DAX device tests") | 44f2870 on upstream pending, 15 Dec (was 02a6731); replaces `dcd-v2-tests` f1c2fb6 (= dcd-v8 + 3), which is still on GitHub only because the git proxy refuses branch deletes; passes against squashed-r22 |
 | cxl-tests DCD suite update | anisa-su993/cxl-tests `dcd-v2-tests` (= main + 3) | 3ae0da4, then 89d4c7c (r21: DAX-held release, tag refused in the Add response; patches/cxl-tests-r21-new-suites.patch), then 9403761 (15 Dec: t10, responses split across the 256-byte payload and recovery after a guest reboot; patches/0001-dcd-t10-*.patch) |
 | QEMU DCD fixes and test knob | anisa-su993/qemu-anisa `dcd-v2-tests` (= `dcd-tests` + 3) | 73c7f41 (tags), 61f6bd5 (More flag on a split Add DC Response, DVSEC control reset), 70ef9f9 (TEST ONLY: CXL_TEST_EVENT_LOG_DEPTH); patches/0001-hw-cxl-carry-*, 0001-hw-cxl-honour-*, 0002-TEST-ONLY-CXL_TEST_EVENT_LOG_DEPTH-*.patch |
 
@@ -220,9 +220,23 @@ conflicts (decoder capability flag table, libcxl.sym, test/meson.build), both si
 real change: upstream shipped LIBCXL_13 in v86 (Back-Invalidate symbols), so the series' twelve
 libcxl symbols now form a new LIBCXL_14 section (pipeline/ndctl-sym14.py, applied to the three
 commits that add symbols); apart from the section names the series diff is unchanged.
-ndctl-part-1 = b7e641b, ndctl-part-2 = 02a6731, pushed with lease.  Each of the 7 commits builds
+ndctl-part-1 = b7e641b, ndctl-part-2 = 02a6731, pushed with lease (superseded below).  Each of the 7 commits builds
 with 0 warnings; the full suite at squashed-r21l and the extent suite at cxl-half-r21l matched
 the baseline, and again at r22 (build-and-tests.md).
+
+**ndctl message clean-up (15 Dec, later)**: Anisa: the ndctl patches were never on the list, so
+their messages carry no changelog.  The bracketed "[anisa.su@samsung.com: ...]" notes between the
+sign-offs of "libcxl, cxl/region: Add dynamic_ram partition mode support" and "libcxl: Add extent
+functionality to DC regions" are dropped.  "cxl: select the DC partition kind for decoder mode and
+region create" was a changelog against the never-posted version (libcxl "still wrote
+'dynamic_ram_1', which the kernel now rejects"; cap_dynamic_ram "no longer" exposed): its code is
+folded into the first commit, whose message now describes the partition kind selector, the
+shareable/read_only properties and the dynamic_ram_capable rule, so the series is 6 commits and
+ndctl-part-1 is 4.  Documentation/cxl/lib/libcxl.txt no longer names a 'dynamic_ram_1_size'
+attribute (Anisa: there is none; the kernel exposes memX/dynamic_ram_1/size): the paragraph keeps
+upstream's 'pmem_size' / 'ram_size' sentence and says cxl_memdev_get_dynamic_ram_1_size() reads
+'dynamic_ram_1/size'.  Tip trees are identical to b7e641b / 02a6731 apart from that doc paragraph,
+so the r22 test results stand.  ndctl-part-1 = 723a6d1, ndctl-part-2 = 44f2870, pushed with lease.
 
 **r22 (15 Dec, later): rebase onto v7.4-rc7.**  Anisa asked for the kernel branches on the
 latest Linus tag.  `git rebase --onto v7.4-rc7 v7.4-rc1` of the 29 commits applied with no
