@@ -1,0 +1,16 @@
+Per-commit meson build of anisa-ndctl upstream-pending..ndctl-part-2-pending-r3 (15 Dec),
+each commit exported with git archive and built with
+  meson setup build -Ddestructive=enabled -Dtest=enabled -Dlibtracefs=disabled -Dkeyutils=disabled -Dasciidoctor=disabled -Ddocs=disabled
+  ninja -C build
+
+ #  sha      subject                                                        setup  ninja  ': warning:' / ': error:' lines
+ 1  f20b33c  libcxl, cxl/region: Add dynamic_ram partition mode support     0      0      0
+ 2  cd61a42  libcxl: Add extent functionality to DC regions                 0      0      0
+ 3  95a399d  cxl/region: Add extent output to region query                  0      0      0
+ 4  723a6d1  cxl/test: Add Dynamic Capacity extent tests (ndctl-part-1)     0      0      0
+ 5  35f795b  daxctl: Add --uuid option to create-device for DC dax regions  0      0      0
+ 6  44f2870  cxl/test: Add Dynamic Capacity DAX device tests (ndctl-part-2) 0      0      0
+
+183/183 targets each time; no conflict markers under cxl/ daxctl/ Documentation/ at the tip.
+The tip trees are identical to the previously tested 02a6731 / b7e641b apart from one paragraph
+of Documentation/cxl/lib/libcxl.txt, so the r22 suite results (build-and-tests.md) stand.
