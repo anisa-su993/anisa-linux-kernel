@@ -69,6 +69,22 @@ extents in sysfs.  Extents become usable only with the second series,
 the DAX half, which builds DAX devices on them and turns DCD on for
 real devices.
 
+Until then DCD stays off on real devices: cxl_walk_cel() leaves
+dcd_supported false, so the partition, the dynamic_ram decoder modes,
+the tag groups and the extents do not appear, and the DC event log is
+not read.  The one exception is the root decoder's four
+create_dynamic_ram*_region files, which this series shows on every
+RAM-capable root decoder, as create_ram_region is shown.  They cannot
+be hidden behind dcd_supported: that flag belongs to a memdev, and a
+root decoder has none to ask.  It is created from the CFMWS before any
+memdev probes, its attributes' visibility is decided once when it is
+added, and the memdevs below it change at run time.  The files are
+there because ndctl derives a root decoder's DC capability from the
+presence of create_dynamic_ram_region, and cxl_test, where the mock
+turns DCD on, creates its DC regions through them.  A region created
+through them on hardware cannot take a target until the DAX half
+lands.
+
 The split
 =========
 
