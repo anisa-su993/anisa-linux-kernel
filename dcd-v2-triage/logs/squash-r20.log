@@ -1,0 +1,263 @@
+=== pick c7fc53e19b cxl/core: Return endpoint decoder information from region search
+[dcd-v2-squashed 1512013c3] cxl/core: Return endpoint decoder information from region search
+ Author: Ira Weiny <iweiny@kernel.org>
+ Date: Wed Jul 24 10:06:47 2024 -0500
+ 5 files changed, 22 insertions(+), 8 deletions(-)
+=== pick 42655f8f32 cxl/port: Add dynamic capacity options to endpoint decoder mode
+[dcd-v2-squashed 1fd784425] cxl/port: Add dynamic capacity options to endpoint decoder mode
+ Date: Mon Oct 19 12:57:11 2026 -0700
+ 4 files changed, 104 insertions(+), 19 deletions(-)
+=== pick 50958a965e cxl/region: Add dynamic DAX region support
+[dcd-v2-squashed 0dbf543ce] cxl/region: Add dynamic DAX region support
+ Author: Ira Weiny <iweiny@kernel.org>
+ Date: Tue Jun 27 12:40:30 2023 -0700
+ 6 files changed, 94 insertions(+), 17 deletions(-)
+=== pick d66ca320bc cxl/mem: Introduce DC event handlers
+[dcd-v2-squashed 127488f17] cxl/mem: Introduce DC event handlers
+ Author: Ira Weiny <iweiny@kernel.org>
+ Date: Wed May 20 13:12:53 2026 -0700
+ 7 files changed, 383 insertions(+), 8 deletions(-)
+p04 ok
+applied
+=== pick 41afc9c4c0 cxl/extent: Handle DC Add Capacity events
+Auto-merging drivers/cxl/core/mbox.c
+[dcd-v2-squashed 41982871f] cxl/extent: Handle DC Add Capacity events
+ Author: Ira Weiny <iweiny@kernel.org>
+ Date: Wed May 20 13:20:49 2026 -0700
+ 10 files changed, 896 insertions(+), 11 deletions(-)
+ create mode 100644 drivers/cxl/core/extent.c
+p06b ok
+applied
+p05-zero ok
+=== pick db86e459cf cxl/mem: Drop misaligned DCD extent groups
+Auto-merging drivers/cxl/core/mbox.c
+[dcd-v2-squashed 535c38927] cxl/mem: Drop misaligned DCD extent groups
+ Author: Ira Weiny <iweiny@kernel.org>
+ Date: Wed May 20 13:21:24 2026 -0700
+ 1 file changed, 45 insertions(+)
+p07b ok
+=== pick de2bc6f0bd cxl/extent: Validate DC extents against their partition
+Auto-merging drivers/cxl/core/extent.c
+[dcd-v2-squashed c95ccdb5b] cxl/extent: Validate DC extents against their partition
+ Author: Ira Weiny <iweiny@kernel.org>
+ Date: Wed May 20 13:22:18 2026 -0700
+ 1 file changed, 18 insertions(+)
+p08-dev ok
+=== pick 23d0997523 cxl/mem: Enforce tag-group semantics
+Auto-merging drivers/cxl/core/extent.c
+Auto-merging drivers/cxl/core/mbox.c
+CONFLICT (content): Merge conflict in drivers/cxl/core/mbox.c
+error: could not apply 23d099752... cxl/mem: Enforce tag-group semantics
+hint: After resolving the conflicts, mark them with
+hint: "git add/rm <pathspec>", then run
+hint: "git cherry-pick --continue".
+hint: You can instead skip this commit with "git cherry-pick --skip".
+hint: To abort and get back to the state before "git cherry-pick",
+hint: run "git cherry-pick --abort".
+gate conflict resolved (3 blocks)
+[dcd-v2-squashed b025ea0f6] cxl/mem: Enforce tag-group semantics
+ Date: Wed Jun 10 15:34:25 2026 -0700
+ 2 files changed, 42 insertions(+), 2 deletions(-)
+=== pick 07891867cd cxl/extent: Enforce cross-region tag uniqueness
+Auto-merging drivers/cxl/core/extent.c
+[dcd-v2-squashed 8ade56b49] cxl/extent: Enforce cross-region tag uniqueness
+ Date: Mon Nov 16 16:54:39 2026 -0800
+ 1 file changed, 24 insertions(+), 1 deletion(-)
+=== pick 84ca060427 cxl/extent: Handle DC Release Capacity events
+Auto-merging drivers/cxl/core/core.h
+Auto-merging drivers/cxl/core/extent.c
+Auto-merging drivers/cxl/core/mbox.c
+[dcd-v2-squashed ad2a9d59f] cxl/extent: Handle DC Release Capacity events
+ Author: Ira Weiny <iweiny@kernel.org>
+ Date: Wed May 20 13:24:40 2026 -0700
+ 3 files changed, 194 insertions(+), 3 deletions(-)
+p11b ok
+applied
+applied
+=== pick 566501830c cxl/region: Read existing extents when the dax region probes
+Auto-merging drivers/cxl/core/core.h
+Auto-merging drivers/cxl/core/extent.c
+Auto-merging drivers/cxl/core/mbox.c
+CONFLICT (content): Merge conflict in drivers/cxl/core/mbox.c
+Auto-merging drivers/cxl/core/region_dax.c
+Auto-merging drivers/cxl/cxl.h
+CONFLICT (content): Merge conflict in drivers/cxl/cxl.h
+error: could not apply 566501830... cxl/region: Read existing extents when the dax region probes
+hint: After resolving the conflicts, mark them with
+hint: "git add/rm <pathspec>", then run
+hint: "git cherry-pick --continue".
+hint: You can instead skip this commit with "git cherry-pick --skip".
+hint: To abort and get back to the state before "git cherry-pick",
+hint: run "git cherry-pick --abort".
+gate conflict resolved (1 blocks)
+[dcd-v2-squashed 928e90746] cxl/region: Read existing extents when the dax region probes
+ Author: Ira Weiny <iweiny@kernel.org>
+ Date: Fri Oct 30 18:26:36 2026 -0700
+ 7 files changed, 367 insertions(+), 18 deletions(-)
+p12c ok
+applied
+applied
+=== pick f4261213b6 cxl/mem: Trace Dynamic capacity Event Record
+Auto-merging drivers/cxl/core/mbox.c
+[dcd-v2-squashed 5ffaa8003] cxl/mem: Trace Dynamic capacity Event Record
+ Author: Ira Weiny <iweiny@kernel.org>
+ Date: Mon Mar 6 08:45:59 2023 -0500
+ 2 files changed, 79 insertions(+)
+=== pick c494394485 cxl/mem: Read the extent list when the DC event log overflows
+Auto-merging drivers/cxl/core/core.h
+Auto-merging drivers/cxl/core/extent.c
+Auto-merging drivers/cxl/core/mbox.c
+[dcd-v2-squashed a9c95c3d9] cxl/mem: Read the extent list when the DC event log overflows
+ Date: Wed Dec 2 16:18:48 2026 -0800
+ 3 files changed, 79 insertions(+), 1 deletion(-)
+p13 ok
+applied
+=== pick fed1035b12 Documentation/cxl: Document DCD extent handling
+[dcd-v2-squashed 1d42ac9e1] Documentation/cxl: Document DCD extent handling
+ Date: Mon Oct 19 12:55:51 2026 -0700
+ 2 files changed, 150 insertions(+), 1 deletion(-)
+p14 ok
+p14b ok
+p14c ok
+applied
+=== pick 94723200d3 cxl/mem: Expose dynamic ram 1 partition in sysfs
+Auto-merging drivers/cxl/core/memdev.c
+[dcd-v2-squashed c9b7aa17d] cxl/mem: Expose dynamic ram 1 partition in sysfs
+ Author: Ira Weiny <iweiny@kernel.org>
+ Date: Mon Oct 19 12:55:50 2026 -0700
+ 3 files changed, 141 insertions(+)
+p22 ok
+p22b ok
+applied
+=== pick af6def4ba8 cxl/region/extent: Expose dc_extent information in sysfs
+Auto-merging Documentation/ABI/testing/sysfs-bus-cxl
+Auto-merging drivers/cxl/core/extent.c
+[dcd-v2-squashed 7615754d3] cxl/region/extent: Expose dc_extent information in sysfs
+ Author: Ira Weiny <iweiny@kernel.org>
+ Date: Fri Jul 19 13:48:40 2024 -0500
+ 2 files changed, 93 insertions(+)
+a97 ok
+applied
+applied
+=== pick fcf7f90599 cxl/region/extent: Expose tag group uuid and size in sysfs
+Auto-merging Documentation/ABI/testing/sysfs-bus-cxl
+Auto-merging drivers/cxl/core/extent.c
+Auto-merging drivers/cxl/cxl.h
+[dcd-v2-squashed 9ed9c91f8] cxl/region/extent: Expose tag group uuid and size in sysfs
+ Date: Tue Nov 17 10:28:16 2026 -0800
+ 3 files changed, 47 insertions(+)
+=== pick 51836bc6c0 cxl/region: Add create_dynamic_ram*_region to root decoders
+Auto-merging Documentation/ABI/testing/sysfs-bus-cxl
+Auto-merging drivers/cxl/core/core.h
+[dcd-v2-squashed 59dd52025] cxl/region: Add create_dynamic_ram*_region to root decoders
+ Date: Wed Oct 21 10:10:24 2026 -0700
+ 4 files changed, 61 insertions(+), 14 deletions(-)
+=== pick 3b33c32966 tools/testing/cxl: Make event logs dynamic
+[dcd-v2-squashed 716eb0f2a] tools/testing/cxl: Make event logs dynamic
+ Author: Ira Weiny <iweiny@kernel.org>
+ Date: Sun Jul 23 20:47:16 2023 -0700
+ 1 file changed, 176 insertions(+), 105 deletions(-)
+=== pick fab680e613 tools/testing/cxl: Add DC Regions to mock mem data
+[dcd-v2-squashed 246e0a699] tools/testing/cxl: Add DC Regions to mock mem data
+ Author: Ira Weiny <iweiny@kernel.org>
+ Date: Thu Jul 20 15:41:10 2023 -0700
+ 3 files changed, 895 insertions(+)
+mock2b ok
+mock2c ok
+mock enable added
+applied
+=== pick ea1bb42bb2 cxl + dax: Surface dax_resources on DCD Add Capacity events
+Auto-merging drivers/cxl/core/core.h
+Auto-merging drivers/cxl/core/extent.c
+Auto-merging drivers/cxl/core/mbox.c
+CONFLICT (content): Merge conflict in drivers/cxl/core/mbox.c
+Auto-merging drivers/cxl/core/region_dax.c
+Auto-merging drivers/cxl/cxl.h
+error: could not apply ea1bb42bb... cxl + dax: Surface dax_resources on DCD Add Capacity events
+hint: After resolving the conflicts, mark them with
+hint: "git add/rm <pathspec>", then run
+hint: "git cherry-pick --continue".
+hint: You can instead skip this commit with "git cherry-pick --skip".
+hint: To abort and get back to the state before "git cherry-pick",
+hint: run "git cherry-pick --abort".
+gate conflict resolved (1 blocks)
+p15b ok
+[dcd-v2-squashed c4cffce7f] cxl + dax: Surface dax_resources on DCD Add Capacity events
+ Author: Ira Weiny <iweiny@kernel.org>
+ Date: Wed May 20 17:36:13 2026 -0700
+ 11 files changed, 402 insertions(+), 25 deletions(-)
+=== pick 464764309c cxl + dax: Release dax_resources on DCD Release Capacity events
+Auto-merging Documentation/driver-api/cxl/linux/cxl-driver.rst
+Auto-merging drivers/cxl/core/extent.c
+Auto-merging drivers/cxl/core/mbox.c
+Auto-merging drivers/dax/bus.c
+[dcd-v2-squashed 3026b78c9] cxl + dax: Release dax_resources on DCD Release Capacity events
+ Author: Ira Weiny <iweiny@kernel.org>
+ Date: Wed May 20 19:01:47 2026 -0700
+ 6 files changed, 105 insertions(+), 19 deletions(-)
+p16b ok
+applied
+=== pick 66284e4f2d dax/bus: Factor out dev dax resize logic
+Auto-merging drivers/dax/bus.c
+[dcd-v2-squashed 58b6db846] dax/bus: Factor out dev dax resize logic
+ Author: Ira Weiny <iweiny@kernel.org>
+ Date: Sat Aug 26 07:35:48 2023 -0700
+ 1 file changed, 83 insertions(+), 50 deletions(-)
+=== pick 55167fbd80 dax/bus: Add uuid sysfs attribute to dax devices
+Auto-merging drivers/dax/bus.c
+[dcd-v2-squashed f1974e727] dax/bus: Add uuid sysfs attribute to dax devices
+ Date: Tue May 12 11:01:45 2026 -0700
+ 2 files changed, 32 insertions(+)
+applied
+=== pick 7862aae181 dax/bus: Reject resize on DC dax devices and enforce 0-size creation
+Auto-merging drivers/dax/bus.c
+[dcd-v2-squashed 0a3af72c6] dax/bus: Reject resize on DC dax devices and enforce 0-size creation
+ Author: Ira Weiny <iweiny@kernel.org>
+ Date: Wed May 20 02:38:21 2026 -0700
+ 1 file changed, 35 insertions(+), 11 deletions(-)
+applied
+=== pick 60a68ce764 dax/bus: Tag-aware uuid claim and show on DC dax devices
+Auto-merging drivers/dax/bus.c
+[dcd-v2-squashed 432e48816] dax/bus: Tag-aware uuid claim and show on DC dax devices
+ Date: Wed May 20 02:37:49 2026 -0700
+ 1 file changed, 293 insertions(+), 3 deletions(-)
+applied
+=== pick 062989a234 dax: Refuse writable opens of read-only dynamic capacity
+Auto-merging drivers/dax/cxl.c
+[dcd-v2-squashed d45efbb0a] dax: Refuse writable opens of read-only dynamic capacity
+ Date: Thu Oct 1 14:37:57 2026 -0700
+ 4 files changed, 16 insertions(+), 2 deletions(-)
+p21 ok
+=== pick 77a0fd2d5c Documentation/cxl: Document DC-backed DAX regions
+Auto-merging Documentation/driver-api/cxl/linux/cxl-driver.rst
+CONFLICT (content): Merge conflict in Documentation/driver-api/cxl/linux/cxl-driver.rst
+error: could not apply 77a0fd2d5... Documentation/cxl: Document DC-backed DAX regions
+hint: After resolving the conflicts, mark them with
+hint: "git add/rm <pathspec>", then run
+hint: "git cherry-pick --continue".
+hint: You can instead skip this commit with "git cherry-pick --skip".
+hint: To abort and get back to the state before "git cherry-pick",
+hint: run "git cherry-pick --abort".
+p26 conflict resolved
+[dcd-v2-squashed 7f7762c63] Documentation/cxl: Document DC-backed DAX regions
+ Date: Tue Nov 17 10:28:44 2026 -0800
+ 3 files changed, 190 insertions(+), 9 deletions(-)
+p26 ok
+=== pick 181aa165aa cxl/mem: Enable dynamic capacity support
+Auto-merging drivers/cxl/core/mbox.c
+[dcd-v2-squashed eaa674ab0] cxl/mem: Enable dynamic capacity support
+ Date: Thu Oct 22 15:08:41 2026 -0700
+ 1 file changed, 3 insertions(+), 6 deletions(-)
+mock enable removed
+SQUASH DONE: bb22ee6e6
+ .github/workflows/ndctl-test.yml                  | 31 ---------
+ Documentation/ABI/testing/sysfs-bus-dax           |  4 +-
+ Documentation/driver-api/cxl/linux/cxl-driver.rst | 32 ++++++----
+ drivers/cxl/core/extent.c                         | 12 ++--
+ drivers/cxl/core/mbox.c                           | 20 ++++--
+ drivers/cxl/core/region_dax.c                     |  5 +-
+ drivers/cxl/pci.c                                 | 11 +++-
+ drivers/dax/bus.c                                 | 76 +++++++++++++----------
+ tools/testing/cxl/test/mem.c                      | 72 ++++++++++++++-------
+ 9 files changed, 144 insertions(+), 119 deletions(-)
+PIPELINE EXIT 0

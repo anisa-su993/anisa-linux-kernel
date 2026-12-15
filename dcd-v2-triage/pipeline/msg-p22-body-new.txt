@@ -1,0 +1,5 @@
+If any extent in the group is still mapped by a dev_dax, the release
+is refused with -EBUSY and no state changes; the cxl side then leaves
+the tag group intact and the device retries.  The dax layer is asked
+before the region's cached lines are invalidated, so a refused release
+costs no invalidation.

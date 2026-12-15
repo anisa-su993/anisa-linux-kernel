@@ -1,0 +1,8 @@
+Check the tag against the host-wide list of online groups before the
+group is built, so that a repeated tag is refused in the Add response
+and the capacity stays with the device, and again as the group
+registers on that list, under the list lock: two memdevs can accept
+the same tag at once, and the second to register is refused with
+-EBUSY and given back with a Release DC like any other online failure.
+Null uuids are not compared: untagged extents are not associated with
+a single allocation.

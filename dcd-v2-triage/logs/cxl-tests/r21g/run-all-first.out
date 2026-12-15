@@ -1,0 +1,303 @@
+=== t10 (t6-dcd-tags.sh) ===
+# DCD guest tests, suite t10, kernel 7.4.0-rc1+
+ok 1 - DC region commits
+ok 2 - dax_region created
+1..2
+# pass 2 fail 0 skip 0
+--- t10 phase B: add a twelve-extent tag group ---
+ok host1 - add twelve-extent group (16M at 32M strides, tag grp1)
+# DCD guest tests, suite t10b, kernel 7.4.0-rc1+
+not ok 1 - twelve-extent group surfaced whole (got '0' want '12')
+not ok 2 - all twelve sit under one tag_group (got '0' want '1')
+ok 3 - tag_group size is the sum of its extents
+ok 4 - no tag-group error logged
+not ok 5 - Add DC Response sent as two payloads (got '1' want '2')
+ok 6 - no Release DC: the device took both payloads
+1..6
+# pass 3 fail 3 skip 0
+--- t10 phase C: reboot the guest, create the region again ---
+# DCD guest tests, suite t10c, kernel 7.4.0-rc1+
+ok 1 - DC region commits after the reboot
+ok 2 - dax_region created after the reboot
+not ok 3 - all twelve extents recovered (got '0' want '12')
+not ok 4 - recovered as one tag_group (got '0' want '1')
+not ok 5 - recovered group keeps its tag (got '' want '0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0')
+not ok 6 - extent list read in two payloads (got '1' want '2')
+not ok 7 - first read returned extents 0-5 of 12
+not ok 8 - second read returned extents 6-11 of 12
+ok 9 - no Add DC Response for recovered extents
+ok 10 - no Release DC on recovery
+1..10
+# pass 4 fail 6 skip 0
+--- t10 phase D: release the group by tag ---
+ok host1 - tag-based release of grp1
+# release status for grp1: Released
+# DCD guest tests, suite t10d, kernel 7.4.0-rc1+
+ok 1 - tag-based release removed the whole group
+ok 2 - no tag_group remains
+ok 3 - Release DC sent as two payloads # SKIP no mailbox trace
+1..3
+# pass 2 fail 0 skip 1
+=== t5 (t5-dcd-extents.sh) ===
+# DCD guest tests, suite t5, kernel 7.4.0-rc1+
+ok 1 - DC region commits
+ok 2 - dax_region created
+ok 3 - region starts with no extents
+1..3
+# pass 3 fail 0 skip 0
+--- t5 phase B: add two extents ---
+ok host1 - add extent 0 (offset 0, 16M)
+ok host2 - add extent 1 (offset 32M, 16M)
+# DCD guest tests, suite t5b, kernel 7.4.0-rc1+
+ok 1 - two extents surfaced after add
+ok 2 - untagged extents form no tag group
+ok 3 - extent extent0.1 exposes offset
+ok 4 - extent extent0.1 exposes length
+ok 5 - extent extent0.1 sits directly under the dax_region
+ok 6 - extent extent0.1 length is non-zero
+ok 7 - extent extent0.2 exposes offset
+ok 8 - extent extent0.2 exposes length
+ok 9 - extent extent0.2 sits directly under the dax_region
+ok 10 - extent extent0.2 length is non-zero
+ok 11 - extent extent0.1 length is block aligned
+ok 12 - extent extent0.2 length is block aligned
+ok 13 - no extent rejection logged
+1..13
+# pass 13 fail 0 skip 0
+--- t5 phase C: release one extent ---
+ok host1 - release extent 0
+# DCD guest tests, suite t5c, kernel 7.4.0-rc1+
+ok 1 - one extent remains after partial release
+1..1
+# pass 1 fail 0 skip 0
+--- t5 phase D: release the rest ---
+ok host1 - release extent 1
+# DCD guest tests, suite t5d, kernel 7.4.0-rc1+
+ok 1 - no extents remain after full release
+ok 2 - dax_region still present after releases
+1..2
+# pass 2 fail 0 skip 0
+=== t6 (t6-dcd-tags.sh) ===
+# DCD guest tests, suite t6, kernel 7.4.0-rc1+
+ok 1 - DC region commits
+ok 2 - dax_region created
+1..2
+# pass 2 fail 0 skip 0
+--- t6 phase B: add a two-extent tag group ---
+ok host1 - add two-extent group (0+32M, 16M each, tag grp1)
+# DCD guest tests, suite t6b, kernel 7.4.0-rc1+
+ok 1 - tagged group surfaced both extents
+ok 2 - both extents sit under one tag_group
+ok 3 - tag_group exposes the tag as uuid
+ok 4 - extent extent0.1 is a tag_group child
+ok 5 - extent extent0.2 is a tag_group child
+ok 6 - tag_group size is the sum of its extents
+ok 7 - no tag-group error logged
+1..7
+# pass 7 fail 0 skip 0
+--- t6 phase C: release the group by tag ---
+ok host1 - tag-based release of grp1
+# release status for grp1: Released
+# DCD guest tests, suite t6c, kernel 7.4.0-rc1+
+ok 1 - tag-based release removed the whole group
+1..1
+# pass 1 fail 0 skip 0
+=== t8 (t8-dcd-release-semantics.sh) ===
+# DCD guest tests, suite t8, kernel 7.4.0-rc1+
+ok 1 - DC region commits
+ok 2 - dax_region created
+1..2
+# pass 2 fail 0 skip 0
+--- t8 phase B: add a two-extent tag group ---
+ok host1 - add two-extent group (0+32M, tag grp1)
+# DCD guest tests, suite t8b, kernel 7.4.0-rc1+
+ok 1 - two-extent group surfaced
+ok 2 - both extents share one tag_group
+1..2
+# pass 2 fail 0 skip 0
+--- t8 phase C: whole group, but released untagged ---
+ok host1 - release both extents with a null tag
+# DCD guest tests, suite t8c, kernel 7.4.0-rc1+
+ok 1 - untagged release tore nothing down
+ok 2 - unmatched release held for retry in log
+1..2
+# pass 2 fail 0 skip 0
+--- t8 phase D: one extent named, whole group released ---
+ok host1 - release only extent 0 of grp1
+# DCD guest tests, suite t8d, kernel 7.4.0-rc1+
+ok 1 - naming one extent released the whole group
+ok 2 - tag_group gone with its extents
+ok 3 - dax_region survives the release
+ok 4 - no refusal logged for the valid release
+1..4
+# pass 4 fail 0 skip 0
+--- t8 phase E: re-add, then whole group, MORE chain, reverse order ---
+ok host1 - re-add two-extent group (0+32M, tag grp1)
+ok host1 - release grp1 whole, extents named high DPA first
+# DCD guest tests, suite t8e, kernel 7.4.0-rc1+
+ok 1 - whole-group chain released every extent
+ok 2 - dax_region survives the release
+ok 3 - no refusal logged for the valid chain
+1..3
+# pass 3 fail 0 skip 0
+--- t8 phase F: two separate single-extent tag groups ---
+ok host1 - add grp1 extent at 0
+ok host2 - add grp2 extent at 32M
+# DCD guest tests, suite t8f, kernel 7.4.0-rc1+
+ok 1 - two tag groups surfaced
+ok 2 - one tag_group per tag
+ok 3 - the two groups carry different tags
+1..3
+# pass 3 fail 0 skip 0
+--- t8 phase G: one chain naming both whole groups ---
+ok host1 - release grp1+grp2 in one chain
+# DCD guest tests, suite t8g, kernel 7.4.0-rc1+
+ok 1 - chain spanning two groups released both
+ok 2 - no tag_group remains
+1..2
+# pass 2 fail 0 skip 0
+--- t8 phase H: re-add grp1, guest builds a DAX device over it ---
+ok host1 - re-add two-extent group (0+32M, tag grp1)
+# DCD guest tests, suite t8h, kernel 7.4.0-rc1+
+ok 1 - grp1 back for the DAX-held release
+ok 2 - create adds a seed device
+ok 3 - claiming grp1's tag populates the seed
+ok 4 - DAX device size is the group's size
+ok 5 - DAX device reports grp1's tag
+1..5
+# pass 5 fail 0 skip 0
+--- t8 phase I: release refused while the DAX device holds grp1 ---
+ok host1 - tag-based release of grp1 while claimed
+# release status for grp1: Committed
+# DCD guest tests, suite t8i, kernel 7.4.0-rc1+
+ok 1 - release of a claimed group tore nothing down
+ok 2 - tag_group still present
+ok 3 - DAX device keeps its capacity
+ok 4 - release deferred by the DAX layer in log
+ok 5 - no Release DC sent for the held group
+ok 6 - DAX device shrinks to 0
+ok 7 - DAX device deleted
+ok 8 - teardown alone returns nothing to the device
+1..8
+# pass 8 fail 0 skip 0
+--- t8 phase J: release again, DAX device gone ---
+ok host1 - tag-based release of grp1 after teardown
+# release status for grp1: Released
+# DCD guest tests, suite t8j, kernel 7.4.0-rc1+
+ok 1 - retried release removed the group
+ok 2 - no tag_group remains
+ok 3 - dax_region survives the release
+ok 4 - exactly one Release DC, for the retry
+1..4
+# pass 4 fail 0 skip 0
+=== t9 (t9-dcd-two-regions.sh) ===
+# DCD guest tests, suite t9, kernel 7.4.0-rc1+
+ok 1 - region A commits
+ok 2 - region B commits
+ok 3 - dax_region created for region A
+ok 4 - dax_region created for region B
+ok 5 - the two regions have distinct dax_regions
+ok 6 - region A starts with no extents
+ok 7 - region B starts with no extents
+1..7
+# pass 7 fail 0 skip 0
+--- t9 phase C: grp1 to region A, then grp1 offered to B ---
+ok host1 - add grp1 extent in region A (mem0)
+ok host2 - offer grp1 again, in region B (mem1)
+ok host3 - mem1 never recorded the refused extent
+# DCD guest tests, suite t9c, kernel 7.4.0-rc1+
+ok 1 - grp1 surfaced in region A
+ok 2 - grp1 is one tag_group in A
+ok 3 - grp1 refused in region B
+ok 4 - cross-region tag refusal logged
+ok 5 - both offers answered with an Add DC Response
+ok 6 - the refused offer was never accepted: no Release DC
+1..6
+# pass 6 fail 0 skip 0
+--- t9 phase D: grp2 to region B ---
+ok host1 - add grp2 extent in region B (mem1)
+# DCD guest tests, suite t9d, kernel 7.4.0-rc1+
+ok 1 - region A still holds grp1
+ok 2 - grp2 surfaced in region B
+ok 3 - the regions carry different tags
+1..3
+# pass 3 fail 0 skip 0
+--- t9 phase E: release grp1 by tag ---
+ok host1 - tag-based release of grp1 (mem0)
+# DCD guest tests, suite t9e, kernel 7.4.0-rc1+
+ok 1 - tag-based release emptied region A
+ok 2 - region B untouched by A's release
+1..2
+# pass 2 fail 0 skip 0
+--- t9 phase F: grp1 offered to region B again ---
+ok host1 - add grp1 extent in region B (mem1), A released it
+# DCD guest tests, suite t9f, kernel 7.4.0-rc1+
+ok 1 - grp1 accepted in region B once A released it
+ok 2 - region B holds two tag groups
+ok 3 - region A stays empty
+1..3
+# pass 3 fail 0 skip 0
+=== t1 (t1-dcd-basic.sh) ===
+# DCD guest tests, suite t1, kernel 7.4.0-rc1+
+ok 1 - DCD enumerated: dynamic_ram_1 partition present
+ok 2 - only partition 0 is validated
+ok 3 - dynamic_ram_1 has non-zero size
+ok 4 - dynamic_ram_1 begins at end of static capacity
+ok 5 - no DCD failure reported
+ok 6 - no partition-0 validation error
+ok 7 - DC region commits
+ok 8 - dax_region created for DC region
+ok 9 - no extents before any are added
+1..9
+# pass 9 fail 0 skip 0
+=== t2 (t2-dcd-x8.sh) ===
+# DCD guest tests, suite t2, kernel 7.4.0-rc1+
+ok 1 - DCD enumerated: dynamic_ram_1 partition present
+ok 2 - only partition 0 is validated
+ok 3 - dynamic_ram_1 has non-zero size
+ok 4 - dynamic_ram_1 begins at end of static capacity
+ok 5 - no DCD failure reported
+ok 6 - no partition-0 validation error
+ok 7 - only one dynamic partition surfaces
+ok 8 - dynamic_ram_1 is one partition, not the whole DC span
+ok 9 - partitions above 0 never mentioned
+ok 10 - DC region commits
+ok 11 - dax_region created for DC region
+ok 12 - no extents before any are added
+1..12
+# pass 12 fail 0 skip 0
+=== t3 (t3-dcd-volatile-only.sh) ===
+# DCD guest tests, suite t3, kernel 7.4.0-rc1+
+ok 1 - DCD enumerated: dynamic_ram_1 partition present
+ok 2 - only partition 0 is validated
+ok 3 - dynamic_ram_1 has non-zero size
+ok 4 - dynamic_ram_1 begins at end of static capacity
+ok 5 - no DCD failure reported
+ok 6 - no partition-0 validation error
+ok 7 - no pmem partition on this device
+ok 8 - dynamic_ram_1 follows ram directly
+ok 9 - no static-capacity complaint
+ok 10 - DC region commits
+ok 11 - dax_region created for DC region
+ok 12 - no extents before any are added
+1..12
+# pass 12 fail 0 skip 0
+=== t4 (t4-dcd-nostatic.sh) ===
+# DCD guest tests, suite t4, kernel 7.4.0-rc1+
+ok 1 - DCD enumerated: dynamic_ram_1 partition present
+ok 2 - only partition 0 is validated
+ok 3 - dynamic_ram_1 has non-zero size
+ok 4 - dynamic_ram_1 begins at end of static capacity
+ok 5 - no DCD failure reported
+ok 6 - no partition-0 validation error
+ok 7 - no static capacity at all
+ok 8 - dynamic_ram_1 is based at DPA 0
+ok 9 - no static-capacity complaint
+ok 10 - DC region commits
+ok 11 - dax_region created for DC region
+ok 12 - no extents before any are added
+1..12
+# pass 12 fail 0 skip 0
+===================================================
+suites failed: 1 (results in /tmp/claude-0/s/907188311055/scratchpad/cxl-tests-run21g/results)
+CXL-TESTS EXIT 1

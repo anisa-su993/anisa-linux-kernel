@@ -1,0 +1,3 @@
+3. The release functions are renamed for what they do:
+   cxl_send_group_release(), cxl_queue_group_release(),
+   cxl_flush_rm_tag_group() and cxl_rm_tag_group() (Alison Schofield).

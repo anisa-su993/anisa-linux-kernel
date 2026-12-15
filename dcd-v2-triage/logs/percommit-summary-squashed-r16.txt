@@ -1,0 +1,11 @@
+=== [1/5] 7b86530e5f cxl/mem: Introduce DC event handlers
+    build=0 cxl_test=0 warnings=0 kernel-doc=5 time=18s | total: 0 errors, 0 warnings, 0 checks, 542 lines checked
+=== [2/5] 1d3556cde8 cxl/extent: Handle DC Add Capacity events
+    build=0 cxl_test=0 warnings=0 kernel-doc=9 time=17s | total: 0 errors, 0 warnings, 1 checks, 1135 lines checked
+=== [3/5] 805559dc81 cxl/mem: Drop misaligned DCD extent groups
+    build=0 cxl_test=0 warnings=0 kernel-doc=0 time=6s | total: 0 errors, 0 warnings, 0 checks, 32 lines checked
+=== [4/5] e98e6c4273 tools/testing/cxl: Add DC Regions to mock mem data
+    build=0 cxl_test=0 warnings=0 kernel-doc=0 time=17s | total: 0 errors, 0 warnings, 0 checks, 1052 lines checked
+=== [5/5] 6679a2997c .github: add ndctl-test-runner
+    build=0 cxl_test=0 warnings=0 kernel-doc=0 time=18s | total: 0 errors, 0 warnings, 0 checks, 31 lines checked
+ALL DONE

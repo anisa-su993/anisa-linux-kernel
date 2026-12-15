@@ -1,0 +1,45 @@
+# DCD guest tests, suite t6, kernel 7.4.0-rc1+
+ok 1 - DC region commits
+ok 2 - dax_region created
+1..2
+# pass 2 fail 0 skip 0
+--- t6 phase B: add a two-extent tag group ---
+ok host1 - add two-extent group (0+32M, 16M each, tag grp1)
+# DCD guest tests, suite t6b, kernel 7.4.0-rc1+
+ok 1 - tagged group surfaced both extents
+ok 2 - both extents sit under one tag_group
+ok 3 - tag_group exposes the tag as uuid
+ok 4 - extent extent0.1 is a tag_group child
+ok 5 - extent extent0.2 is a tag_group child
+ok 6 - tag_group size is the sum of its extents
+ok 7 - no tag-group error logged
+1..7
+# pass 7 fail 0 skip 0
+--- t6 phase C: release the group by tag ---
+ok host1 - tag-based release of grp1
+# release status for grp1: Released
+# DCD guest tests, suite t6c, kernel 7.4.0-rc1+
+ok 1 - tag-based release removed the whole group
+1..1
+# pass 1 fail 0 skip 0
+--- t6 phase D: re-add grp1 ---
+ok host1 - re-add two-extent group (0+32M, tag grp1)
+# DCD guest tests, suite t6d, kernel 7.4.0-rc1+
+ok 1 - grp1 back before the reset
+ok 2 - grp1 is one tag_group
+1..2
+# pass 2 fail 0 skip 0
+--- t6 phase E: reset the guest, grp1 still accepted on the device ---
+ok host1 - reset the guest (no Release DC sent)
+# DCD guest tests, suite t6e, kernel 7.4.0-rc1+
+Bail out! DC region creation failed
+--- t6 phase F: release the recovered group by tag ---
+ok host1 - tag-based release of recovered grp1
+# release status for grp1: Released
+# DCD guest tests, suite t6f, kernel 7.4.0-rc1+
+ok 1 - tag-based release removed the recovered group
+ok 2 - no tag_group remains
+ok 3 - dax_region survives the release
+ok 4 - the recovered group was acked with one Release DC
+1..4
+# pass 4 fail 0 skip 0

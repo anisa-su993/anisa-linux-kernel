@@ -1,0 +1,7 @@
+The dax_region device probes asynchronously, so the extent list is read
+from the cxl_dax_region probe, on every bind of the dax driver, and not
+at region creation.  Recovered groups belong to the bound driver, and a
+devres action the probe registers right after the dax_region returns
+every group of the region to the device when the driver unbinds, after
+the DAX devices built over them are gone and before the dax_region
+itself.

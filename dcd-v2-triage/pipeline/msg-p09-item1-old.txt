@@ -1,0 +1,9 @@
+1. The check moved into register_tag_group(), on the host-wide list the
+   add path already keeps, replacing the separate pre-build
+   cxl_tag_already_committed() scan and the former cxl_tag_* registry;
+   a duplicate is accepted and released rather than left out of the
+   response (follows the response-before-online change and the
+   single-list rework, Richard Cheng, Sashiko).
+2. One online group per tag is stated as host policy, not as a spec
+   rule, and the warning no longer calls a repeated tag a firmware bug
+   (Alison Schofield).

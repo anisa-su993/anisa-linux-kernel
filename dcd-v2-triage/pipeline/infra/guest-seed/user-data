@@ -1,0 +1,34 @@
+#cloud-config
+hostname: cxl-test
+disable_root: false
+ssh_pwauth: true
+chpasswd:
+  expire: false
+  users:
+    - name: root
+      password: root
+      type: text
+users:
+  - name: root
+    ssh_authorized_keys:
+      - <contents of the throwaway id_ed25519.pub the session generated>
+write_files:
+  - path: /etc/ssh/sshd_config.d/90-cxl-tests.conf
+    content: |
+      PermitRootLogin yes
+  - path: /etc/netplan/50-enp0s2.yaml
+    permissions: '0600'
+    content: |
+      network:
+        version: 2
+        ethernets:
+          enp0s2:
+            dhcp4: true
+runcmd:
+  - systemctl enable ssh
+  - touch /etc/cloud/cloud-init.disabled
+power_state:
+  mode: poweroff
+  message: cxl-tests seed done
+  timeout: 30
+  condition: true

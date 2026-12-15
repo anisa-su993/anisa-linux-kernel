@@ -1,0 +1,1515 @@
+Reviewing: 6628e7d4c6..dcd-cxl-v2
+Using prompts: /root/.local/share/sashiko/prompts/prompts-e603c202e5b72533/kernel
+Running review for 14 patches
+      [Patch 1] cxl/core: Return endpoint decoder information from region search | Queued
+      [Patch 2] cxl/port: Add dynamic capacity options to endpoint decoder mode | Queued
+      [Patch 3] cxl/region: Add dynamic DAX region support | Queued
+      [Patch 4] cxl/mem: Introduce DC event handlers | Queued
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Queued
+      [Patch 6] cxl/mem: Drop misaligned DCD extent groups | Queued
+      [Patch 7] cxl/extent: Validate DC extents against their partition | Queued
+      [Patch 8] cxl/mem: Enforce tag-group semantics | Queued
+      [Patch 9] cxl/extent: Enforce cross-region tag uniqueness | Queued
+      [Patch 10] cxl/extent: Handle DC Release Capacity events | Queued
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Queued
+      [Patch 12] cxl/mem: Trace Dynamic capacity Event Record | Queued
+      [Patch 13] cxl/mem: Read the extent list when the DC event log overflows | Queued
+      [Patch 14] Documentation/cxl: Document DCD extent handling | Queued
+      [Patch 1] cxl/core: Return endpoint decoder information from region search | Planning stages...
+      [Patch 2] cxl/port: Add dynamic capacity options to endpoint decoder mode | Planning stages...
+      [Patch 3] cxl/region: Add dynamic DAX region support | Planning stages...
+      [Patch 1] cxl/core: Return endpoint decoder information from region search | Reviewing...
+      [Patch 1] cxl/core: Return endpoint decoder information from region search | Goal Analysis
+      [Patch 1] cxl/core: Return endpoint decoder information from region search | Goal Analysis (+1 stages)
+      [Patch 1] cxl/core: Return endpoint decoder information from region search | Execution Flow (+2 stages)
+      [Patch 1] cxl/core: Return endpoint decoder information from region search | Execution Flow (+3 stages)
+      [Patch 1] cxl/core: Return endpoint decoder information from region search | Execution Flow (+4 stages)
+      [Patch 1] cxl/core: Return endpoint decoder information from region search | Execution Flow (+5 stages)
+      [Patch 1] cxl/core: Return endpoint decoder information from region search | Execution Flow (+6 stages)
+      [Patch 2] cxl/port: Add dynamic capacity options to endpoint decoder mode | Reviewing...
+      [Patch 2] cxl/port: Add dynamic capacity options to endpoint decoder mode | Goal Analysis
+      [Patch 2] cxl/port: Add dynamic capacity options to endpoint decoder mode | Goal Analysis (+1 stages)
+      [Patch 2] cxl/port: Add dynamic capacity options to endpoint decoder mode | Execution Flow (+2 stages)
+      [Patch 2] cxl/port: Add dynamic capacity options to endpoint decoder mode | Execution Flow (+3 stages)
+      [Patch 2] cxl/port: Add dynamic capacity options to endpoint decoder mode | Execution Flow (+4 stages)
+      [Patch 2] cxl/port: Add dynamic capacity options to endpoint decoder mode | Execution Flow (+5 stages)
+      [Patch 2] cxl/port: Add dynamic capacity options to endpoint decoder mode | Execution Flow (+6 stages)
+      [Patch 2] cxl/port: Add dynamic capacity options to endpoint decoder mode | Execution Flow (+7 stages)
+      [Patch 3] cxl/region: Add dynamic DAX region support | Reviewing...
+      [Patch 3] cxl/region: Add dynamic DAX region support | Goal Analysis
+      [Patch 3] cxl/region: Add dynamic DAX region support | Goal Analysis (+1 stages)
+      [Patch 3] cxl/region: Add dynamic DAX region support | Execution Flow (+2 stages)
+      [Patch 3] cxl/region: Add dynamic DAX region support | Execution Flow (+3 stages)
+      [Patch 3] cxl/region: Add dynamic DAX region support | Execution Flow (+4 stages)
+      [Patch 3] cxl/region: Add dynamic DAX region support | Execution Flow (+5 stages)
+      [Patch 3] cxl/region: Add dynamic DAX region support | Execution Flow (+6 stages)
+      [Patch 3] cxl/region: Add dynamic DAX region support | Execution Flow (+7 stages)
+      [Patch 1] cxl/core: Return endpoint decoder information from region search | Execution Flow (+5 stages)
+      [Patch 2] cxl/port: Add dynamic capacity options to endpoint decoder mode | Execution Flow (+6 stages)
+      [Patch 3] cxl/region: Add dynamic DAX region support | Execution Flow (+6 stages)
+      [Patch 1] cxl/core: Return endpoint decoder information from region search | Execution Flow (+4 stages)
+      [Patch 3] cxl/region: Add dynamic DAX region support | Execution Flow (+5 stages)
+      [Patch 2] cxl/port: Add dynamic capacity options to endpoint decoder mode | Execution Flow (+5 stages)
+      [Patch 3] cxl/region: Add dynamic DAX region support | Execution Flow (+4 stages)
+      [Patch 3] cxl/region: Add dynamic DAX region support | Execution Flow (+3 stages)
+      [Patch 3] cxl/region: Add dynamic DAX region support | Execution Flow (+2 stages)
+      [Patch 1] cxl/core: Return endpoint decoder information from region search | Execution Flow (+3 stages)
+      [Patch 1] cxl/core: Return endpoint decoder information from region search | Goal Analysis (+2 stages)
+      [Patch 2] cxl/port: Add dynamic capacity options to endpoint decoder mode | Execution Flow (+4 stages)
+      [Patch 3] cxl/region: Add dynamic DAX region support | Goal Analysis (+1 stages)
+      [Patch 1] cxl/core: Return endpoint decoder information from region search | Locking & Sync (+1 stages)
+      [Patch 1] cxl/core: Return endpoint decoder information from region search | Resource Management
+      [Patch 2] cxl/port: Add dynamic capacity options to endpoint decoder mode | Execution Flow (+3 stages)
+      [Patch 2] cxl/port: Add dynamic capacity options to endpoint decoder mode | Goal Analysis (+2 stages)
+      [Patch 1] cxl/core: Return endpoint decoder information from region search | Reviewing...
+      [Patch 1] cxl/core: Return endpoint decoder information from region search | Deduplication
+      [Patch 3] cxl/region: Add dynamic DAX region support | Implementation
+      [Patch 1] cxl/core: Return endpoint decoder information from region search | Reviewing...
+      [Patch 1] cxl/core: Return endpoint decoder information from region search | Verification
+      [Patch 2] cxl/port: Add dynamic capacity options to endpoint decoder mode | Implementation (+1 stages)
+      [Patch 2] cxl/port: Add dynamic capacity options to endpoint decoder mode | Implementation
+      [Patch 3] cxl/region: Add dynamic DAX region support | Reviewing...
+      [Patch 3] cxl/region: Add dynamic DAX region support | Deduplication
+      [Patch 1] cxl/core: Return endpoint decoder information from region search | Reviewing...
+      [Patch 1] cxl/core: Return endpoint decoder information from region search | Post-Verification
+      [Patch 3] cxl/region: Add dynamic DAX region support | Reviewing...
+      [Patch 3] cxl/region: Add dynamic DAX region support | Verification
+      [Patch 3] cxl/region: Add dynamic DAX region support | Verification (+1 stages)
+      [Patch 2] cxl/port: Add dynamic capacity options to endpoint decoder mode | Reviewing...
+      [Patch 2] cxl/port: Add dynamic capacity options to endpoint decoder mode | Deduplication
+      [Patch 1] cxl/core: Return endpoint decoder information from region search | Reviewing...
+      [Patch 1] cxl/core: Return endpoint decoder information from region search | Report Generation
+      [Patch 2] cxl/port: Add dynamic capacity options to endpoint decoder mode | Reviewing...
+      [Patch 2] cxl/port: Add dynamic capacity options to endpoint decoder mode | Verification
+      [Patch 2] cxl/port: Add dynamic capacity options to endpoint decoder mode | Verification (+1 stages)
+      [Patch 3] cxl/region: Add dynamic DAX region support | Verification
+      [Patch 1] cxl/core: Return endpoint decoder information from region search | Reviewing...
+      [Patch 1] cxl/core: Return endpoint decoder information from region search | Finished
+      [Patch 3] cxl/region: Add dynamic DAX region support | Reviewing...
+      [Patch 3] cxl/region: Add dynamic DAX region support | Post-Verification
+      [Patch 2] cxl/port: Add dynamic capacity options to endpoint decoder mode | Verification
+      [Patch 4] cxl/mem: Introduce DC event handlers | Planning stages...
+      [Patch 4] cxl/mem: Introduce DC event handlers | Reviewing...
+      [Patch 4] cxl/mem: Introduce DC event handlers | Goal Analysis
+      [Patch 4] cxl/mem: Introduce DC event handlers | Goal Analysis (+1 stages)
+      [Patch 4] cxl/mem: Introduce DC event handlers | Execution Flow (+2 stages)
+      [Patch 4] cxl/mem: Introduce DC event handlers | Execution Flow (+3 stages)
+      [Patch 4] cxl/mem: Introduce DC event handlers | Execution Flow (+4 stages)
+      [Patch 4] cxl/mem: Introduce DC event handlers | Execution Flow (+5 stages)
+      [Patch 4] cxl/mem: Introduce DC event handlers | Execution Flow (+6 stages)
+      [Patch 4] cxl/mem: Introduce DC event handlers | Execution Flow (+7 stages)
+      [Patch 2] cxl/port: Add dynamic capacity options to endpoint decoder mode | Reviewing...
+      [Patch 2] cxl/port: Add dynamic capacity options to endpoint decoder mode | Post-Verification
+      [Patch 2] cxl/port: Add dynamic capacity options to endpoint decoder mode | Post-Verification (+1 stages)
+      [Patch 3] cxl/region: Add dynamic DAX region support | Reviewing...
+      [Patch 3] cxl/region: Add dynamic DAX region support | Report Generation
+      [Patch 2] cxl/port: Add dynamic capacity options to endpoint decoder mode | Post-Verification
+      [Patch 3] cxl/region: Add dynamic DAX region support | Reviewing...
+      [Patch 3] cxl/region: Add dynamic DAX region support | Finished
+      [Patch 2] cxl/port: Add dynamic capacity options to endpoint decoder mode | Reviewing...
+      [Patch 2] cxl/port: Add dynamic capacity options to endpoint decoder mode | Finished
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Planning stages...
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Reviewing...
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Goal Analysis
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Goal Analysis (+1 stages)
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Execution Flow (+2 stages)
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Execution Flow (+3 stages)
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Execution Flow (+4 stages)
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Execution Flow (+5 stages)
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Execution Flow (+6 stages)
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Execution Flow (+7 stages)
+      [Patch 4] cxl/mem: Introduce DC event handlers | Goal Analysis (+6 stages)
+      [Patch 6] cxl/mem: Drop misaligned DCD extent groups | Planning stages...
+      [Patch 4] cxl/mem: Introduce DC event handlers | Goal Analysis (+5 stages)
+      [Patch 4] cxl/mem: Introduce DC event handlers | Goal Analysis (+4 stages)
+      [Patch 6] cxl/mem: Drop misaligned DCD extent groups | Reviewing...
+      [Patch 6] cxl/mem: Drop misaligned DCD extent groups | Goal Analysis
+      [Patch 6] cxl/mem: Drop misaligned DCD extent groups | Goal Analysis (+1 stages)
+      [Patch 6] cxl/mem: Drop misaligned DCD extent groups | Execution Flow (+2 stages)
+      [Patch 6] cxl/mem: Drop misaligned DCD extent groups | Execution Flow (+3 stages)
+      [Patch 6] cxl/mem: Drop misaligned DCD extent groups | Execution Flow (+4 stages)
+      [Patch 6] cxl/mem: Drop misaligned DCD extent groups | Execution Flow (+5 stages)
+      [Patch 6] cxl/mem: Drop misaligned DCD extent groups | Execution Flow (+6 stages)
+      [Patch 6] cxl/mem: Drop misaligned DCD extent groups | Execution Flow (+7 stages)
+      [Patch 4] cxl/mem: Introduce DC event handlers | Hardware Review (+3 stages)
+      [Patch 4] cxl/mem: Introduce DC event handlers | Implementation (+2 stages)
+      [Patch 4] cxl/mem: Introduce DC event handlers | Implementation (+1 stages)
+      [Patch 6] cxl/mem: Drop misaligned DCD extent groups | Execution Flow (+6 stages)
+      [Patch 4] cxl/mem: Introduce DC event handlers | Implementation
+      [Patch 6] cxl/mem: Drop misaligned DCD extent groups | Execution Flow (+5 stages)
+      [Patch 6] cxl/mem: Drop misaligned DCD extent groups | Execution Flow (+4 stages)
+      [Patch 6] cxl/mem: Drop misaligned DCD extent groups | Execution Flow (+3 stages)
+      [Patch 6] cxl/mem: Drop misaligned DCD extent groups | Execution Flow (+2 stages)
+      [Patch 6] cxl/mem: Drop misaligned DCD extent groups | Execution Flow (+1 stages)
+      [Patch 4] cxl/mem: Introduce DC event handlers | Reviewing...
+      [Patch 4] cxl/mem: Introduce DC event handlers | Deduplication
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Execution Flow (+6 stages)
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Execution Flow (+5 stages)
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Execution Flow (+4 stages)
+      [Patch 4] cxl/mem: Introduce DC event handlers | Reviewing...
+      [Patch 4] cxl/mem: Introduce DC event handlers | Verification
+      [Patch 4] cxl/mem: Introduce DC event handlers | Verification (+1 stages)
+      [Patch 4] cxl/mem: Introduce DC event handlers | Verification (+2 stages)
+      [Patch 6] cxl/mem: Drop misaligned DCD extent groups | Security Audit
+      [Patch 6] cxl/mem: Drop misaligned DCD extent groups | Reviewing...
+      [Patch 6] cxl/mem: Drop misaligned DCD extent groups | Deduplication
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Execution Flow (+3 stages)
+      [Patch 6] cxl/mem: Drop misaligned DCD extent groups | Reviewing...
+      [Patch 6] cxl/mem: Drop misaligned DCD extent groups | Verification
+      [Patch 6] cxl/mem: Drop misaligned DCD extent groups | Verification (+1 stages)
+      [Patch 4] cxl/mem: Introduce DC event handlers | Verification (+1 stages)
+      [Patch 6] cxl/mem: Drop misaligned DCD extent groups | Verification
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Execution Flow (+2 stages)
+      [Patch 4] cxl/mem: Introduce DC event handlers | Verification
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Execution Flow (+1 stages)
+      [Patch 6] cxl/mem: Drop misaligned DCD extent groups | Reviewing...
+      [Patch 6] cxl/mem: Drop misaligned DCD extent groups | Post-Verification
+      [Patch 6] cxl/mem: Drop misaligned DCD extent groups | Post-Verification (+1 stages)
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Resource Management
+      [Patch 4] cxl/mem: Introduce DC event handlers | Reviewing...
+      [Patch 4] cxl/mem: Introduce DC event handlers | Post-Verification
+      [Patch 4] cxl/mem: Introduce DC event handlers | Post-Verification (+1 stages)
+      [Patch 4] cxl/mem: Introduce DC event handlers | Post-Verification (+2 stages)
+      [Patch 4] cxl/mem: Introduce DC event handlers | Post-Verification (+3 stages)
+      [Patch 4] cxl/mem: Introduce DC event handlers | Post-Verification (+4 stages)
+      [Patch 4] cxl/mem: Introduce DC event handlers | Post-Verification (+5 stages)
+      [Patch 4] cxl/mem: Introduce DC event handlers | Post-Verification (+6 stages)
+      [Patch 4] cxl/mem: Introduce DC event handlers | Post-Verification (+7 stages)
+      [Patch 4] cxl/mem: Introduce DC event handlers | Post-Verification (+8 stages)
+      [Patch 4] cxl/mem: Introduce DC event handlers | Post-Verification (+7 stages)
+      [Patch 6] cxl/mem: Drop misaligned DCD extent groups | Post-Verification
+      [Patch 4] cxl/mem: Introduce DC event handlers | Post-Verification (+6 stages)
+      [Patch 4] cxl/mem: Introduce DC event handlers | Post-Verification (+5 stages)
+      [Patch 4] cxl/mem: Introduce DC event handlers | Post-Verification (+4 stages)
+      [Patch 4] cxl/mem: Introduce DC event handlers | Post-Verification (+3 stages)
+      [Patch 4] cxl/mem: Introduce DC event handlers | Post-Verification (+2 stages)
+      [Patch 4] cxl/mem: Introduce DC event handlers | Post-Verification (+1 stages)
+      [Patch 6] cxl/mem: Drop misaligned DCD extent groups | Reviewing...
+      [Patch 6] cxl/mem: Drop misaligned DCD extent groups | Report Generation
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Reviewing...
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Deduplication
+      [Patch 4] cxl/mem: Introduce DC event handlers | Post-Verification
+      [Patch 6] cxl/mem: Drop misaligned DCD extent groups | Reviewing...
+      [Patch 6] cxl/mem: Drop misaligned DCD extent groups | Finished
+      [Patch 7] cxl/extent: Validate DC extents against their partition | Planning stages...
+      [Patch 7] cxl/extent: Validate DC extents against their partition | Reviewing...
+      [Patch 7] cxl/extent: Validate DC extents against their partition | Goal Analysis
+      [Patch 7] cxl/extent: Validate DC extents against their partition | Goal Analysis (+1 stages)
+      [Patch 7] cxl/extent: Validate DC extents against their partition | Execution Flow (+2 stages)
+      [Patch 7] cxl/extent: Validate DC extents against their partition | Execution Flow (+3 stages)
+      [Patch 7] cxl/extent: Validate DC extents against their partition | Execution Flow (+4 stages)
+      [Patch 7] cxl/extent: Validate DC extents against their partition | Execution Flow (+5 stages)
+      [Patch 7] cxl/extent: Validate DC extents against their partition | Execution Flow (+6 stages)
+      [Patch 7] cxl/extent: Validate DC extents against their partition | Execution Flow (+7 stages)
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Reviewing...
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Verification
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Verification (+1 stages)
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Verification (+2 stages)
+      [Patch 4] cxl/mem: Introduce DC event handlers | Reviewing...
+      [Patch 4] cxl/mem: Introduce DC event handlers | Report Generation
+      [Patch 7] cxl/extent: Validate DC extents against their partition | Execution Flow (+6 stages)
+      [Patch 7] cxl/extent: Validate DC extents against their partition | Execution Flow (+5 stages)
+      [Patch 7] cxl/extent: Validate DC extents against their partition | Execution Flow (+4 stages)
+      [Patch 7] cxl/extent: Validate DC extents against their partition | Execution Flow (+3 stages)
+      [Patch 7] cxl/extent: Validate DC extents against their partition | Execution Flow (+2 stages)
+      [Patch 7] cxl/extent: Validate DC extents against their partition | Execution Flow (+1 stages)
+      [Patch 7] cxl/extent: Validate DC extents against their partition | Implementation
+      [Patch 4] cxl/mem: Introduce DC event handlers | Reviewing...
+      [Patch 4] cxl/mem: Introduce DC event handlers | Finished
+      [Patch 8] cxl/mem: Enforce tag-group semantics | Planning stages...
+      [Patch 8] cxl/mem: Enforce tag-group semantics | Reviewing...
+      [Patch 8] cxl/mem: Enforce tag-group semantics | Goal Analysis
+      [Patch 8] cxl/mem: Enforce tag-group semantics | Goal Analysis (+1 stages)
+      [Patch 8] cxl/mem: Enforce tag-group semantics | Execution Flow (+2 stages)
+      [Patch 8] cxl/mem: Enforce tag-group semantics | Execution Flow (+3 stages)
+      [Patch 8] cxl/mem: Enforce tag-group semantics | Execution Flow (+4 stages)
+      [Patch 8] cxl/mem: Enforce tag-group semantics | Execution Flow (+5 stages)
+      [Patch 8] cxl/mem: Enforce tag-group semantics | Execution Flow (+6 stages)
+      [Patch 8] cxl/mem: Enforce tag-group semantics | Execution Flow (+7 stages)
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Verification (+1 stages)
+      [Patch 7] cxl/extent: Validate DC extents against their partition | Reviewing...
+      [Patch 7] cxl/extent: Validate DC extents against their partition | Deduplication
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Verification
+      [Patch 7] cxl/extent: Validate DC extents against their partition | Reviewing...
+      [Patch 7] cxl/extent: Validate DC extents against their partition | Verification
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Reviewing...
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Post-Verification
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Post-Verification (+1 stages)
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Post-Verification (+2 stages)
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Post-Verification (+3 stages)
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Post-Verification (+4 stages)
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Post-Verification (+5 stages)
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Post-Verification (+6 stages)
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Post-Verification (+7 stages)
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Post-Verification (+8 stages)
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Post-Verification (+9 stages)
+      [Patch 8] cxl/mem: Enforce tag-group semantics | Execution Flow (+6 stages)
+      [Patch 8] cxl/mem: Enforce tag-group semantics | Execution Flow (+5 stages)
+      [Patch 8] cxl/mem: Enforce tag-group semantics | Execution Flow (+4 stages)
+      [Patch 8] cxl/mem: Enforce tag-group semantics | Execution Flow (+3 stages)
+      [Patch 8] cxl/mem: Enforce tag-group semantics | Execution Flow (+2 stages)
+      [Patch 8] cxl/mem: Enforce tag-group semantics | Execution Flow (+1 stages)
+      [Patch 7] cxl/extent: Validate DC extents against their partition | Reviewing...
+      [Patch 7] cxl/extent: Validate DC extents against their partition | Post-Verification
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Post-Verification (+8 stages)
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Post-Verification (+7 stages)
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Post-Verification (+6 stages)
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Post-Verification (+5 stages)
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Post-Verification (+4 stages)
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Post-Verification (+3 stages)
+      [Patch 8] cxl/mem: Enforce tag-group semantics | Execution Flow
+      [Patch 8] cxl/mem: Enforce tag-group semantics | Reviewing...
+      [Patch 8] cxl/mem: Enforce tag-group semantics | Deduplication
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Post-Verification (+2 stages)
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Post-Verification (+1 stages)
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Post-Verification
+      [Patch 8] cxl/mem: Enforce tag-group semantics | Reviewing...
+      [Patch 8] cxl/mem: Enforce tag-group semantics | Verification
+      [Patch 8] cxl/mem: Enforce tag-group semantics | Verification (+1 stages)
+      [Patch 7] cxl/extent: Validate DC extents against their partition | Reviewing...
+      [Patch 7] cxl/extent: Validate DC extents against their partition | Finished
+      [Patch 8] cxl/mem: Enforce tag-group semantics | Verification
+      [Patch 9] cxl/extent: Enforce cross-region tag uniqueness | Planning stages...
+      [Patch 9] cxl/extent: Enforce cross-region tag uniqueness | Reviewing...
+      [Patch 9] cxl/extent: Enforce cross-region tag uniqueness | Goal Analysis
+      [Patch 9] cxl/extent: Enforce cross-region tag uniqueness | Goal Analysis (+1 stages)
+      [Patch 9] cxl/extent: Enforce cross-region tag uniqueness | Execution Flow (+2 stages)
+      [Patch 9] cxl/extent: Enforce cross-region tag uniqueness | Execution Flow (+3 stages)
+      [Patch 9] cxl/extent: Enforce cross-region tag uniqueness | Execution Flow (+4 stages)
+      [Patch 9] cxl/extent: Enforce cross-region tag uniqueness | Execution Flow (+5 stages)
+      [Patch 9] cxl/extent: Enforce cross-region tag uniqueness | Execution Flow (+6 stages)
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Reviewing...
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Report Generation
+      [Patch 8] cxl/mem: Enforce tag-group semantics | Reviewing...
+      [Patch 8] cxl/mem: Enforce tag-group semantics | Post-Verification
+      [Patch 9] cxl/extent: Enforce cross-region tag uniqueness | Execution Flow (+5 stages)
+      [Patch 8] cxl/mem: Enforce tag-group semantics | Reviewing...
+      [Patch 9] cxl/extent: Enforce cross-region tag uniqueness | Execution Flow (+4 stages)
+      [Patch 8] cxl/mem: Enforce tag-group semantics | Finished
+      [Patch 9] cxl/extent: Enforce cross-region tag uniqueness | Execution Flow (+3 stages)
+      [Patch 9] cxl/extent: Enforce cross-region tag uniqueness | Execution Flow (+2 stages)
+      [Patch 9] cxl/extent: Enforce cross-region tag uniqueness | Execution Flow (+1 stages)
+      [Patch 10] cxl/extent: Handle DC Release Capacity events | Planning stages...
+      [Patch 10] cxl/extent: Handle DC Release Capacity events | Reviewing...
+      [Patch 10] cxl/extent: Handle DC Release Capacity events | Goal Analysis
+      [Patch 10] cxl/extent: Handle DC Release Capacity events | Goal Analysis (+1 stages)
+      [Patch 10] cxl/extent: Handle DC Release Capacity events | Execution Flow (+2 stages)
+      [Patch 10] cxl/extent: Handle DC Release Capacity events | Execution Flow (+3 stages)
+      [Patch 10] cxl/extent: Handle DC Release Capacity events | Execution Flow (+4 stages)
+      [Patch 10] cxl/extent: Handle DC Release Capacity events | Execution Flow (+5 stages)
+      [Patch 10] cxl/extent: Handle DC Release Capacity events | Execution Flow (+6 stages)
+      [Patch 10] cxl/extent: Handle DC Release Capacity events | Execution Flow (+7 stages)
+      [Patch 9] cxl/extent: Enforce cross-region tag uniqueness | Execution Flow
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Reviewing...
+      [Patch 5] cxl/extent: Handle DC Add Capacity events | Finished
+      [Patch 9] cxl/extent: Enforce cross-region tag uniqueness | Reviewing...
+      [Patch 9] cxl/extent: Enforce cross-region tag uniqueness | Deduplication
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Planning stages...
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Reviewing...
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Goal Analysis
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Goal Analysis (+1 stages)
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Execution Flow (+2 stages)
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Execution Flow (+3 stages)
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Execution Flow (+4 stages)
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Execution Flow (+5 stages)
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Execution Flow (+6 stages)
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Execution Flow (+7 stages)
+      [Patch 9] cxl/extent: Enforce cross-region tag uniqueness | Reviewing...
+      [Patch 9] cxl/extent: Enforce cross-region tag uniqueness | Verification
+      [Patch 10] cxl/extent: Handle DC Release Capacity events | Execution Flow (+6 stages)
+      [Patch 10] cxl/extent: Handle DC Release Capacity events | Execution Flow (+5 stages)
+      [Patch 9] cxl/extent: Enforce cross-region tag uniqueness | Reviewing...
+      [Patch 9] cxl/extent: Enforce cross-region tag uniqueness | Post-Verification
+      [Patch 10] cxl/extent: Handle DC Release Capacity events | Execution Flow (+4 stages)
+      [Patch 10] cxl/extent: Handle DC Release Capacity events | Execution Flow (+3 stages)
+      [Patch 10] cxl/extent: Handle DC Release Capacity events | Execution Flow (+2 stages)
+      [Patch 10] cxl/extent: Handle DC Release Capacity events | Locking & Sync (+1 stages)
+      [Patch 10] cxl/extent: Handle DC Release Capacity events | Security Audit
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Execution Flow (+6 stages)
+      [Patch 10] cxl/extent: Handle DC Release Capacity events | Reviewing...
+      [Patch 10] cxl/extent: Handle DC Release Capacity events | Deduplication
+      [Patch 9] cxl/extent: Enforce cross-region tag uniqueness | Reviewing...
+      [Patch 9] cxl/extent: Enforce cross-region tag uniqueness | Finished
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Execution Flow (+5 stages)
+      [Patch 12] cxl/mem: Trace Dynamic capacity Event Record | Planning stages...
+      [Patch 12] cxl/mem: Trace Dynamic capacity Event Record | Reviewing...
+      [Patch 12] cxl/mem: Trace Dynamic capacity Event Record | Goal Analysis
+      [Patch 12] cxl/mem: Trace Dynamic capacity Event Record | Goal Analysis (+1 stages)
+      [Patch 12] cxl/mem: Trace Dynamic capacity Event Record | Execution Flow (+2 stages)
+      [Patch 12] cxl/mem: Trace Dynamic capacity Event Record | Execution Flow (+3 stages)
+      [Patch 12] cxl/mem: Trace Dynamic capacity Event Record | Execution Flow (+4 stages)
+      [Patch 12] cxl/mem: Trace Dynamic capacity Event Record | Execution Flow (+5 stages)
+      [Patch 12] cxl/mem: Trace Dynamic capacity Event Record | Execution Flow (+6 stages)
+      [Patch 12] cxl/mem: Trace Dynamic capacity Event Record | Execution Flow (+7 stages)
+      [Patch 10] cxl/extent: Handle DC Release Capacity events | Reviewing...
+      [Patch 10] cxl/extent: Handle DC Release Capacity events | Verification
+      [Patch 10] cxl/extent: Handle DC Release Capacity events | Verification (+1 stages)
+      [Patch 12] cxl/mem: Trace Dynamic capacity Event Record | Execution Flow (+6 stages)
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Execution Flow (+4 stages)
+      [Patch 12] cxl/mem: Trace Dynamic capacity Event Record | Execution Flow (+5 stages)
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Execution Flow (+3 stages)
+      [Patch 12] cxl/mem: Trace Dynamic capacity Event Record | Execution Flow (+4 stages)
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Execution Flow (+2 stages)
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Execution Flow (+1 stages)
+      [Patch 10] cxl/extent: Handle DC Release Capacity events | Verification
+      [Patch 12] cxl/mem: Trace Dynamic capacity Event Record | Execution Flow (+3 stages)
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Resource Management
+      [Patch 12] cxl/mem: Trace Dynamic capacity Event Record | Execution Flow (+2 stages)
+      [Patch 10] cxl/extent: Handle DC Release Capacity events | Reviewing...
+      [Patch 10] cxl/extent: Handle DC Release Capacity events | Post-Verification
+      [Patch 10] cxl/extent: Handle DC Release Capacity events | Post-Verification (+1 stages)
+      [Patch 10] cxl/extent: Handle DC Release Capacity events | Post-Verification (+2 stages)
+      [Patch 10] cxl/extent: Handle DC Release Capacity events | Post-Verification (+3 stages)
+      [Patch 12] cxl/mem: Trace Dynamic capacity Event Record | Implementation (+1 stages)
+      [Patch 12] cxl/mem: Trace Dynamic capacity Event Record | Security Audit
+      [Patch 10] cxl/extent: Handle DC Release Capacity events | Post-Verification (+2 stages)
+      [Patch 12] cxl/mem: Trace Dynamic capacity Event Record | Reviewing...
+      [Patch 12] cxl/mem: Trace Dynamic capacity Event Record | Deduplication
+      [Patch 10] cxl/extent: Handle DC Release Capacity events | Post-Verification (+1 stages)
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Reviewing...
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Deduplication
+      [Patch 12] cxl/mem: Trace Dynamic capacity Event Record | Reviewing...
+      [Patch 12] cxl/mem: Trace Dynamic capacity Event Record | Verification
+      [Patch 12] cxl/mem: Trace Dynamic capacity Event Record | Verification (+1 stages)
+      [Patch 10] cxl/extent: Handle DC Release Capacity events | Post-Verification
+      [Patch 10] cxl/extent: Handle DC Release Capacity events | Reviewing...
+      [Patch 10] cxl/extent: Handle DC Release Capacity events | Report Generation
+      [Patch 12] cxl/mem: Trace Dynamic capacity Event Record | Verification
+      [Patch 12] cxl/mem: Trace Dynamic capacity Event Record | Reviewing...
+      [Patch 12] cxl/mem: Trace Dynamic capacity Event Record | Finished
+      [Patch 13] cxl/mem: Read the extent list when the DC event log overflows | Planning stages...
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Reviewing...
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Verification
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Verification (+1 stages)
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Verification (+2 stages)
+      [Patch 13] cxl/mem: Read the extent list when the DC event log overflows | Reviewing...
+      [Patch 13] cxl/mem: Read the extent list when the DC event log overflows | Goal Analysis
+      [Patch 13] cxl/mem: Read the extent list when the DC event log overflows | Goal Analysis (+1 stages)
+      [Patch 13] cxl/mem: Read the extent list when the DC event log overflows | Execution Flow (+2 stages)
+      [Patch 13] cxl/mem: Read the extent list when the DC event log overflows | Execution Flow (+3 stages)
+      [Patch 13] cxl/mem: Read the extent list when the DC event log overflows | Execution Flow (+4 stages)
+      [Patch 13] cxl/mem: Read the extent list when the DC event log overflows | Execution Flow (+5 stages)
+      [Patch 13] cxl/mem: Read the extent list when the DC event log overflows | Execution Flow (+6 stages)
+      [Patch 13] cxl/mem: Read the extent list when the DC event log overflows | Execution Flow (+7 stages)
+      [Patch 10] cxl/extent: Handle DC Release Capacity events | Reviewing...
+      [Patch 10] cxl/extent: Handle DC Release Capacity events | Finished
+      [Patch 14] Documentation/cxl: Document DCD extent handling | Planning stages...
+      [Patch 14] Documentation/cxl: Document DCD extent handling | Reviewing...
+      [Patch 14] Documentation/cxl: Document DCD extent handling | Goal Analysis
+      [Patch 14] Documentation/cxl: Document DCD extent handling | Goal Analysis (+1 stages)
+      [Patch 14] Documentation/cxl: Document DCD extent handling | Execution Flow (+2 stages)
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Verification (+1 stages)
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Verification
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Reviewing...
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Post-Verification
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Post-Verification (+1 stages)
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Post-Verification (+2 stages)
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Post-Verification (+3 stages)
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Post-Verification (+4 stages)
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Post-Verification (+5 stages)
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Post-Verification (+6 stages)
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Post-Verification (+7 stages)
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Post-Verification (+8 stages)
+      [Patch 14] Documentation/cxl: Document DCD extent handling | Execution Flow (+1 stages)
+      [Patch 13] cxl/mem: Read the extent list when the DC event log overflows | Execution Flow (+6 stages)
+      [Patch 14] Documentation/cxl: Document DCD extent handling | Implementation
+      [Patch 13] cxl/mem: Read the extent list when the DC event log overflows | Execution Flow (+5 stages)
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Post-Verification (+7 stages)
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Post-Verification (+6 stages)
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Post-Verification (+5 stages)
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Post-Verification (+4 stages)
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Post-Verification (+3 stages)
+      [Patch 13] cxl/mem: Read the extent list when the DC event log overflows | Execution Flow (+4 stages)
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Post-Verification (+2 stages)
+      [Patch 13] cxl/mem: Read the extent list when the DC event log overflows | Execution Flow (+3 stages)
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Post-Verification (+1 stages)
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Post-Verification
+      [Patch 13] cxl/mem: Read the extent list when the DC event log overflows | Execution Flow (+2 stages)
+      [Patch 13] cxl/mem: Read the extent list when the DC event log overflows | Performance (+1 stages)
+      [Patch 13] cxl/mem: Read the extent list when the DC event log overflows | Performance
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Reviewing...
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Report Generation
+      [Patch 13] cxl/mem: Read the extent list when the DC event log overflows | Reviewing...
+      [Patch 13] cxl/mem: Read the extent list when the DC event log overflows | Deduplication
+      [Patch 13] cxl/mem: Read the extent list when the DC event log overflows | Reviewing...
+      [Patch 13] cxl/mem: Read the extent list when the DC event log overflows | Verification
+      [Patch 13] cxl/mem: Read the extent list when the DC event log overflows | Verification (+1 stages)
+      [Patch 14] Documentation/cxl: Document DCD extent handling | Reviewing...
+      [Patch 14] Documentation/cxl: Document DCD extent handling | Deduplication
+      [Patch 14] Documentation/cxl: Document DCD extent handling | Reviewing...
+      [Patch 14] Documentation/cxl: Document DCD extent handling | Verification
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Reviewing...
+      [Patch 11] cxl/region: Read existing extents when the dax region probes | Finished
+      [Patch 13] cxl/mem: Read the extent list when the DC event log overflows | Verification
+      [Patch 13] cxl/mem: Read the extent list when the DC event log overflows | Reviewing...
+      [Patch 13] cxl/mem: Read the extent list when the DC event log overflows | Post-Verification
+      [Patch 13] cxl/mem: Read the extent list when the DC event log overflows | Post-Verification (+1 stages)
+      [Patch 13] cxl/mem: Read the extent list when the DC event log overflows | Post-Verification (+2 stages)
+      [Patch 13] cxl/mem: Read the extent list when the DC event log overflows | Post-Verification (+3 stages)
+      [Patch 14] Documentation/cxl: Document DCD extent handling | Reviewing...
+      [Patch 14] Documentation/cxl: Document DCD extent handling | Post-Verification
+      [Patch 13] cxl/mem: Read the extent list when the DC event log overflows | Post-Verification (+2 stages)
+      [Patch 14] Documentation/cxl: Document DCD extent handling | Reviewing...
+      [Patch 14] Documentation/cxl: Document DCD extent handling | Report Generation
+      [Patch 13] cxl/mem: Read the extent list when the DC event log overflows | Post-Verification (+1 stages)
+      [Patch 13] cxl/mem: Read the extent list when the DC event log overflows | Post-Verification
+      [Patch 14] Documentation/cxl: Document DCD extent handling | Reviewing...
+      [Patch 14] Documentation/cxl: Document DCD extent handling | Finished
+      [Patch 13] cxl/mem: Read the extent list when the DC event log overflows | Reviewing...
+      [Patch 13] cxl/mem: Read the extent list when the DC event log overflows | Report Generation
+      [Patch 13] cxl/mem: Read the extent list when the DC event log overflows | Reviewing...
+      [Patch 13] cxl/mem: Read the extent list when the DC event log overflows | Finished
+Review complete
+
+Findings:
+  Critical: 0  High: 0  Medium: 12  Low: 14
+
+  --- Patch [1] cxl/core: Return endpoint decoder information from region search ---
+  [Low] docs: unrelated habanalabs ABI contact edit (osharabi -> oshareabi) in CXL patch
+
+  --- Patch [3] cxl/region: Add dynamic DAX region support ---
+  [Low] cxl/region: commit message says 'target' write gives -ENXIO, but it returns -EINVAL
+
+  --- Patch [4] cxl/mem: Introduce DC event handlers ---
+  [Low] cxl/mbox: cxl_send_dc_response() leaves a More-chained response open on mid-sequence failure
+  [Low] cxl/mem: handle_dcd_chain_event() stages More-chained DC records with no length cap
+  [Low] cxl/mbox: cxl_mem_get_event_records() drains DCD log ahead of Fatal log
+  [Medium] cxl/mem: cxl_mem_probe() arms cxl_drop_dc_chain before fallible steps, aborting in-flight DC chains
+
+  --- Patch [5] cxl/extent: Handle DC Add Capacity events ---
+  [Medium] cxl/extent: cxlr_dax_classify_extent() misses overlaps within one Add chain
+  [Low] cxl/mbox: int group_cnt truncated to u16 seq_num triggers dev_WARN_ONCE
+  [Low] cxl/extent: cxl_dax_region_release_groups() rescans global list per group
+  [Medium] cxl: stage_group_release() -ENOMEM drops accepted DC groups without Release DC
+  [Medium] cxl: cxl_dax_region_release_groups() sends Release DC after failed cache invalidation
+  [Low] cxl/mbox: cxl_add_pending() drops built groups with no Release DC after a partially sent Add response
+
+  --- Patch [6] cxl/mem: Drop misaligned DCD extent groups ---
+  [Medium] cxl/mem: cxl_extent_dcd_aligned() checks absolute DPA, not region-relative dax offset
+
+  --- Patch [10] cxl/extent: Handle DC Release Capacity events ---
+  [Medium] cxl: cxl_resolve_extent() accepts zero-length/wrapped device release extents
+  [Medium] cxl: cxl_flush_rm_tag_group() invalidates whole region once per released group
+  [Low] cxl/mbox: cxl_rm_pending() treats a malformed record as a released sibling
+  [Medium] cxl/extent: cxl_flush_rm_tag_group() turns a device release into a repeated dev_WARN with no ack
+  [Medium] cxl/mbox: cxl_rm_pending() tears down tag groups before the Release DC send that can fail
+
+  --- Patch [11] cxl/region: Read existing extents when the dax region probes ---
+  [Low] cxl/mbox: cxl_read_extent_list() trusts device total_extent_count with no cap
+  [Low] cxl/extent: recovered extents not checked against groups built in the same pass
+  [Medium] cxl/mbox: recovered-group release can return extents another region holds online
+  [Medium] dax/cxl: cxl_dax_region_release_extents() releases DC capacity that kmem left online
+
+  --- Patch [13] cxl/mem: Read the extent list when the DC event log overflows ---
+  [Low] cxl/mem: cxl_dc_resync() drops a failed post-overflow extent list read
+  [Medium] cxl/mem: cxl_dc_resync() leaves a truncated open DC event chain after log overflow
+
+  --- Patch [14] Documentation/cxl: Document DCD extent handling ---
+  [Low] cxl: docs say any other-type record aborts an open add chain; code does not
+  [Low] cxl: documented No overlap rule not enforced between extents of one add chain
+
+
+Inline Review:
+--- Patch [1]: cxl/core: Return endpoint decoder information from region search ---
+commit c7fc53e19b4dc09bade5042edd7f3d1ae608697d
+Author: Ira Weiny <iweiny@kernel.org>
+
+cxl/core: Return endpoint decoder information from region search
+
+This commit adds an optional struct cxl_endpoint_decoder ** argument to
+cxl_dpa_to_region(), so callers such as dynamic capacity extent
+processing can get the endpoint decoder that maps the DPA.
+
+> diff --git a/Documentation/ABI/testing/debugfs-driver-habanalabs b/Documentation/ABI/testing/debugfs-driver-habanalabs
+> index 3318a14f35..6849f2cc87 100644
+> --- a/Documentation/ABI/testing/debugfs-driver-habanalabs
+> +++ b/Documentation/ABI/testing/debugfs-driver-habanalabs
+> @@ -232,7 +232,7 @@ Description:    Check and display page fault or access violation mmu errors for
+>  What:           /sys/kernel/debug/accel/<parent_device>/monitor_dump
+>  Date:           Mar 2022
+>  KernelVersion:  5.19
+> -Contact:        osharabi@habana.ai
+> +Contact:        oshareabi@habana.ai
+
+[ ... ]
+
+> @@ -246,7 +246,7 @@ Description:    Allows the root user to dump monitors status from the device's
+>  What:           /sys/kernel/debug/accel/<parent_device>/monitor_dump_trig
+>  Date:           Mar 2022
+>  KernelVersion:  5.19
+> -Contact:        osharabi@habana.ai
+> +Contact:        oshareabi@habana.ai
+
+[Severity: Low]
+Were these habanalabs hunks meant to be part of this CXL patch?
+
+The commit message doesn't mention them, and the new address looks like
+a typo of the existing osharabi@habana.ai handle.  It appears nowhere
+else in the tree, so both monitor_dump entries would list a contact
+that probably doesn't exist.
+
+Could these hunks be dropped here?  If the address really needs to
+change, that could go to the habanalabs maintainers as a separate patch.
+
+--- Patch [3]: cxl/region: Add dynamic DAX region support ---
+commit 50958a965e5f3524f663e4945312fa65a614f2d8
+Author: Ira Weiny <iweiny@kernel.org>
+
+cxl/region: Add dynamic DAX region support
+
+This commit adds dynamic capacity (DC) regions. Such a region records
+the shareable and read-only properties of its partitions. It gets a
+zero-sized seed DAX device on an IORESOURCE_DAX_DCD dax_region, and
+interleaving and range mapping are refused on it.
+
+> While DCD is disabled, auto region creation and the region 'target'
+> write refuse endpoint decoders on a DC partition with -ENXIO, as the
+> decoder 'mode' write already does.
+
+[Severity: Low]
+Does the 'target' write really return -ENXIO here?
+
+Userspace can create regions only through create_ram_region and
+create_pmem_region, and both always pass CXL_PARTMODE_RAM or
+CXL_PARTMODE_PMEM to create_region_store(). When a DC partition decoder
+is written to 'target' on such a region, cxl_region_attach() hits the
+existing check first and returns -EINVAL:
+
+drivers/cxl/core/region.c:cxl_region_attach() {
+    ...
+	if (cxlds->part[cxled->part].mode != cxlr->mode) {
+		...
+		return -EINVAL;
+	}
+    ...
+}
+
+Only construct_region() creates regions with CXL_PARTMODE_DYNAMIC_RAM,
+and it already refuses to build one when DCD is disabled. So the new
+-ENXIO branch can only fire in an unusual case: an auto-assembled DC
+region is decommitted, and a decoder from a memdev without DCD is then
+attached to it. Userspace also cannot reach the new val != 1 guard in
+set_interleave_ways(). No user-facing way to create a DC region is
+added later in the series either.
+
+Could the message be reworded to match, or could this patch add the
+user-facing DC region creation these checks are meant for?
+
+--- Patch [4]: cxl/mem: Introduce DC event handlers ---
+commit d66ca320bcc3637335fdaecbef0a076c9094c8c7
+Author: Ira Weiny <iweiny@kernel.org>
+
+cxl/mem: Introduce DC event handlers
+
+This adds the handling skeleton for Dynamic Capacity Add and Release
+events. Chained records are staged in mds->dc_chain until the closing
+record arrives. Then the whole chain gets one response: add chains are
+refused and release chains are acknowledged. An open chain is dropped when
+the memdev driver detaches.
+
+> diff --git a/drivers/cxl/core/mbox.c b/drivers/cxl/core/mbox.c
+> index 13a68f5cef..0fd6f90a86 100644
+> --- a/drivers/cxl/core/mbox.c
+> +++ b/drivers/cxl/core/mbox.c
+
+[ ... ]
+
+> +static int cxl_send_dc_response(struct cxl_memdev_state *mds, int opcode,
+> +				struct list_head *extent_list)
+> +{
+
+[ ... ]
+
+> +	pl_index = 0;
+> +	list_for_each_entry(pos, extent_list, list) {
+> +		extent = &pos->extent;
+> +		response->extent_list[pl_index].dpa_start = extent->start_dpa;
+> +		response->extent_list[pl_index].length = extent->length;
+> +		pl_index++;
+> +
+> +		if (pl_index != max_extents)
+> +			continue;
+> +
+> +		rc = send_one_response(cxl_mbox, response, opcode, pl_index,
+> +				       pl_index < cnt ? CXL_DCD_EVENT_MORE : 0);
+> +		if (rc)
+> +			return rc;
+
+[Severity: Low]
+What happens to the device's response sequence if a later
+send_one_response() fails here?
+
+By then the device has already received at least one command with
+CXL_DCD_EVENT_MORE set. No closing More=0 command is sent. The caller
+does not retry either: handle_dcd_chain_event() calls
+clear_pending_extents() whatever rc is.
+
+Could the device then read the next Add DC Response or Release DC as a
+continuation of the half-sent one? That would leave the host and the
+device disagreeing about which capacity the host owns. A split only
+happens for more than 10 extents with a 256-byte payload. The same
+pattern is still there at the end of the series, in cxl_rm_pending().
+
+[ ... ]
+
+> +static int stage_pending_extent(struct list_head *pending,
+> +				struct cxl_extent *to_add)
+> +{
+> +	struct cxl_extent_list_node *node = kmalloc(sizeof(*node), GFP_KERNEL);
+> +
+> +	if (!node)
+> +		return -ENOMEM;
+> +	node->extent = *to_add;
+> +	list_add_tail(&node->list, pending);
+> +	return 0;
+> +}
+
+[ ... ]
+
+> +	/*
+> +	 * A record failed to stage, so its tag group is incomplete and the
+> +	 * host cannot tell which one.  Refuse the whole chain at its closing
+> +	 * record.
+> +	 */
+> +	if (chain->discard ||
+> +	    stage_pending_extent(&chain->pending_extents, &event->extent))
+> +		chain->discard = true;
+> +
+> +	if (event->flags & CXL_DCD_EVENT_MORE) {
+> +		dev_dbg(dev, "more bit set; delay processing of extent\n");
+> +		return 0;
+> +	}
+
+[Severity: Low]
+Is there any limit on how long a chain can get?
+
+Every record with More=1 costs one kmalloc() in stage_pending_extent().
+Nothing is freed until a More=0 record arrives.
+cxl_mem_get_records_log() clears each batch from the device log, so the
+device can keep sending records. A faulty device that never clears More
+would make dc_chain.pending_extents grow without bound.
+
+Aborting the chain past a maximum, for example one based on
+num_avail_extents, would put a limit on this. For such a chain, the
+int cnt = list_count_nodes() in cxl_send_dc_response() would also
+truncate the size_t count.
+
+[ ... ]
+
+> @@ -1170,6 +1425,8 @@ void cxl_mem_get_event_records(struct cxl_memdev_state *mds, u32 status)
+>  {
+>  	dev_dbg(mds->cxlds.dev, "Reading event logs: %x\n", status);
+>  
+> +	if (cxl_dcd_supported(mds) && (status & CXLDEV_EVENT_STATUS_DCD))
+> +		cxl_mem_get_records_log(mds, CXL_EVENT_TYPE_DCD);
+>  	if (status & CXLDEV_EVENT_STATUS_FATAL)
+>  		cxl_mem_get_records_log(mds, CXL_EVENT_TYPE_FATAL);
+
+[Severity: Low]
+Why is the DCD log drained before the Fatal log? Until now the logs were
+read in order of severity.
+
+For every DCD record, handle_dcd_chain_event() can wait on the memdev
+device lock and on synchronous Add DC Response or Release DC commands.
+cxl_mem_get_records_log() keeps looping until the DCD log is empty. So
+when DC activity happens at the same time as RAS events, Fatal and
+Failure records are read later. Draining DCD after the four standard
+logs would keep the existing priority.
+
+[ ... ]
+
+> diff --git a/drivers/cxl/mem.c b/drivers/cxl/mem.c
+> index 6fba230905..053a460424 100644
+> --- a/drivers/cxl/mem.c
+> +++ b/drivers/cxl/mem.c
+> @@ -134,6 +134,13 @@ static int cxl_mem_probe(struct device *dev)
+>  	if (rc)
+>  		return rc;
+>  
+> +	/* A DC event chain still open when the driver detaches goes with it */
+> +	if (mds) {
+> +		rc = devm_add_action_or_reset(dev, cxl_drop_dc_chain, mds);
+> +		if (rc)
+> +			return rc;
+> +	}
+> +
+>  	rc = devm_cxl_enumerate_ports(cxlmd);
+>  	if (rc)
+>  		return rc;
+
+[Severity: Medium]
+Can a probe failure after this point drop a DC chain that is still in
+progress?
+
+devm_cxl_enumerate_ports(), cxl_mem_find_port() and the endpoint_parent
+and dport checks below can all fail with -ENXIO while the topology is
+still coming up. The devres unwind then runs cxl_drop_dc_chain().
+
+The cxl_pci event thread delivers records whether or not cxl_mem is
+bound. handle_dcd_chain_event() takes the device lock separately for
+each record, so the probe can run between two records of one chain.
+
+For an Add chain, this sends an empty Add DC Response before the closing
+record arrives. The remaining records then open a new chain, and the
+same operation gets a second response. For a Release chain, the staged
+head is discarded and only the tail gets released.
+
+The commit message justifies dropping the chain on unbind and reset. A
+failed probe does not reset the device, so that reasoning does not cover
+this path. Registering the action after the last step that can fail
+would avoid this.
+
+--- Patch [5]: cxl/extent: Handle DC Add Capacity events ---
+commit 41afc9c4c041e54397f1a0ffc1589bd32bca7186
+Author: Ira Weiny <iweiny@kernel.org>
+
+cxl/extent: Handle DC Add Capacity events
+
+This commit replaces the refuse-all stub for Add Capacity chains. Each
+pending extent is validated and built into a tag group. After the Add DC
+Response is sent, the accepted groups are onlined as tag_groupX.Y and
+extentX.Y devices under the cxl_dax_region. On region teardown, every
+group goes back to the device with a Release DC.
+
+> diff --git a/drivers/cxl/core/extent.c b/drivers/cxl/core/extent.c
+> new file mode 100644
+> index 0000000000..5d9e3e68e9
+> --- /dev/null
+> +++ b/drivers/cxl/core/extent.c
+> @@ -0,0 +1,476 @@
+
+[ ... ]
+
+> +static enum cxl_extent_class
+> +cxlr_dax_classify_extent(struct cxl_dax_region *cxlr_dax,
+> +			 const struct range *ext_range)
+> +{
+> +	struct cxl_dc_tag_group *group;
+> +	struct cxl_dc_extent *entry;
+> +	unsigned long i;
+> +
+> +	guard(mutex)(&cxl_dc_group_lock);
+> +	list_for_each_entry(group, &cxl_dc_groups, node) {
+> +		if (group->cxlr_dax != cxlr_dax)
+> +			continue;
+> +		xa_for_each(&group->dc_extents, i, entry) {
+> +			if (range_contains(&entry->dpa_range, ext_range))
+> +				return CXL_EXT_DUPLICATE;
+> +			if (range_overlaps(&entry->dpa_range, ext_range))
+> +				return CXL_EXT_OVERLAP;
+> +		}
+> +	}
+> +	return CXL_EXT_NEW;
+> +}
+
+[Severity: Medium]
+Does this check miss overlaps between extents in the same Add chain?
+
+A group only joins cxl_dc_groups when cxl_online_tag_group() calls
+register_tag_group(), and that happens after the Add response has gone
+out. The classifier never looks at the group being assembled in
+mds->dc_chain.group, or at the built groups waiting on
+mds->dc_chain.tag_groups. The dc_extents xarray is keyed by seq_num, not
+by DPA, so two identical ranges insert without a collision.
+
+So if a device offers the same DPA range twice in one chain, both copies
+go out as accepted in a single Add DC Response. If the device rejects
+that response as Invalid Physical Address, cxl_add_pending() discards
+every group in the chain, including the valid ones. If the device
+accepts it, two extent devices get an hpa_range over the same host
+memory, and teardown releases that range twice.
+
+[ ... ]
+
+> +void cxl_dax_region_release_groups(struct cxl_dax_region *cxlr_dax)
+> +{
+> +	struct cxl_dc_tag_group *group;
+> +
+> +	guard(rwsem_write)(&cxl_rwsem.region);
+> +	group = cxlr_dax_first_group(cxlr_dax);
+> +	if (!group)
+> +		return;
+> +	cxl_region_invalidate_memregion(cxlr_dax->cxlr);
+
+[Severity: Medium]
+Is it safe to send the Release DC when this invalidation fails?
+
+When cpu_cache_has_invalidate_memregion() is false,
+cxl_region_invalidate_memregion() hits dev_WARN and returns -ENXIO. Every
+group is still handed back anyway. The device can then reassign that DPA
+to another host or tag while dirty lines for the old HPA range can still
+be written back into it.
+
+The commit-time check in __commit() does not rule this out. An
+auto-discovered DC region is built by construct_region(), which never
+invalidates, and cxl_region_probe() still adds its dax region. Each such
+teardown also fires the dev_WARN.
+
+Later in the series, commit "cxl/extent: Handle DC Release Capacity
+events" makes cxl_flush_rm_tag_group() refuse to release when
+invalidation fails. Could this path skip cxl_send_group_release() in the
+same case and tear down only the host-side groups?
+
+> +	do {
+> +		cxl_send_group_release(group);
+> +		cxl_rm_tag_group(group);
+> +	} while ((group = cxlr_dax_first_group(cxlr_dax)));
+
+[Severity: Low]
+Each pass calls cxlr_dax_first_group(), which starts again from the head
+of the host-wide cxl_dc_groups list. Teardown therefore walks every other
+region's groups once per released group, all with the cxl_rwsem.region
+write lock held. Moving this region's groups onto a local list in one
+pass under cxl_dc_group_lock would avoid the quadratic rescan.
+
+> diff --git a/drivers/cxl/core/mbox.c b/drivers/cxl/core/mbox.c
+> index 0fd6f90a86..837bc6fd48 100644
+> --- a/drivers/cxl/core/mbox.c
+> +++ b/drivers/cxl/core/mbox.c
+
+[ ... ]
+
+> +	/* Each extent gets a dense dax-side seq_num, 0..n-1 */
+> +	list_for_each_entry(pos, group, list) {
+> +		rc = cxl_add_extent(mds, &pos->extent, group_cnt);
+
+[Severity: Low]
+Can group_cnt wrap here? It is an unbounded int that gets narrowed to the
+u16 seq_num, and stage_pending_extent() sets no limit on chain length.
+
+In a tag group with more than 65535 extents, seq_num wraps and xa_insert()
+collides. That trips the dev_WARN_ONCE() in tag_group_insert_extent(),
+which panics the host if panic_on_warn is set. Rejecting the group once
+group_cnt exceeds U16_MAX would avoid this.
+
+[ ... ]
+
+> +	/* Stage the release first: a failed online frees @group */
+> +	uuid_copy(&tag, &group->uuid);
+> +	cnt = stage_group_release(group, &acks);
+> +
+> +	rc = cxl_online_tag_group(group);
+> +	if (rc) {
+> +		dev_warn(dev, "Tag %pUb: failed to online tag group (%d)\n",
+> +			 &tag, rc);
+> +		if (cnt < 0 ||
+> +		    cxl_send_dc_response(mds, CXL_MBOX_OP_RELEASE_DC, &acks))
+> +			dev_dbg(dev, "Tag %pUb: failed to release\n", &tag);
+> +	}
+
+[Severity: Medium]
+What happens to the capacity if stage_group_release() returns -ENOMEM and
+the online then fails too?
+
+The unwind frees the group, and no Release DC is sent. The Add response
+has already told the device these extents belong to the host. The device
+keeps counting that capacity as the host's, and the host has nothing left
+to release it with, so it stays stranded until a device reset or a
+forced release.
+
+The teardown path has the same gap. cxl_send_group_release() only logs a
+staging or send failure at debug level, and
+cxl_dax_region_release_groups() then calls cxl_rm_tag_group() anyway.
+
+[ ... ]
+
+> +	rc = cxl_send_dc_response(mds, CXL_MBOX_OP_ADD_DC_RESPONSE, pending);
+> +	if (rc) {
+> +		discard_chain_groups(chain);
+> +		return rc;
+> +	}
+
+[Severity: Low]
+Can this strand capacity when the response is split into chunks?
+
+If the accepted list is larger than the mailbox payload,
+cxl_send_dc_response() sends it as several commands chained with More. It
+returns as soon as one of them fails, so earlier chunks may already have
+reached the device. discard_chain_groups() then drops every built group
+without a Release DC.
+
+If the device applies those earlier chunks, it counts the capacity as the
+host's while the host has no record of it. cxl_online_group() handles the
+same situation by sending a Release DC.
+
+--- Patch [6]: cxl/mem: Drop misaligned DCD extent groups ---
+commit db86e459cf768a63b88bf8937be2b819c3c0f389
+Author: Ira Weiny <iweiny@kernel.org>
+
+cxl/mem: Drop misaligned DCD extent groups
+
+This adds cxl_validate_group(), which cxl_add_pending() runs before
+building a tag group. If any extent in the group has a start_dpa or
+length that is not PMD_SIZE-aligned, the whole group is dropped.
+
+> diff --git a/drivers/cxl/core/mbox.c b/drivers/cxl/core/mbox.c
+> index 837bc6fd48..006d960f4c 100644
+> --- a/drivers/cxl/core/mbox.c
+> +++ b/drivers/cxl/core/mbox.c
+
+[ ... ]
+
+> @@ -1346,6 +1347,19 @@ static int stage_pending_extent(struct list_head *pending,
+>  	return 0;
+>  }
+>
+> +/*
+> + * Extents need to be aligned to dax region's mapping granularity.
+> + * Use PMD_SIZE, since cxl_dax_region_probe() calls alloc_dax_region() with
+> + * PMD_SIZE for the 'align' parameter.
+> + */
+> +static bool cxl_extent_dcd_aligned(const struct cxl_extent *extent)
+> +{
+> +	u64 start = le64_to_cpu(extent->start_dpa);
+> +	u64 len = le64_to_cpu(extent->length);
+> +
+> +	return IS_ALIGNED(start, PMD_SIZE) && IS_ALIGNED(len, PMD_SIZE);
+> +}
+
+[Severity: Medium]
+Is the absolute DPA the right value to check here? The dax-visible
+offset is relative to the decoder, not to the device:
+
+drivers/cxl/core/extent.c:dc_extent_build() {
+    ...
+	resource_size_t dpa_offset = ext_range->start - cxled->dpa_res->start;
+	resource_size_t hpa = cxled->cxld.hpa_range.start + dpa_offset;
+    ...
+}
+
+alloc_dax_region() already makes the region base PMD_SIZE-aligned. So
+what has to be aligned is start_dpa - dpa_res->start. However,
+cxl_dc_check() and the decoder size checks only require dpa_res->start
+to be 256M-aligned.
+
+On arm64 with 64K pages, PMD_SIZE is 512M. Take a DC decoder whose
+dpa_res->start is an odd multiple of 256M. This check then rejects
+extents that are aligned for dax. The rejected groups are dropped and
+never acknowledged to the device, so that capacity is lost. It also
+accepts extents that land at a misaligned dax offset, which is the
+broken dax_resource this patch is meant to prevent.
+
+The check is unchanged at the end of the series. Could it move into
+cxl_add_extent() or dc_extent_build(), once the decoder is known, and
+test the decoder-relative offset (or dc_extent->hpa_range) instead?
+
+--- Patch [10]: cxl/extent: Handle DC Release Capacity events ---
+commit 84ca060427fe6d5af827a25b1304b6382dbf99b2
+Author: Ira Weiny <iweiny@kernel.org>
+
+cxl/extent: Handle DC Release Capacity events
+
+This commit replaces the ack-all stub for DC Release Capacity chains with
+a real teardown.  Released extents are matched to host-owned tag groups,
+each matched group is invalidated and removed, and everything released is
+acknowledged in one Release DC command.
+
+> diff --git a/drivers/cxl/core/extent.c b/drivers/cxl/core/extent.c
+> index 7593af4234..339ef89d3a 100644
+> --- a/drivers/cxl/core/extent.c
+> +++ b/drivers/cxl/core/extent.c
+
+[ ... ]
+
+> +int cxl_resolve_extent(struct cxl_memdev_state *mds, struct cxl_extent *extent,
+> +		       struct cxl_dc_tag_group **groupp)
+> +{
+
+[ ... ]
+
+> +	dpa_range = (struct range) {
+> +		.start = start_dpa,
+> +		.end = start_dpa + le64_to_cpu(extent->length) - 1,
+> +	};
+> +	import_uuid(&tag, extent->uuid);
+> +
+> +	guard(mutex)(&cxl_dc_group_lock);
+> +	list_for_each_entry(group, &cxl_dc_groups, node) {
+> +		if (cxled_to_memdev(group->cxlr_dax->cxled) != cxlmd)
+> +			continue;
+> +		xa_for_each(&group->dc_extents, idx, dc_extent) {
+> +			if (!range_overlaps(&dc_extent->dpa_range, &dpa_range))
+> +				continue;
+> +			if (!range_contains(&dc_extent->dpa_range, &dpa_range))
+> +				return -EINVAL;
+
+[Severity: Medium]
+Can a zero-length release record tear down a whole tag group here?
+Nothing checks for length == 0 or end < start.  Take length 0 with
+start_dpa strictly inside an owned dc_extent.  dpa_range is then
+{s, s - 1}, which passes both range_overlaps() and range_contains().
+With a matching tag, cxl_queue_group_release() releases every member of
+the group even though the record named no capacity.
+
+The add path already rejects this input in cxl_validate_extent():
+
+	/* A zero-length or wrapped extent would pass range_contains() */
+	if (ext_range.end < ext_range.start ||
+
+A malformed record that overlaps nothing returns -ENXIO.
+cxl_rm_pending() then acks it unchanged, in the same Release DC as the
+real group acks.  If the device rejects that command, the acks for
+groups already torn down are lost.  A wrapped range that spans all owned
+capacity returns -EINVAL and is held for retry indefinitely.
+
+Rejecting such records before resolution, so that they are neither
+resolved nor acknowledged, would cover all three cases.
+
+[ ... ]
+
+> +int cxl_flush_rm_tag_group(struct cxl_dc_tag_group *group)
+> +{
+> +	int rc;
+> +
+> +	/*
+> +	 * Invalidate CPU caches for the region before releasing the capacity
+> +	 * back to the device so it cannot reassign the range while stale
+> +	 * cached data lingers.  On failure do not release: leave the tag
+> +	 * group intact and let the device retry.
+> +	 */
+> +	rc = cxl_region_invalidate_memregion(group->cxlr_dax->cxlr);
+
+[Severity: Medium]
+Does this invalidate the whole region once for every released group?  On
+x86, cpu_cache_invalidate_memregion() ignores the range and calls
+wbinvd_on_all_cpus().  A chain that names N groups in one region
+therefore costs N system-wide WBINVDs.  They run in the event IRQ thread
+with the cxlmd device lock and cxl_rwsem.region held.  Every flush after
+the first does no useful work.
+
+cxl_add_pending() makes each untagged extent its own group, so releasing
+N untagged extents also means N flushes.  cxl_dax_region_release_groups()
+already invalidates once per region before its loop.  The release path
+could do the same: resolve and stage all groups first, invalidate once
+per distinct region, and then remove the groups.
+
+> +	if (rc)
+> +		return rc;
+
+[Severity: Medium]
+What happens here when cpu_cache_has_invalidate_memregion() returns
+false, as it does in any x86 guest?  cxl_region_invalidate_memregion()
+emits an unratelimited dev_WARN and returns -ENXIO.  The group is kept,
+so the WARN fires again for every sibling record in the chain and again
+on every device retry.  With panic_on_warn, a device event can panic the
+host.  The device also never gets the capacity back through a release.
+
+This path is reachable because an auto-assembled DC region reaches
+CXL_CONFIG_COMMIT in cxl_region_attach() without going through
+__commit(), which is where the invalidation check is.  Note also that
+cxl_dax_region_release_groups() ignores the same failure and releases
+anyway, so the two paths handle it differently.
+
+[ ... ]
+
+> diff --git a/drivers/cxl/core/mbox.c b/drivers/cxl/core/mbox.c
+> index f2f9d62f37..c8e900979d 100644
+> --- a/drivers/cxl/core/mbox.c
+> +++ b/drivers/cxl/core/mbox.c
+
+[ ... ]
+
+> +static int cxl_rm_pending(struct cxl_memdev_state *mds)
+> +{
+
+[ ... ]
+
+> +	/* Untracked first, before a teardown below makes a sibling look untracked */
+> +	list_for_each_entry_safe(pos, tmp, pending, list) {
+> +		struct cxl_dc_tag_group *group;
+> +
+> +		if (cxl_resolve_extent(mds, &pos->extent, &group) != -ENXIO)
+> +			continue;
+> +		list_move_tail(&pos->list, &acks);
+> +	}
+> +
+> +	list_for_each_entry(pos, pending, list) {
+> +		struct cxl_dc_tag_group *group;
+> +		struct range r;
+> +
+> +		rc = cxl_resolve_extent(mds, &pos->extent, &group);
+> +		if (rc == -ENXIO)	/* sibling of a group released above */
+> +			continue;
+
+[Severity: Low]
+Does -ENXIO in this second loop always mean a sibling?  Take a record
+that straddles an owned extent and untracked DPA, or one that names
+owned DPA with the wrong tag.  It returns -EINVAL in the first loop and
+stays on pending.  If an earlier record in this loop tears down the
+group it overlaps, the record now returns -ENXIO and is skipped with no
+warning.  If it comes before that record, the "names no owned extent"
+warning is printed.
+
+So the same chain gives different diagnostics depending on record order,
+and the comment is wrong in that case.  Saving each record's result from
+the first resolve and branching on it here would avoid this.
+
+> +		if (rc) {
+
+[ ... ]
+
+> +		rc = cxl_queue_group_release(group, &acks);
+> +		if (rc < 0) {
+> +			dev_dbg(dev, "DC release of tag %pUb deferred: %d\n",
+> +				&group->uuid, rc);
+> +			continue;
+> +		}
+> +	}
+> +
+> +	rc = cxl_send_dc_response(mds, CXL_MBOX_OP_RELEASE_DC, &acks);
+> +
+> +	/* The caller frees @pending; hand the acknowledged entries back */
+> +	list_splice(&acks, pending);
+> +	return rc;
+
+[Severity: Medium]
+What happens to the released groups if this Release DC fails?
+cxl_queue_group_release() has already removed them through
+cxl_rm_tag_group().  If cxl_send_dc_response() then fails, the acks are
+spliced back and freed by clear_pending_extents(), and only a ratelimited
+error is logged.  It fails if the kzalloc() of a payload of up to 1M
+fails, since it returns -ENOMEM for RELEASE_DC without sending anything.
+It also fails on a mailbox error, including one partway through a
+More-chained split.
+
+cxl_mem_get_records_log() clears the event record regardless of the
+result, so the log never re-delivers it.  The device still treats the
+capacity as host-owned, and it stays stranded until the fabric manager
+issues a new release.  The commit message says refused groups stay
+intact for a retry, but these groups are already gone.
+
+Allocating the response buffer before any teardown would at least close
+the -ENOMEM case.
+
+--- Patch [11]: cxl/region: Read existing extents when the dax region probes ---
+commit 566501830cf919e99cf0eddca32694392baf9b36
+Author: Ira Weiny <iweiny@kernel.org>
+
+cxl/region: Read existing extents when the dax region probes
+
+When the cxl_dax_region driver probes a dynamic capacity region, this
+commit reads the device's Get Dynamic Capacity Extent List. Extents in
+the decoder's DPA range are recovered as tag groups without an Add
+response. A new devres action returns every group to the device when the
+driver unbinds.
+
+> diff --git a/drivers/cxl/core/mbox.c b/drivers/cxl/core/mbox.c
+> index c8e900979d..1306d58998 100644
+> --- a/drivers/cxl/core/mbox.c
+> +++ b/drivers/cxl/core/mbox.c
+
+[ ... ]
+
+> @@ -2261,6 +2292,197 @@ int cxl_dev_dc_identify(struct cxl_mailbox *mbox,
+>  }
+>  EXPORT_SYMBOL_NS_GPL(cxl_dev_dc_identify, "CXL");
+>  
+> +/*
+> + * Stage on @recovered the device's extents inside @dpa_range and the rest
+> + * of any tag group that reaches into it; @outside takes the others.
+> + * Returns -EAGAIN if the list changes while it is being read.
+> + */
+> +static int cxl_read_extent_list(struct cxl_memdev_state *mds,
+> +				const struct range *dpa_range,
+> +				struct list_head *recovered,
+> +				struct list_head *outside)
+> +{
+
+[ ... ]
+
+> +		rc = cxl_internal_send_cmd(cxl_mbox, &mbox_cmd);
+> +		if (rc < 0)
+> +			return rc;
+> +
+> +		/* Save initial data */
+> +		if (first) {
+> +			total_expected = le32_to_cpu(extents->total_extent_count);
+> +			initial_gen_num = le32_to_cpu(extents->generation_num);
+> +			first = false;
+> +		}
+
+[Severity: Low]
+Is there any upper bound on total_expected? It comes straight from the
+device, and the only things that stop the loop are the generation/count
+stability check and the zero-progress check.
+
+A device that reports a huge but stable total_extent_count keeps the loop
+going. stage_pending_extent() allocates one node per returned extent
+until the host runs out of memory. During all of that,
+__cxl_process_extent_list() holds mds->dc_chain.lock and holds
+cxl_rwsem.region and cxl_rwsem.dpa for read. A cap derived on the host
+side, such as the DC partition size divided by the minimum extent size,
+would bound this.
+
+[ ... ]
+
+> +		for (int i = 0; i < nr_returned; i++) {
+> +			struct cxl_extent *extent = &extents->extent[i];
+> +			struct range ext_range;
+> +
+> +			ext_range.start = le64_to_cpu(extent->start_dpa);
+> +			ext_range.end = ext_range.start +
+> +					le64_to_cpu(extent->length) - 1;
+> +			dev_dbg(dev, "Processing extent %u/%u %pra (%pUb) seq %u\n",
+> +				current_index + i, total_expected, &ext_range,
+> +				extent->uuid,
+> +				le16_to_cpu(extent->shared_extn_seq));
+> +			/* Outside the decoder: ours only as part of a tag group */
+> +			rc = stage_pending_extent(range_overlaps(dpa_range, &ext_range) ?
+> +						  recovered : outside, extent);
+> +			if (rc)
+> +				return rc;
+> +		}
+
+[Severity: Low]
+Can a repeated entry in the extent list be onlined twice? Nothing here
+compares a returned extent with the ones already staged.
+
+cxl_add_extent() -> cxlr_dax_classify_extent() only walks the online
+groups on cxl_dc_groups. cxl_add_pending() onlines nothing until every
+group in the pass is built, so the second copy is classified as
+CXL_EXT_NEW. For an untagged extent, register_tag_group() accepts both
+copies too, because tag_online() returns false for a null uuid.
+
+One trigger is a device that ignores start_extent_index and resends the
+first batch. That leaves two groups over one DPA range. Teardown then
+sends Release DC for the range twice. A device-initiated release resolves
+only one of the groups, so the other stays online for capacity the device
+considers released.
+
+> +
+> +		current_index += nr_returned;
+> +	} while (total_expected > total_read);
+> +
+> +	/* A tag group is recovered whole or released whole: complete each one */
+> +	list_for_each_entry(pos, recovered, list) {
+> +		import_uuid(&tag, pos->extent.uuid);
+> +		if (!uuid_is_null(&tag))
+> +			extract_tag_group(outside, &tag, recovered);
+> +	}
+
+[Severity: Medium]
+Can the release of a failed recovered group return capacity that another
+region holds online?
+
+This loop pulls in every extent with the same tag from anywhere on the
+device, including extents in another region's decoder range. Suppose
+region A has tag T online and the device later reuses T for capacity in
+region B's range. One tag per host is host policy, not a spec rule. B's
+Add response goes out before register_tag_group() refuses the reused tag
+with -EBUSY. If the release in cxl_online_group() then fails, those
+extents stay accepted on the device.
+
+On the next probe of B, A's online T extents join B's recovered group.
+cxl_add_extent() fails on them, with -EEXIST from CXL_EXT_DUPLICATE or
+-EINVAL from the cxlr_dax mismatch. cxl_build_tag_group() ->
+cxl_release_recovered() then sends Release DC for the whole group,
+including A's extents. A's group stays online. The host keeps using
+memory that the device considers free and can give to another host.
+The cxl_validate_group() failure path in cxl_add_pending() releases the
+whole group the same way.
+
+Should the release be limited to extents in this decoder's DPA range that
+no online group owns?
+
+[ ... ]
+
+> diff --git a/drivers/dax/cxl.c b/drivers/dax/cxl.c
+> index 43eb18c8a0..ce919113ea 100644
+> --- a/drivers/dax/cxl.c
+> +++ b/drivers/dax/cxl.c
+
+[ ... ]
+
+> @@ -29,11 +41,23 @@ static int cxl_dax_region_probe(struct device *dev)
+>  	if (!dax_region)
+>  		return -ENOMEM;
+>  
+> -	if (cxlr->mode == CXL_PARTMODE_DYNAMIC_RAM)
+> +	if (cxlr->mode == CXL_PARTMODE_DYNAMIC_RAM) {
+> +		/* Unbind returns the groups after the DAX devices, before dax_region */
+> +		rc = devm_add_action_or_reset(dev, cxl_dax_region_release_extents,
+> +					      cxlr_dax);
+> +		if (rc)
+> +			goto err_remove;
+
+[Severity: Medium]
+Can this release DC capacity that is still online as System RAM?
+
+On unbind (rmmod dax_cxl, for example), devres tears down the dev_dax
+devices first and then runs cxl_dax_region_release_extents(). If kmem was
+bound, dev_dax_kmem_remove() can fail to hot-remove online memory blocks.
+When that happens it just returns:
+
+drivers/dax/kmem.c:dev_dax_kmem_remove() {
+	...
+	if (dax_kmem_remove_ranges(dev_dax, data)) {
+		dev_err(dev, "Hotplug regions stuck online until reboot\n");
+		any_hotremove_failed = true;
+		return;
+	}
+	...
+}
+
+With CONFIG_MEMORY_HOTREMOVE disabled, nothing is ever removed.
+cxl_dax_region_release_groups() then sends Release DC for every group
+without checking whether its HPA range is still in use. On a shared or
+FM-managed device, that capacity can go to another host while this kernel
+still uses the pages.
+
+The commit message says unbinding returns every extent to the device but
+doesn't mention this case. cxlr_dax_unregister() from earlier in the
+series has the same gap. This patch makes it reachable through a plain
+driver unbind while the region stays alive.
+
+--- Patch [13]: cxl/mem: Read the extent list when the DC event log overflows ---
+commit c4943944858a6c73cb13ef38d8b23b83f3cf9747
+Author: Anisa Su <anisa.su@samsung.com>
+
+cxl/mem: Read the extent list when the DC event log overflows
+
+When the Dynamic Capacity event log reports an overflow, this commit reads
+the device's extent list after the log is drained. It panics if the host
+holds an extent that the device no longer lists.
+
+> diff --git a/drivers/cxl/core/mbox.c b/drivers/cxl/core/mbox.c
+> index 81e697cda6..90781894a5 100644
+> --- a/drivers/cxl/core/mbox.c
+> +++ b/drivers/cxl/core/mbox.c
+
+[ ... ]
+
+> @@ -2487,6 +2494,37 @@ int cxl_process_extent_list(struct cxl_dax_region *cxlr_dax)
+>  	return rc;
+>  }
+>  
+> +/*
+> + * Records were lost to a DC event log overflow (CXL r4.0 9.13.3).  A lost
+> + * add is still pending on the device and a lost release is still listed, so
+> + * only a forced removal changes what the host may use: capacity the host
+> + * holds that the device no longer lists.
+> + */
+> +static void cxl_dc_resync(struct cxl_memdev_state *mds)
+> +{
+> +	struct range all = { .end = U64_MAX };
+> +	int retry = CXL_READ_EXTENT_LIST_RETRY;
+> +	struct device *dev = mds->cxlds.dev;
+> +	LIST_HEAD(listed);
+> +	LIST_HEAD(unused);
+> +	int rc;
+> +
+> +	guard(device)(&mds->cxlds.cxlmd->dev);
+> +	guard(mutex)(&mds->dc_chain.lock);
+> +	guard(rwsem_read)(&cxl_rwsem.region);
+
+[Severity: Medium]
+What happens to an open More chain if the overflow lost its closing
+record?
+
+The partial chain stays in mds->dc_chain.pending_extents.
+handle_dcd_chain_event() aborts an open chain only when the next record
+has a different event_type:
+
+drivers/cxl/core/mbox.c:handle_dcd_chain_event() {
+	if (list_empty(&chain->pending_extents) && !chain->discard) {
+		chain->event_type = event->event_type;
+	} else if (chain->event_type != event->event_type) {
+		...
+		cxl_dc_chain_abort(mds);
+
+So a later, unrelated Add gets merged into the truncated chain. Then
+cxl_add_pending() builds and answers tag groups from the mixed extents.
+If the device rejects that response, the new group is dropped as well.
+For a Release, extents from the lost chain are acknowledged together with
+the new ones.
+
+Should cxl_dc_resync() drop the open chain with cxl_dc_chain_abort()?
+cxl_dc_chain_abort() takes cxl_rwsem.region for read itself, so it would
+have to be called before this function takes the region rwsem.
+
+> +
+> +	do {
+> +		drop_extent_group(&listed);
+> +		rc = cxl_read_extent_list(mds, &all, &listed, &unused);
+> +	} while (rc == -EAGAIN && --retry);
+> +
+> +	if (rc)
+> +		dev_err(dev, "DC extent list not read after log overflow: %d\n", rc);
+
+[Severity: Low]
+If this read fails, is the resync lost for good?
+
+cxl_mem_get_records_log() keeps the overflow indication only in a local
+bool, and it has already cleared the records. Nothing tries again until
+the next overflow.
+
+A persistent -EAGAIN is likely right after an event burst big enough to
+overflow the log. Any Forced Capacity Release lost in that overflow then
+goes undetected. The host keeps using capacity that the device may have
+given to someone else.
+
+A resync-pending flag, or delayed work that retries, would keep the
+recovery that CXL r4.0 9.13.3 requires.
+
+--- Patch [14]: Documentation/cxl: Document DCD extent handling ---
+commit fed1035b12cb15db69f5bf0988fbb0a51d71e7f8
+Author: Anisa Su <anisa.su@samsung.com>
+
+Documentation/cxl: Document DCD extent handling
+
+This adds a "Dynamic Capacity Extents" section to cxl-driver.rst. The
+section describes when the CXL core accepts an offered extent and when it
+acknowledges a release request. It also marks extent add / release event
+handling as [1] in maturity-map.rst.
+
+> diff --git a/Documentation/driver-api/cxl/linux/cxl-driver.rst b/Documentation/driver-api/cxl/linux/cxl-driver.rst
+> index 212df4fb8d..4417847501 100644
+> --- a/Documentation/driver-api/cxl/linux/cxl-driver.rst
+> +++ b/Documentation/driver-api/cxl/linux/cxl-driver.rst
+
+[ ... ]
+
+> +* `No overlap`: the extent must not overlap or repeat an extent the
+> +  region already holds.  The device rejects a DPA range reported twice
+> +  in an Add response (Section 8.2.10.9.9.3, Invalid Physical Address).
+
+[Severity: Low]
+Does the code enforce this rule between extents of the same chain?
+
+cxlr_dax_classify_extent() only walks cxl_dc_groups. A group is added to
+that list in register_tag_group(), when it comes online, and that happens
+after the Add response has been sent. Groups that are still pending in the
+current chain are never compared. tag_group_insert_extent() keys extents
+by seq_num only, and cxl_validate_group() checks only alignment.
+
+If a device offers two overlapping or identical extents in one chain, both
+reach the Add response in cxl_add_pending(). That is the double report
+this text says the rule prevents. If the device then rejects the response,
+discard_chain_groups() drops every group of the chain, including the valid
+ones.
+
+The fix is either to limit the wording to extents that are already
+online, or to check the pending chain groups in the series.
+
+[ ... ]
+
+> +A chain that cannot be completed is refused as a whole with an empty
+> +Add Dynamic Capacity Response, so that the device can reclaim the
+> +offer.  That happens when a record cannot be held, when a record of
+> +another event type arrives inside the chain, and when the memdev driver
+> +detaches while the chain is open.
+
+[Severity: Low]
+Is "a record of another event type" accurate for every DC event type?
+
+cxl_handle_dcd_event_records() passes only Add and Release records to
+handle_dcd_chain_event(). The event type mismatch check that calls
+cxl_dc_chain_abort() exists only there. A Region Configuration Updated
+record is only logged with dev_dbg() and leaves the open chain untouched.
+A Forced Capacity Release record panics, so no empty response is sent
+either.
+
+Should the text say instead that the chain is refused when a Release
+record arrives inside an Add chain?
+
+Tokens: 39975513 in / 1088084 out / 30357350 cached

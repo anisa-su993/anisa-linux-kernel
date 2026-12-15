@@ -1,0 +1,7 @@
+cxl_validate_extent() also requires that an extent maps to a host
+physical address, and has a length, aligned to the dax region's mapping
+granularity.
+A misaligned extent makes the resulting dax device unusable, so the
+group it belongs to is dropped, like the group of any extent that fails
+validation, rather than accepted as a partial allocation that would
+surface a broken dax_resource.

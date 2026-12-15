@@ -1,0 +1,43 @@
+r21 vs r20 per-commit comparison ('*' = position changed in r21)
+Hash changes are not listed per row: every commit after position 1 was rewritten by the rebase.
+pos hash      build cxl_t warn  kdoc  checkpatch(lines/warn/err/check)  vs r20
+ 1  11cf855c0     0     0     0    10  83/0w/0e/0c                      same  cxl/core: Return endpoint decoder information from region se
+ 2  3c380cf45     0     0     0    31  191/0w/0e/0c                     same  cxl/port: Add dynamic capacity options to endpoint decoder m
+ 3  d631636c1     0     0     0     8  262/0w/0e/0c                     same  cxl/region: Add dynamic DAX region support
+ 4  583820160     0     0     0     5  550/0w/0e/0c                     same  cxl/mem: Introduce DC event handlers
+ 5  ff80f3616     0     0     0    10  1192/0w/0e/1c                    same  cxl/extent: Handle DC Add Capacity events
+ 6  900f498b6     0     0     0     0  32/0w/0e/0c                      same  cxl/mem: Drop misaligned DCD extent groups
+ 7  a1c9ba224     0     0     0     0  40/0w/0e/0c                      same  cxl/extent: Validate DC extents against their partition
+ 8  5127209e8     0     0     0     2  80/0w/0e/0c                      same  cxl/mem: Enforce tag-group semantics
+ 9* 857d3c9ad     0     0     0     2  78/0w/0e/0c                      kernel-doc 0->2; checkpatch 38/0w/0e/0c->78/0w/0e/0c  cxl/extent: Enforce cross-region tag uniqueness
+10* 9c49f55a6     0     0     0     2  393/0w/0e/0c                     checkpatch 395/0w/0e/0c->393/0w/0e/0c  cxl/extent: Handle DC Release Capacity events
+11* e66efaf2b     0     0     0     2  647/0w/0e/0c                     checkpatch 633/0w/0e/0c->647/0w/0e/0c  cxl/region: Read existing extents when the dax region probes
+12  3d43d67ec     0     0     0     2  91/1w/0e/3c                      same  cxl/mem: Trace Dynamic capacity Event Record
+13* 7c8402b81     0     0     0     2  135/0w/0e/0c                     same  cxl/mem: Read the extent list when the DC event log overflow
+14* 1d65b66f0     0     0     0     0  190/0w/0e/0c                     checkpatch 183/0w/0e/0c->190/0w/0e/0c  Documentation/cxl: Document DCD extent handling
+15  26a75e2af     0     0     0     2  249/0w/0e/0c                     same  cxl/mem: Expose dynamic ram 1 partition in sysfs
+16  dace2de66     0     0     0     0  106/0w/0e/0c                     same  cxl/region/extent: Expose dc_extent information in sysfs
+17  fdb7ac4cc     0     0     0     0  80/0w/0e/0c                      same  cxl/region/extent: Expose tag group uuid and size in sysfs
+18  9df332309     0     0     0    29  129/0w/0e/0c                     same  cxl/region: Add create_dynamic_ram*_region to root decoders
+19  0cff90cb2     0     0     0     0  396/0w/0e/0c                     same  tools/testing/cxl: Make event logs dynamic
+20* 8749fdea6     0     0     0     0  1076/0w/0e/0c                    same  tools/testing/cxl: Add DC Regions to mock mem data
+21* 3eed8040c     0     0     0     2  663/0w/0e/0c                     checkpatch 678/0w/0e/0c->663/0w/0e/0c  cxl + dax: Surface dax_resources on DCD Add Capacity events
+22* 8d27de6f1     0     0     0     2  378/0w/0e/0c                     checkpatch 437/0w/0e/0c->378/0w/0e/0c  cxl + dax: Release dax_resources on DCD Release Capacity eve
+23  4ff72b3a5     0     0     0     0  193/0w/0e/0c                     same  dax/bus: Factor out dev dax resize logic
+24  afdca23ec     0     0     0     0  50/0w/0e/0c                      same  dax/bus: Add uuid sysfs attribute to dax devices
+25  7d64d0a40     0     0     0     0  153/0w/0e/0c                     same  dax/bus: Reject resize on DC dax devices and enforce 0-size 
+26* 19a706d86     0     0     0     0  352/0w/0e/0c                     same  dax/bus: Tag-aware uuid claim and show on DC dax devices
+27  a1d3ae481     0     0     0     7  55/0w/0e/0c                      same  dax: Refuse writable opens of read-only dynamic capacity
+28* b6078007c     0     0     0     0  244/0w/0e/0c                     checkpatch 240/0w/0e/0c->244/0w/0e/0c  Documentation/cxl: Document DC-backed DAX regions
+29  90ff7c98b     0     0     0     2  27/0w/0e/0c                      same  cxl/mem: Enable dynamic capacity support
+
+Positions with identical commit hash to r20: [1]
+Positions expected to differ (changed in r21): [9, 10, 11, 13, 14, 20, 21, 22, 26, 28]
+No build/cxl_test/warnings/kernel-doc/checkpatch differences at any unchanged position.
+
+Notes:
+ - Pos 9 kernel-doc 0->2: r21's commit now also touches drivers/cxl/core/mbox.c; the two lines are the
+   pre-existing 'No description found for return value of cxl_enumerate_cmds' warning that the base tree
+   already emits and that positions 8/10/11/12/13/15/29 report in both r20 and r21. Series does not touch that function.
+ - Pos 12 checkpatch 1 warning / 3 checks and pos 5 1 check are byte-identical to r20 (not worse).
+ - All 29: build=0 cxl_test=0 warnings=0; no W: lines in either round.

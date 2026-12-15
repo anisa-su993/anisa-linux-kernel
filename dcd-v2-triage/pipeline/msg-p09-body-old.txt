@@ -1,0 +1,7 @@
+The host treats a tag as the name of one allocation: the extents that
+share it are accepted and released as a whole, and their capacity is
+claimed by that name.  The spec does not require a tag to be unique
+across the memdevs of a host (CXL r4.0 Table 8-230 makes it an opaque
+context, required only for shareable capacity), so this is host policy:
+a second group with a tag that is already online would make the name
+ambiguous, and is refused.

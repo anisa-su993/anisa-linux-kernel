@@ -1,0 +1,24 @@
+# DCD guest tests, suite t6, kernel 7.4.0-rc1+
+ok 1 - DC region commits
+ok 2 - dax_region created
+1..2
+# pass 2 fail 0 skip 0
+--- t6 phase B: add a two-extent tag group ---
+ok host1 - add two-extent group (0+32M, 16M each, tag grp1)
+# DCD guest tests, suite t6b, kernel 7.4.0-rc1+
+ok 1 - tagged group surfaced both extents
+ok 2 - both extents sit under one tag_group
+ok 3 - tag_group exposes the tag as uuid
+ok 4 - extent extent0.1 is a tag_group child
+ok 5 - extent extent0.2 is a tag_group child
+ok 6 - tag_group size is the sum of its extents
+ok 7 - no tag-group error logged
+1..7
+# pass 7 fail 0 skip 0
+--- t6 phase C: release the group by tag ---
+ok host1 - tag-based release of grp1
+# release status for grp1: Released
+# DCD guest tests, suite t6c, kernel 7.4.0-rc1+
+ok 1 - tag-based release removed the whole group
+1..1
+# pass 1 fail 0 skip 0

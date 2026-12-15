@@ -1,0 +1,53 @@
+# DCD guest tests, suite t8, kernel 7.4.0-rc1+
+ok 1 - DC region commits
+ok 2 - dax_region created
+1..2
+# pass 2 fail 0 skip 0
+--- t8 phase B: add a two-extent tag group ---
+ok host1 - add two-extent group (0+32M, tag grp1)
+# DCD guest tests, suite t8b, kernel 7.4.0-rc1+
+ok 1 - two-extent group surfaced
+ok 2 - both extents share one tag_group
+1..2
+# pass 2 fail 0 skip 0
+--- t8 phase C: whole group, but released untagged ---
+ok host1 - release both extents with a null tag
+# DCD guest tests, suite t8c, kernel 7.4.0-rc1+
+ok 1 - untagged release tore nothing down
+ok 2 - unmatched release held for retry in log
+1..2
+# pass 2 fail 0 skip 0
+--- t8 phase D: one extent named, whole group released ---
+ok host1 - release only extent 0 of grp1
+# DCD guest tests, suite t8d, kernel 7.4.0-rc1+
+ok 1 - naming one extent released the whole group
+ok 2 - tag_group gone with its extents
+ok 3 - dax_region survives the release
+ok 4 - no refusal logged for the valid release
+1..4
+# pass 4 fail 0 skip 0
+--- t8 phase E: re-add, then whole group, MORE chain, reverse order ---
+ok host1 - re-add two-extent group (0+32M, tag grp1)
+ok host1 - release grp1 whole, extents named high DPA first
+# DCD guest tests, suite t8e, kernel 7.4.0-rc1+
+ok 1 - whole-group chain released every extent
+ok 2 - dax_region survives the release
+ok 3 - no refusal logged for the valid chain
+1..3
+# pass 3 fail 0 skip 0
+--- t8 phase F: two separate single-extent tag groups ---
+ok host1 - add grp1 extent at 0
+ok host2 - add grp2 extent at 32M
+# DCD guest tests, suite t8f, kernel 7.4.0-rc1+
+ok 1 - two tag groups surfaced
+ok 2 - one tag_group per tag
+ok 3 - the two groups carry different tags
+1..3
+# pass 3 fail 0 skip 0
+--- t8 phase G: one chain naming both whole groups ---
+ok host1 - release grp1+grp2 in one chain
+# DCD guest tests, suite t8g, kernel 7.4.0-rc1+
+ok 1 - chain spanning two groups released both
+ok 2 - no tag_group remains
+1..2
+# pass 2 fail 0 skip 0

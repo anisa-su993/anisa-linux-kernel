@@ -1,0 +1,3 @@
+6. A failed release of recovered extents is reported at error level,
+   like any other failed Release DC, not as a debug message (Alison
+   Schofield, Richard Cheng).

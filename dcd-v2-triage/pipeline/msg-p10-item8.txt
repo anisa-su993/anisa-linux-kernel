@@ -1,0 +1,3 @@
+8. cxl_region_invalidate_memregion() gets a CONFIG_CXL_REGION=n stub:
+   mbox.o is built either way and did not compile without one
+   (Sashiko).

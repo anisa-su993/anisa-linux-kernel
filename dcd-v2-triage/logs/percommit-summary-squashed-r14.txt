@@ -1,0 +1,7 @@
+=== [1/3] d9a27cb1f7 cxl/mem: Introduce DC event handlers
+    build=0 cxl_test=0 warnings=0 kernel-doc=5 time=36s | total: 0 errors, 0 warnings, 0 checks, 540 lines checked
+=== [2/3] 94fad1fbd1 tools/testing/cxl: Add DC Regions to mock mem data
+    build=0 cxl_test=0 warnings=0 kernel-doc=0 time=18s | total: 0 errors, 0 warnings, 0 checks, 1052 lines checked
+=== [3/3] ff6bffc17d .github: add ndctl-test-runner
+    build=0 cxl_test=0 warnings=0 kernel-doc=0 time=19s | total: 0 errors, 0 warnings, 0 checks, 31 lines checked
+ALL DONE

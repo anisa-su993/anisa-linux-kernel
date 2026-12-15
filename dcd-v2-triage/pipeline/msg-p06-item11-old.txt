@@ -1,0 +1,3 @@
+11. An extent must resolve to a dynamic capacity region, and a
+    zero-length or wrapped one is refused here rather than two patches
+    later (Alison Schofield).

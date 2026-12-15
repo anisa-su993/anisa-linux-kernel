@@ -1,0 +1,6 @@
+3. Lands in the same region as the rest of its tag group. The spec
+confines a tag group only to one DC partition (r4.0 Section 9.13.3),
+and the host may map one partition with several decoders, so a tag's
+extents can resolve to two regions. Keeping a group in one region is a
+Linux choice: a group backs one DAX device of one dax_region. A group
+across two regions is refused whole.

@@ -1,0 +1,14 @@
+libcxl: Add extent functionality to DC regions
+
+DCD regions have 0 or more extents.  The ability to list those and their
+properties is useful to end users.
+
+Add extent scanning and reporting functionality to libcxl.  Extents
+sit under their allocation's tag_groupX.Y directory in the region's
+dax_region, the directory's uuid being the tag; an untagged extent is
+an extentX.Y child of the dax_region itself and is read with the null
+tag.
+
+Signed-off-by: Ira Weiny <iweiny@kernel.org>
+[anisa.su@samsung.com: read untagged extents directly under the dax_region]
+Signed-off-by: Anisa Su <anisa.su@samsung.com>

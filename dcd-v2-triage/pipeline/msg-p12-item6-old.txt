@@ -1,0 +1,2 @@
+6. A failed release of recovered extents is a warning, not a debug
+   message (Alison Schofield).

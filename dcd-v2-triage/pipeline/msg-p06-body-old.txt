@@ -1,0 +1,4 @@
+teardown drains its groups from it. A group is found there by what it
+records itself, its dax region and the region's single endpoint decoder
+(DC regions are not interleaved), so no lookup depends on a pointer
+that a concurrent region teardown clears.

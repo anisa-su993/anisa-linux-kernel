@@ -1,0 +1,136 @@
+diff --git a/drivers/cxl/core/core.h b/drivers/cxl/core/core.h
+index 9cca5751e9..88724a8bed 100644
+--- a/drivers/cxl/core/core.h
++++ b/drivers/cxl/core/core.h
+@@ -90,6 +90,7 @@ struct cxl_dc_tag_group *cxl_unlisted_group(struct cxl_memdev_state *mds,
+ int cxl_flush_rm_tag_group(struct cxl_dc_tag_group *group);
+ int cxl_online_tag_group(struct cxl_dc_tag_group *group);
+ void cxl_rm_tag_group(struct cxl_dc_tag_group *group);
++void cxl_decoder_release_dc_groups(struct cxl_endpoint_decoder *cxled);
+ #else
+ static inline u64 cxl_dpa_to_hpa(struct cxl_region *cxlr,
+ 				 const struct cxl_memdev *cxlmd, u64 dpa)
+diff --git a/drivers/cxl/core/extent.c b/drivers/cxl/core/extent.c
+index 701c073bd9..40a620ba02 100644
+--- a/drivers/cxl/core/extent.c
++++ b/drivers/cxl/core/extent.c
+@@ -699,25 +699,74 @@ void cxl_rm_tag_group(struct cxl_dc_tag_group *group)
+ 	put_device(&group->dev);
+ }
+ 
++/* First online group built on @cxled that the device still counts as the host's */
++static struct cxl_dc_tag_group *
++cxled_unreleased_group(struct cxl_endpoint_decoder *cxled)
++{
++	struct cxl_dc_tag_group *group;
++
++	guard(mutex)(&cxl_dc_group_lock);
++	list_for_each_entry(group, &cxl_dc_groups, node)
++		if (group->cxlr_dax->cxled == cxled && !group->released)
++			return group;
++	return NULL;
++}
++
++/**
++ * cxl_decoder_release_dc_groups() - give the groups of a departing decoder back
++ * @cxled: endpoint decoder being unregistered
++ *
++ * The region teardown that removes a dax_region's groups reaches the device
++ * through cxlr_dax->cxled, after the detach that started it dropped
++ * cxl_rwsem.region.  When the decoder leaves with its memdev, that teardown
++ * can run after the memdev is gone: the decoder's unregister, still inside
++ * the memdev's teardown and under the lock, is the last point at which the
++ * device is known to be there, so it sends the Release DC for every group
++ * built on the decoder.  Removing the groups stays with the region's
++ * teardown, after the dax driver over them has unbound.
++ *
++ * Teardown cannot be refused: a failed invalidation is reported by
++ * cxl_region_invalidate_memregion() and the release goes on.
++ */
++void cxl_decoder_release_dc_groups(struct cxl_endpoint_decoder *cxled)
++{
++	struct cxl_dc_tag_group *group;
++	bool invalidated = false;
++
++	lockdep_assert_held_write(&cxl_rwsem.region);
++
++	/* The device may reassign the range: the region's cached lines go first */
++	while ((group = cxled_unreleased_group(cxled))) {
++		if (!invalidated)
++			cxl_region_invalidate_memregion(group->cxlr_dax->cxlr);
++		invalidated = true;
++		cxl_send_group_release(group);
++		group->released = true;
++	}
++}
++
+ /*
+  * Region teardown: the host gives every group of @cxlr_dax back to the
+  * device, which may then reassign the range, so the region's cached lines
+  * are invalidated first.  Teardown cannot be refused: a failed invalidation
+  * is reported by cxl_region_invalidate_memregion() and the release goes on.
++ * A group the decoder's unregister already gave back is only removed.
+  */
+ void cxl_dax_region_release_groups(struct cxl_dax_region *cxlr_dax)
+ {
+ 	struct cxl_dc_tag_group *group;
++	bool invalidated = false;
+ 
+ 	guard(rwsem_write)(&cxl_rwsem.region);
+-	group = cxlr_dax_first_group(cxlr_dax);
+-	if (!group)
+-		return;
+-	cxl_region_invalidate_memregion(cxlr_dax->cxlr);
+-	do {
+-		cxl_send_group_release(group);
++	while ((group = cxlr_dax_first_group(cxlr_dax))) {
++		if (!group->released) {
++			if (!invalidated)
++				cxl_region_invalidate_memregion(cxlr_dax->cxlr);
++			invalidated = true;
++			cxl_send_group_release(group);
++		}
+ 		cxl_rm_tag_group(group);
+-	} while ((group = cxlr_dax_first_group(cxlr_dax)));
++	}
+ }
+ EXPORT_SYMBOL_NS_GPL(cxl_dax_region_release_groups, "CXL");
+ 
+diff --git a/drivers/cxl/core/region.c b/drivers/cxl/core/region.c
+index c132cd87b9..d4bab96415 100644
+--- a/drivers/cxl/core/region.c
++++ b/drivers/cxl/core/region.c
+@@ -2375,6 +2375,12 @@ int cxl_decoder_detach(struct cxl_region *cxlr,
+ 	if (mode == DETACH_INVALIDATE) {
+ 		guard(rwsem_write)(&cxl_rwsem.region);
+ 		detach = __cxl_decoder_detach(cxlr, cxled, pos, mode);
++		/*
++		 * The decoder goes with its memdev.  Its DC groups are given
++		 * back here, with the decode reset, whether the region driver
++		 * release below or an admin's earlier detach removes them.
++		 */
++		cxl_decoder_release_dc_groups(cxled);
+ 	} else {
+ 		int rc;
+ 
+diff --git a/drivers/cxl/cxl.h b/drivers/cxl/cxl.h
+index 1101fb6579..73dfddfadf 100644
+--- a/drivers/cxl/cxl.h
++++ b/drivers/cxl/cxl.h
+@@ -630,6 +630,8 @@ struct cxl_dax_region {
+  *		    dc_chain.tag_groups list
+  * @node: anchor on the host-wide list of online groups, from
+  *	  cxl_online_tag_group() to cxl_rm_tag_group()
++ * @released: given back to the device by cxl_decoder_release_dc_groups();
++ *	      the region's teardown only removes it
+  *
+  * Container for the &struct cxl_dc_extent siblings that share a tag.  A
+  * tagged group is a tag_groupX.Y device under the dax_region and the
+@@ -647,6 +649,7 @@ struct cxl_dc_tag_group {
+ 	u64 size;
+ 	struct list_head pending_online;
+ 	struct list_head node;
++	bool released;
+ };
+ 
+ bool is_cxl_dc_extent(struct device *dev);

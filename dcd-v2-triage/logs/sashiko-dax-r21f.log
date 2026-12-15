@@ -1,0 +1,884 @@
+Reviewing: cxl-half-r21f..squashed-r21f
+Using prompts: /root/.local/share/sashiko/prompts/prompts-e603c202e5b72533/kernel
+Running review for 9 patches
+      [Patch 1] cxl + dax: Surface dax_resources on DCD Add Capacity events | Queued
+      [Patch 2] cxl + dax: Release dax_resources on DCD Release Capacity events | Queued
+      [Patch 3] dax/bus: Factor out dev dax resize logic | Queued
+      [Patch 4] dax/bus: Add uuid sysfs attribute to dax devices | Queued
+      [Patch 5] dax/bus: Reject resize on DC dax devices and enforce 0-size creation | Queued
+      [Patch 6] dax/bus: Tag-aware uuid claim and show on DC dax devices | Queued
+      [Patch 7] dax: Refuse writable opens of read-only dynamic capacity | Queued
+      [Patch 8] Documentation/cxl: Document DC-backed DAX regions | Queued
+      [Patch 9] cxl/mem: Enable dynamic capacity support | Queued
+      [Patch 3] dax/bus: Factor out dev dax resize logic | Planning stages...
+      [Patch 2] cxl + dax: Release dax_resources on DCD Release Capacity events | Planning stages...
+      [Patch 3] dax/bus: Factor out dev dax resize logic | Reviewing...
+      [Patch 3] dax/bus: Factor out dev dax resize logic | Goal Analysis
+      [Patch 3] dax/bus: Factor out dev dax resize logic | Goal Analysis (+1 stages)
+      [Patch 3] dax/bus: Factor out dev dax resize logic | Execution Flow (+2 stages)
+      [Patch 3] dax/bus: Factor out dev dax resize logic | Execution Flow (+3 stages)
+      [Patch 3] dax/bus: Factor out dev dax resize logic | Execution Flow (+4 stages)
+      [Patch 3] dax/bus: Factor out dev dax resize logic | Execution Flow (+5 stages)
+      [Patch 3] dax/bus: Factor out dev dax resize logic | Execution Flow (+6 stages)
+      [Patch 1] cxl + dax: Surface dax_resources on DCD Add Capacity events | Planning stages...
+      [Patch 2] cxl + dax: Release dax_resources on DCD Release Capacity events | Reviewing...
+      [Patch 2] cxl + dax: Release dax_resources on DCD Release Capacity events | Goal Analysis
+      [Patch 2] cxl + dax: Release dax_resources on DCD Release Capacity events | Goal Analysis (+1 stages)
+      [Patch 2] cxl + dax: Release dax_resources on DCD Release Capacity events | Execution Flow (+2 stages)
+      [Patch 2] cxl + dax: Release dax_resources on DCD Release Capacity events | Execution Flow (+3 stages)
+      [Patch 2] cxl + dax: Release dax_resources on DCD Release Capacity events | Execution Flow (+4 stages)
+      [Patch 2] cxl + dax: Release dax_resources on DCD Release Capacity events | Execution Flow (+5 stages)
+      [Patch 2] cxl + dax: Release dax_resources on DCD Release Capacity events | Execution Flow (+6 stages)
+      [Patch 2] cxl + dax: Release dax_resources on DCD Release Capacity events | Execution Flow (+7 stages)
+      [Patch 1] cxl + dax: Surface dax_resources on DCD Add Capacity events | Reviewing...
+      [Patch 1] cxl + dax: Surface dax_resources on DCD Add Capacity events | Goal Analysis
+      [Patch 1] cxl + dax: Surface dax_resources on DCD Add Capacity events | Goal Analysis (+1 stages)
+      [Patch 1] cxl + dax: Surface dax_resources on DCD Add Capacity events | Execution Flow (+2 stages)
+      [Patch 1] cxl + dax: Surface dax_resources on DCD Add Capacity events | Execution Flow (+3 stages)
+      [Patch 1] cxl + dax: Surface dax_resources on DCD Add Capacity events | Execution Flow (+4 stages)
+      [Patch 1] cxl + dax: Surface dax_resources on DCD Add Capacity events | Execution Flow (+5 stages)
+      [Patch 1] cxl + dax: Surface dax_resources on DCD Add Capacity events | Execution Flow (+6 stages)
+      [Patch 1] cxl + dax: Surface dax_resources on DCD Add Capacity events | Execution Flow (+7 stages)
+      [Patch 3] dax/bus: Factor out dev dax resize logic | Execution Flow (+5 stages)
+      [Patch 1] cxl + dax: Surface dax_resources on DCD Add Capacity events | Execution Flow (+6 stages)
+      [Patch 2] cxl + dax: Release dax_resources on DCD Release Capacity events | Execution Flow (+6 stages)
+      [Patch 3] dax/bus: Factor out dev dax resize logic | Execution Flow (+4 stages)
+      [Patch 2] cxl + dax: Release dax_resources on DCD Release Capacity events | Execution Flow (+5 stages)
+      [Patch 2] cxl + dax: Release dax_resources on DCD Release Capacity events | Goal Analysis (+4 stages)
+      [Patch 1] cxl + dax: Surface dax_resources on DCD Add Capacity events | Execution Flow (+5 stages)
+      [Patch 2] cxl + dax: Release dax_resources on DCD Release Capacity events | Goal Analysis (+3 stages)
+      [Patch 1] cxl + dax: Surface dax_resources on DCD Add Capacity events | Execution Flow (+4 stages)
+      [Patch 2] cxl + dax: Release dax_resources on DCD Release Capacity events | Implementation (+2 stages)
+      [Patch 3] dax/bus: Factor out dev dax resize logic | Execution Flow (+3 stages)
+      [Patch 3] dax/bus: Factor out dev dax resize logic | Execution Flow (+2 stages)
+      [Patch 1] cxl + dax: Surface dax_resources on DCD Add Capacity events | Execution Flow (+3 stages)
+      [Patch 2] cxl + dax: Release dax_resources on DCD Release Capacity events | Locking & Sync (+1 stages)
+      [Patch 2] cxl + dax: Release dax_resources on DCD Release Capacity events | Locking & Sync
+      [Patch 1] cxl + dax: Surface dax_resources on DCD Add Capacity events | Execution Flow (+2 stages)
+      [Patch 1] cxl + dax: Surface dax_resources on DCD Add Capacity events | Execution Flow (+1 stages)
+      [Patch 3] dax/bus: Factor out dev dax resize logic | Implementation (+1 stages)
+      [Patch 3] dax/bus: Factor out dev dax resize logic | Implementation
+      [Patch 1] cxl + dax: Surface dax_resources on DCD Add Capacity events | Locking & Sync
+      [Patch 1] cxl + dax: Surface dax_resources on DCD Add Capacity events | Reviewing...
+      [Patch 1] cxl + dax: Surface dax_resources on DCD Add Capacity events | Deduplication
+      [Patch 1] cxl + dax: Surface dax_resources on DCD Add Capacity events | Reviewing...
+      [Patch 1] cxl + dax: Surface dax_resources on DCD Add Capacity events | Verification
+      [Patch 1] cxl + dax: Surface dax_resources on DCD Add Capacity events | Verification (+1 stages)
+      [Patch 2] cxl + dax: Release dax_resources on DCD Release Capacity events | Reviewing...
+      [Patch 2] cxl + dax: Release dax_resources on DCD Release Capacity events | Deduplication
+      [Patch 2] cxl + dax: Release dax_resources on DCD Release Capacity events | Reviewing...
+      [Patch 2] cxl + dax: Release dax_resources on DCD Release Capacity events | Verification
+      [Patch 2] cxl + dax: Release dax_resources on DCD Release Capacity events | Verification (+1 stages)
+      [Patch 3] dax/bus: Factor out dev dax resize logic | Reviewing...
+      [Patch 3] dax/bus: Factor out dev dax resize logic | Deduplication
+      [Patch 1] cxl + dax: Surface dax_resources on DCD Add Capacity events | Verification
+      [Patch 2] cxl + dax: Release dax_resources on DCD Release Capacity events | Verification
+      [Patch 1] cxl + dax: Surface dax_resources on DCD Add Capacity events | Reviewing...
+      [Patch 1] cxl + dax: Surface dax_resources on DCD Add Capacity events | Post-Verification
+      [Patch 1] cxl + dax: Surface dax_resources on DCD Add Capacity events | Post-Verification (+1 stages)
+      [Patch 1] cxl + dax: Surface dax_resources on DCD Add Capacity events | Post-Verification (+2 stages)
+      [Patch 1] cxl + dax: Surface dax_resources on DCD Add Capacity events | Post-Verification (+3 stages)
+      [Patch 3] dax/bus: Factor out dev dax resize logic | Reviewing...
+      [Patch 3] dax/bus: Factor out dev dax resize logic | Verification
+      [Patch 3] dax/bus: Factor out dev dax resize logic | Verification (+1 stages)
+      [Patch 3] dax/bus: Factor out dev dax resize logic | Verification
+      [Patch 1] cxl + dax: Surface dax_resources on DCD Add Capacity events | Post-Verification (+2 stages)
+      [Patch 1] cxl + dax: Surface dax_resources on DCD Add Capacity events | Post-Verification (+1 stages)
+      [Patch 1] cxl + dax: Surface dax_resources on DCD Add Capacity events | Post-Verification
+      [Patch 1] cxl + dax: Surface dax_resources on DCD Add Capacity events | Reviewing...
+      [Patch 1] cxl + dax: Surface dax_resources on DCD Add Capacity events | Report Generation
+      [Patch 1] cxl + dax: Surface dax_resources on DCD Add Capacity events | Reviewing...
+      [Patch 2] cxl + dax: Release dax_resources on DCD Release Capacity events | Reviewing...
+      [Patch 2] cxl + dax: Release dax_resources on DCD Release Capacity events | Post-Verification
+      [Patch 2] cxl + dax: Release dax_resources on DCD Release Capacity events | Post-Verification (+1 stages)
+      [Patch 1] cxl + dax: Surface dax_resources on DCD Add Capacity events | Finished
+      [Patch 4] dax/bus: Add uuid sysfs attribute to dax devices | Planning stages...
+      [Patch 4] dax/bus: Add uuid sysfs attribute to dax devices | Reviewing...
+      [Patch 4] dax/bus: Add uuid sysfs attribute to dax devices | Goal Analysis
+      [Patch 4] dax/bus: Add uuid sysfs attribute to dax devices | Goal Analysis (+1 stages)
+      [Patch 4] dax/bus: Add uuid sysfs attribute to dax devices | Execution Flow (+2 stages)
+      [Patch 4] dax/bus: Add uuid sysfs attribute to dax devices | Execution Flow (+3 stages)
+      [Patch 4] dax/bus: Add uuid sysfs attribute to dax devices | Execution Flow (+4 stages)
+      [Patch 4] dax/bus: Add uuid sysfs attribute to dax devices | Execution Flow (+5 stages)
+      [Patch 4] dax/bus: Add uuid sysfs attribute to dax devices | Execution Flow (+6 stages)
+      [Patch 3] dax/bus: Factor out dev dax resize logic | Reviewing...
+      [Patch 3] dax/bus: Factor out dev dax resize logic | Post-Verification
+      [Patch 3] dax/bus: Factor out dev dax resize logic | Post-Verification (+1 stages)
+      [Patch 3] dax/bus: Factor out dev dax resize logic | Post-Verification (+2 stages)
+      [Patch 2] cxl + dax: Release dax_resources on DCD Release Capacity events | Post-Verification
+      [Patch 4] dax/bus: Add uuid sysfs attribute to dax devices | Execution Flow (+5 stages)
+      [Patch 2] cxl + dax: Release dax_resources on DCD Release Capacity events | Reviewing...
+      [Patch 2] cxl + dax: Release dax_resources on DCD Release Capacity events | Report Generation
+      [Patch 4] dax/bus: Add uuid sysfs attribute to dax devices | Execution Flow (+4 stages)
+      [Patch 4] dax/bus: Add uuid sysfs attribute to dax devices | Execution Flow (+3 stages)
+      [Patch 4] dax/bus: Add uuid sysfs attribute to dax devices | Goal Analysis (+2 stages)
+      [Patch 3] dax/bus: Factor out dev dax resize logic | Post-Verification (+1 stages)
+      [Patch 4] dax/bus: Add uuid sysfs attribute to dax devices | Goal Analysis (+1 stages)
+      [Patch 4] dax/bus: Add uuid sysfs attribute to dax devices | Goal Analysis
+      [Patch 4] dax/bus: Add uuid sysfs attribute to dax devices | Reviewing...
+      [Patch 4] dax/bus: Add uuid sysfs attribute to dax devices | Deduplication
+      [Patch 3] dax/bus: Factor out dev dax resize logic | Post-Verification
+      [Patch 4] dax/bus: Add uuid sysfs attribute to dax devices | Reviewing...
+      [Patch 4] dax/bus: Add uuid sysfs attribute to dax devices | Verification
+      [Patch 2] cxl + dax: Release dax_resources on DCD Release Capacity events | Reviewing...
+      [Patch 3] dax/bus: Factor out dev dax resize logic | Reviewing...
+      [Patch 2] cxl + dax: Release dax_resources on DCD Release Capacity events | Finished
+      [Patch 3] dax/bus: Factor out dev dax resize logic | Finished
+      [Patch 6] dax/bus: Tag-aware uuid claim and show on DC dax devices | Planning stages...
+      [Patch 5] dax/bus: Reject resize on DC dax devices and enforce 0-size creation | Planning stages...
+      [Patch 5] dax/bus: Reject resize on DC dax devices and enforce 0-size creation | Reviewing...
+      [Patch 5] dax/bus: Reject resize on DC dax devices and enforce 0-size creation | Goal Analysis
+      [Patch 5] dax/bus: Reject resize on DC dax devices and enforce 0-size creation | Goal Analysis (+1 stages)
+      [Patch 5] dax/bus: Reject resize on DC dax devices and enforce 0-size creation | Execution Flow (+2 stages)
+      [Patch 5] dax/bus: Reject resize on DC dax devices and enforce 0-size creation | Execution Flow (+3 stages)
+      [Patch 5] dax/bus: Reject resize on DC dax devices and enforce 0-size creation | Execution Flow (+4 stages)
+      [Patch 5] dax/bus: Reject resize on DC dax devices and enforce 0-size creation | Execution Flow (+5 stages)
+      [Patch 5] dax/bus: Reject resize on DC dax devices and enforce 0-size creation | Execution Flow (+6 stages)
+      [Patch 6] dax/bus: Tag-aware uuid claim and show on DC dax devices | Reviewing...
+      [Patch 6] dax/bus: Tag-aware uuid claim and show on DC dax devices | Goal Analysis
+      [Patch 6] dax/bus: Tag-aware uuid claim and show on DC dax devices | Goal Analysis (+1 stages)
+      [Patch 6] dax/bus: Tag-aware uuid claim and show on DC dax devices | Execution Flow (+2 stages)
+      [Patch 6] dax/bus: Tag-aware uuid claim and show on DC dax devices | Execution Flow (+3 stages)
+      [Patch 6] dax/bus: Tag-aware uuid claim and show on DC dax devices | Execution Flow (+4 stages)
+      [Patch 6] dax/bus: Tag-aware uuid claim and show on DC dax devices | Execution Flow (+5 stages)
+      [Patch 6] dax/bus: Tag-aware uuid claim and show on DC dax devices | Execution Flow (+6 stages)
+      [Patch 6] dax/bus: Tag-aware uuid claim and show on DC dax devices | Execution Flow (+7 stages)
+      [Patch 4] dax/bus: Add uuid sysfs attribute to dax devices | Reviewing...
+      [Patch 4] dax/bus: Add uuid sysfs attribute to dax devices | Post-Verification
+      [Patch 4] dax/bus: Add uuid sysfs attribute to dax devices | Post-Verification (+1 stages)
+      [Patch 6] dax/bus: Tag-aware uuid claim and show on DC dax devices | Execution Flow (+6 stages)
+      [Patch 5] dax/bus: Reject resize on DC dax devices and enforce 0-size creation | Execution Flow (+5 stages)
+      [Patch 5] dax/bus: Reject resize on DC dax devices and enforce 0-size creation | Execution Flow (+4 stages)
+      [Patch 4] dax/bus: Add uuid sysfs attribute to dax devices | Post-Verification
+      [Patch 4] dax/bus: Add uuid sysfs attribute to dax devices | Reviewing...
+      [Patch 4] dax/bus: Add uuid sysfs attribute to dax devices | Finished
+      [Patch 7] dax: Refuse writable opens of read-only dynamic capacity | Planning stages...
+      [Patch 5] dax/bus: Reject resize on DC dax devices and enforce 0-size creation | Execution Flow (+3 stages)
+      [Patch 5] dax/bus: Reject resize on DC dax devices and enforce 0-size creation | Goal Analysis (+2 stages)
+      [Patch 7] dax: Refuse writable opens of read-only dynamic capacity | Reviewing...
+      [Patch 7] dax: Refuse writable opens of read-only dynamic capacity | Goal Analysis
+      [Patch 7] dax: Refuse writable opens of read-only dynamic capacity | Goal Analysis (+1 stages)
+      [Patch 7] dax: Refuse writable opens of read-only dynamic capacity | Execution Flow (+2 stages)
+      [Patch 7] dax: Refuse writable opens of read-only dynamic capacity | Execution Flow (+3 stages)
+      [Patch 7] dax: Refuse writable opens of read-only dynamic capacity | Execution Flow (+4 stages)
+      [Patch 7] dax: Refuse writable opens of read-only dynamic capacity | Execution Flow (+5 stages)
+      [Patch 7] dax: Refuse writable opens of read-only dynamic capacity | Execution Flow (+6 stages)
+      [Patch 7] dax: Refuse writable opens of read-only dynamic capacity | Execution Flow (+7 stages)
+      [Patch 5] dax/bus: Reject resize on DC dax devices and enforce 0-size creation | Implementation (+1 stages)
+      [Patch 5] dax/bus: Reject resize on DC dax devices and enforce 0-size creation | Resource Management
+      [Patch 5] dax/bus: Reject resize on DC dax devices and enforce 0-size creation | Reviewing...
+      [Patch 5] dax/bus: Reject resize on DC dax devices and enforce 0-size creation | Deduplication
+      [Patch 5] dax/bus: Reject resize on DC dax devices and enforce 0-size creation | Reviewing...
+      [Patch 5] dax/bus: Reject resize on DC dax devices and enforce 0-size creation | Verification
+      [Patch 5] dax/bus: Reject resize on DC dax devices and enforce 0-size creation | Verification (+1 stages)
+      [Patch 6] dax/bus: Tag-aware uuid claim and show on DC dax devices | Execution Flow (+5 stages)
+      [Patch 7] dax: Refuse writable opens of read-only dynamic capacity | Execution Flow (+6 stages)
+      [Patch 5] dax/bus: Reject resize on DC dax devices and enforce 0-size creation | Verification
+      [Patch 7] dax: Refuse writable opens of read-only dynamic capacity | Execution Flow (+5 stages)
+      [Patch 5] dax/bus: Reject resize on DC dax devices and enforce 0-size creation | Reviewing...
+      [Patch 5] dax/bus: Reject resize on DC dax devices and enforce 0-size creation | Finished
+      [Patch 8] Documentation/cxl: Document DC-backed DAX regions | Planning stages...
+      [Patch 7] dax: Refuse writable opens of read-only dynamic capacity | Execution Flow (+4 stages)
+      [Patch 8] Documentation/cxl: Document DC-backed DAX regions | Reviewing...
+      [Patch 8] Documentation/cxl: Document DC-backed DAX regions | Goal Analysis
+      [Patch 8] Documentation/cxl: Document DC-backed DAX regions | Goal Analysis (+1 stages)
+      [Patch 8] Documentation/cxl: Document DC-backed DAX regions | Execution Flow (+2 stages)
+      [Patch 7] dax: Refuse writable opens of read-only dynamic capacity | Execution Flow (+3 stages)
+      [Patch 7] dax: Refuse writable opens of read-only dynamic capacity | Execution Flow (+2 stages)
+      [Patch 6] dax/bus: Tag-aware uuid claim and show on DC dax devices | Execution Flow (+4 stages)
+      [Patch 7] dax: Refuse writable opens of read-only dynamic capacity | Implementation (+1 stages)
+      [Patch 7] dax: Refuse writable opens of read-only dynamic capacity | Locking & Sync
+      [Patch 7] dax: Refuse writable opens of read-only dynamic capacity | Reviewing...
+      [Patch 7] dax: Refuse writable opens of read-only dynamic capacity | Deduplication
+      [Patch 6] dax/bus: Tag-aware uuid claim and show on DC dax devices | Execution Flow (+3 stages)
+      [Patch 7] dax: Refuse writable opens of read-only dynamic capacity | Reviewing...
+      [Patch 7] dax: Refuse writable opens of read-only dynamic capacity | Verification
+      [Patch 6] dax/bus: Tag-aware uuid claim and show on DC dax devices | Execution Flow (+2 stages)
+      [Patch 6] dax/bus: Tag-aware uuid claim and show on DC dax devices | Execution Flow (+1 stages)
+      [Patch 6] dax/bus: Tag-aware uuid claim and show on DC dax devices | Locking & Sync
+      [Patch 7] dax: Refuse writable opens of read-only dynamic capacity | Reviewing...
+      [Patch 7] dax: Refuse writable opens of read-only dynamic capacity | Post-Verification
+      [Patch 8] Documentation/cxl: Document DC-backed DAX regions | Goal Analysis (+1 stages)
+      [Patch 6] dax/bus: Tag-aware uuid claim and show on DC dax devices | Reviewing...
+      [Patch 6] dax/bus: Tag-aware uuid claim and show on DC dax devices | Deduplication
+      [Patch 7] dax: Refuse writable opens of read-only dynamic capacity | Reviewing...
+      [Patch 7] dax: Refuse writable opens of read-only dynamic capacity | Report Generation
+      [Patch 6] dax/bus: Tag-aware uuid claim and show on DC dax devices | Reviewing...
+      [Patch 6] dax/bus: Tag-aware uuid claim and show on DC dax devices | Verification
+      [Patch 6] dax/bus: Tag-aware uuid claim and show on DC dax devices | Verification (+1 stages)
+      [Patch 6] dax/bus: Tag-aware uuid claim and show on DC dax devices | Verification (+2 stages)
+      [Patch 8] Documentation/cxl: Document DC-backed DAX regions | Implementation
+      [Patch 7] dax: Refuse writable opens of read-only dynamic capacity | Reviewing...
+      [Patch 7] dax: Refuse writable opens of read-only dynamic capacity | Finished
+      [Patch 6] dax/bus: Tag-aware uuid claim and show on DC dax devices | Verification (+1 stages)
+      [Patch 9] cxl/mem: Enable dynamic capacity support | Planning stages...
+      [Patch 9] cxl/mem: Enable dynamic capacity support | Reviewing...
+      [Patch 9] cxl/mem: Enable dynamic capacity support | Goal Analysis
+      [Patch 9] cxl/mem: Enable dynamic capacity support | Goal Analysis (+1 stages)
+      [Patch 9] cxl/mem: Enable dynamic capacity support | Execution Flow (+2 stages)
+      [Patch 9] cxl/mem: Enable dynamic capacity support | Execution Flow (+3 stages)
+      [Patch 9] cxl/mem: Enable dynamic capacity support | Execution Flow (+4 stages)
+      [Patch 9] cxl/mem: Enable dynamic capacity support | Execution Flow (+5 stages)
+      [Patch 9] cxl/mem: Enable dynamic capacity support | Execution Flow (+6 stages)
+      [Patch 9] cxl/mem: Enable dynamic capacity support | Execution Flow (+7 stages)
+      [Patch 8] Documentation/cxl: Document DC-backed DAX regions | Reviewing...
+      [Patch 8] Documentation/cxl: Document DC-backed DAX regions | Deduplication
+      [Patch 6] dax/bus: Tag-aware uuid claim and show on DC dax devices | Verification
+      [Patch 8] Documentation/cxl: Document DC-backed DAX regions | Reviewing...
+      [Patch 8] Documentation/cxl: Document DC-backed DAX regions | Verification
+      [Patch 9] cxl/mem: Enable dynamic capacity support | Execution Flow (+6 stages)
+      [Patch 9] cxl/mem: Enable dynamic capacity support | Execution Flow (+5 stages)
+      [Patch 9] cxl/mem: Enable dynamic capacity support | Execution Flow (+4 stages)
+      [Patch 6] dax/bus: Tag-aware uuid claim and show on DC dax devices | Reviewing...
+      [Patch 6] dax/bus: Tag-aware uuid claim and show on DC dax devices | Post-Verification
+      [Patch 6] dax/bus: Tag-aware uuid claim and show on DC dax devices | Post-Verification (+1 stages)
+      [Patch 6] dax/bus: Tag-aware uuid claim and show on DC dax devices | Post-Verification (+2 stages)
+      [Patch 9] cxl/mem: Enable dynamic capacity support | Execution Flow (+3 stages)
+      [Patch 8] Documentation/cxl: Document DC-backed DAX regions | Reviewing...
+      [Patch 8] Documentation/cxl: Document DC-backed DAX regions | Post-Verification
+      [Patch 8] Documentation/cxl: Document DC-backed DAX regions | Post-Verification (+1 stages)
+      [Patch 9] cxl/mem: Enable dynamic capacity support | Execution Flow (+2 stages)
+      [Patch 9] cxl/mem: Enable dynamic capacity support | Locking & Sync (+1 stages)
+      [Patch 9] cxl/mem: Enable dynamic capacity support | Locking & Sync
+      [Patch 9] cxl/mem: Enable dynamic capacity support | Reviewing...
+      [Patch 9] cxl/mem: Enable dynamic capacity support | Deduplication
+      [Patch 6] dax/bus: Tag-aware uuid claim and show on DC dax devices | Post-Verification (+1 stages)
+      [Patch 9] cxl/mem: Enable dynamic capacity support | Reviewing...
+      [Patch 9] cxl/mem: Enable dynamic capacity support | Verification
+      [Patch 9] cxl/mem: Enable dynamic capacity support | Verification (+1 stages)
+      [Patch 6] dax/bus: Tag-aware uuid claim and show on DC dax devices | Post-Verification
+      [Patch 8] Documentation/cxl: Document DC-backed DAX regions | Post-Verification
+      [Patch 8] Documentation/cxl: Document DC-backed DAX regions | Reviewing...
+      [Patch 8] Documentation/cxl: Document DC-backed DAX regions | Report Generation
+      [Patch 6] dax/bus: Tag-aware uuid claim and show on DC dax devices | Reviewing...
+      [Patch 6] dax/bus: Tag-aware uuid claim and show on DC dax devices | Report Generation
+      [Patch 9] cxl/mem: Enable dynamic capacity support | Verification
+      [Patch 9] cxl/mem: Enable dynamic capacity support | Reviewing...
+      [Patch 9] cxl/mem: Enable dynamic capacity support | Post-Verification
+      [Patch 6] dax/bus: Tag-aware uuid claim and show on DC dax devices | Reviewing...
+      [Patch 6] dax/bus: Tag-aware uuid claim and show on DC dax devices | Finished
+      [Patch 8] Documentation/cxl: Document DC-backed DAX regions | Reviewing...
+      [Patch 8] Documentation/cxl: Document DC-backed DAX regions | Finished
+      [Patch 9] cxl/mem: Enable dynamic capacity support | Reviewing...
+      [Patch 9] cxl/mem: Enable dynamic capacity support | Report Generation
+      [Patch 9] cxl/mem: Enable dynamic capacity support | Reviewing...
+      [Patch 9] cxl/mem: Enable dynamic capacity support | Finished
+Review complete
+
+Findings:
+  Critical: 0  High: 0  Medium: 5  Low: 8
+
+  --- Patch [1] cxl + dax: Surface dax_resources on DCD Add Capacity events ---
+  [Low] dax/cxl: cxl_dax_group_add() uses high-order kmalloc_array() for temporary specs
+
+  --- Patch [2] cxl + dax: Release dax_resources on DCD Release Capacity events ---
+  [Medium] cxl: __cxl_dc_resync() panics on -ENOMEM from cxl_dax_group_rm()
+  [Medium] cxl: cxl_rm_pending() drops dax_resources before steps that can still defer
+  [Low] cxl: __cxl_dc_resync() invalidates region caches once per removed group
+  [Low] dax: dax_region_rm_resources() duplicates __dax_region_rm_resource()
+  [Low] cxl: __cxl_dc_resync() rescans every group via cxl_unlisted_group() per removal
+  [Medium] cxl: forced DC release ignored when __cxl_dc_resync() cannot read extent list
+
+  --- Patch [6] dax/bus: Tag-aware uuid claim and show on DC dax devices ---
+  [Low] dax/bus: matching logic repeated in find/collect/count_uuid_extent()
+  [Low] dax/bus: high-order kmalloc_array() for tag-group sort array in uuid_claim_tagged()
+
+  --- Patch [7] dax: Refuse writable opens of read-only dynamic capacity ---
+  [Low] dax: fsdev read-only check gates only open mode, fs_dax_get() holders still write
+
+  --- Patch [8] Documentation/cxl: Document DC-backed DAX regions ---
+  [Medium] cxl/dax: -ENOMEM in cxl_dax_group_rm() escalates to panic in __cxl_dc_resync()
+  [Low] Documentation/cxl: DC release doc treats post-DAX-commit failures as a refusal
+
+  --- Patch [9] cxl/mem: Enable dynamic capacity support ---
+  [Medium] cxl: endpoint CDAT probe clears dcd_supported after cxl_event_config() armed DCD
+
+
+Inline Review:
+--- Patch [1]: cxl + dax: Surface dax_resources on DCD Add Capacity events ---
+commit 51ebe55b979c333079592130b6e0e7f566f9b009
+Author: Ira Weiny <iweiny@kernel.org>
+
+cxl + dax: Surface dax_resources on DCD Add Capacity events
+
+This patch adds a notify hook from the CXL DC event paths to the dax
+driver. When a tag group is onlined during a DC Add event, the dax
+region now registers a struct dax_resource for each extent. The group
+is added as a whole, or rolled back as a whole on failure.
+
+> diff --git a/drivers/dax/cxl.c b/drivers/dax/cxl.c
+> index ce919113e..8584b1395 100644
+> --- a/drivers/dax/cxl.c
+> +++ b/drivers/dax/cxl.c
+> @@ -5,6 +5,74 @@
+>  
+>  #include "../cxl/cxl.h"
+>  #include "bus.h"
+> +#include "dax-private.h"
+> +
+> +static int cxl_dax_group_add(struct dax_region *dax_region,
+> +			     struct cxl_dc_tag_group *group)
+> +{
+> +	struct dax_resource_spec *specs;
+> +	struct cxl_dc_extent *dc_extent;
+> +	unsigned long index;
+> +	unsigned int n = 0;
+> +	int rc;
+> +
+> +	if (!group->nr_extents)
+> +		return 0;
+> +
+> +	specs = kmalloc_array(group->nr_extents, sizeof(*specs), GFP_KERNEL);
+
+[Severity: Low]
+Could this be a high-order allocation? The device sets nr_extents
+through More-chained DC Add records. The only limit is the
+U16_MAX + 1 check in cxl_build_tag_group(), and with 32-byte specs
+that allows about 2 MiB of contiguous memory (order 9).
+
+On a fragmented system the allocation can stall in compaction, or it
+can fail. If it fails, cxl_online_group() calls cxl_rm_tag_group() and
+sends a Release DC, so the whole group of capacity is lost.
+
+specs is only a temporary staging array, so kvmalloc_array() and
+kvfree() would be enough. The release path added in the next patch in
+the series has a similar kmalloc_array() for its devs array.
+
+--- Patch [2]: cxl + dax: Release dax_resources on DCD Release Capacity events ---
+commit 87b1c90d62ed406818b734fc7586c818f0f53149
+Author: Ira Weiny <iweiny@kernel.org>
+
+cxl + dax: Release dax_resources on DCD Release Capacity events
+
+This patch wires up the DCD release path. The dax layer removes a tag
+group's dax_resources atomically through dax_region_rm_resources(), and
+refuses with -EBUSY while any member is in use. A Forced Capacity
+Release no longer panics. Instead it rereads the device's extent list
+and removes every group that lost a member.
+
+> diff --git a/drivers/cxl/core/mbox.c b/drivers/cxl/core/mbox.c
+> index b4722edab..66f68422d 100644
+> --- a/drivers/cxl/core/mbox.c
+> +++ b/drivers/cxl/core/mbox.c
+
+[ ... ]
+
+> @@ -1782,6 +1817,16 @@ static int cxl_rm_pending(struct cxl_memdev_state *mds)
+>  			groups[ngroups++] = group;
+>  	}
+>
+> +	/* Capacity in use cannot be released; wait for device to retry */
+> +	for (i = 0; i < ngroups; i++) {
+> +		rc = cxlr_notify_extent(groups[i], DCD_RELEASE_CAPACITY);
+> +		if (!rc)
+> +			continue;
+> +		dev_dbg(dev, "DC release of tag %pUb deferred: %d\n",
+> +			&groups[i]->uuid, rc);
+> +		groups[i] = NULL;
+> +	}
+> +
+>  	invalidate_group_regions(dev, groups, ngroups);
+
+[Severity: Medium]
+Once the dax notify has succeeded, can a group still be deferred with its
+dax_resources already gone?
+
+dax_region_rm_resources() has already released each member's region and
+cleared its drvdata at this point. invalidate_group_regions() can still
+set groups[j] = NULL, for example when cxl_region_invalidate_memregion()
+returns -ENXIO. stage_group_release() can also fail with -ENOMEM below.
+
+In both cases the cxl tag group stays registered and the device is not
+acked. The dax side, though, is torn down and nothing re-adds it. So the
+capacity still counts as the host's, but no dev_dax can claim it. A
+device retry also passes the dax notify trivially, because every drvdata
+is NULL.
+
+Before this patch the notify was a stub, so a deferral left both layers
+consistent. Could the dax notify run after invalidation and staging have
+succeeded?
+
+[ ... ]
+
+> @@ -1865,8 +1916,16 @@ static int handle_dcd_chain_event(struct cxl_memdev_state *mds,
+>  		guard(rwsem_read)(&cxl_rwsem.dpa);
+>  		/* Fresh add events: extents are not yet accepted (not existing). */
+>  		rc = cxl_add_pending(mds, &chain->pending_extents, false);
+> -	} else {
+> +	} else if (event->event_type == DCD_RELEASE_CAPACITY) {
+>  		rc = cxl_rm_pending(mds);
+> +	} else {
+> +		/*
+> +		 * Forced: the device has taken the capacity back and wants
+> +		 * none of it returned.  Its extent list, not these records,
+> +		 * says what the host lost.
+> +		 */
+> +		__cxl_dc_resync(mds);
+> +		rc = 0;
+>  	}
+>  	clear_pending_extents(mds);
+>  	return rc;
+
+[ ... ]
+
+> @@ -2655,13 +2708,60 @@ static void cxl_dc_resync(struct cxl_memdev_state *mds)
+>  		rc = cxl_read_extent_list(mds, &all, &listed, &unused);
+>  	} while (rc == -EAGAIN && --retry);
+>
+> -	if (rc)
+> -		dev_err(dev, "DC extent list not read after log overflow: %d\n", rc);
+> -	else if (cxl_unlisted_group(mds, &listed))
+> -		panic("%s: DC capacity forcibly released\n", dev_name(dev));
+> +	if (rc) {
+> +		dev_err(dev, "DC extent list not read: %d\n", rc);
+> +		goto out;
+> +	}
+
+[Severity: Medium]
+Can a forced release be silently lost here?
+
+Suppose cxl_read_extent_list() fails, for example with -ENOMEM from the
+payload kvmalloc(), a mailbox error, or -EAGAIN after all retries. Then
+the forced chain only logs this message. handle_dcd_chain_event() returns
+0, and clear_pending_extents() frees the only records that named the
+revoked ranges.
+
+The host keeps its tag groups, dax_resources and any dev_dax mappings
+over DPA the device has already reclaimed. Loads can hit poison and
+stores are lost. The device does not resend a forced release, so the
+"next overflow or forced release" in the documentation is not guaranteed
+to come.
+
+Before this patch every forced release panicked, so the host could never
+keep using revoked capacity. Should the pending records, or the old
+panic, act as the fallback when the list cannot be read?
+
+> +
+> +	while ((group = cxl_unlisted_group(mds, &listed))) {
+
+[Severity: Low]
+Each call to cxl_unlisted_group() takes the global cxl_dc_group_lock and
+walks cxl_dc_groups from the head. For every extent it scans the whole
+listed list. Using it as the loop condition rechecks every fully listed
+group once per removed group, while holding a mutex shared by all
+memdevs. Could the unlisted groups be collected in a single pass instead?
+
+> +		LIST_HEAD(acks);
+> +		uuid_t tag;
+> +		int cnt;
+> +
+> +		/* Stage first: the removal frees @group */
+> +		uuid_copy(&tag, &group->uuid);
+> +		cnt = stage_listed_members(group, &listed, &acks);
+> +		/* The dax layer refuses only capacity in use, which is gone */
+> +		if (cxlr_notify_extent(group, DCD_RELEASE_CAPACITY))
+> +			panic("%s: DC capacity forcibly released\n",
+> +			      dev_name(dev));
+
+[Severity: Medium]
+Does this panic on any notify error, not only on capacity in use?
+
+cxl_dax_group_rm() returns -ENOMEM when its kmalloc_array() of devs
+fails. That happens before dax_region_rm_resources() ever looks at
+use_cnt. So under memory pressure, a forced release or log overflow
+panics the host even when no dev_dax maps the group. That contradicts
+the comment above and the commit message.
+
+Panicking only on -EBUSY, or removing the allocation from the release
+path, would avoid this.
+
+> +		rc = cxl_region_invalidate_memregion(group->cxlr_dax->cxlr);
+
+[Severity: Low]
+This invalidates the region's caches once per removed group. On x86 that
+is wbinvd_on_all_cpus() each time. cxl_rm_pending() instead invalidates
+once per region through invalidate_group_regions(). A resync that removes
+N groups of one region does N global cache flushes and sends N Release DC
+commands, all under cxl_rwsem.region and the memdev device lock. Could
+the groups be collected first, the caches invalidated once per region,
+and the acks batched?
+
+> +		if (rc)
+> +			dev_err(dev,
+> +				"Tag %pUb: cache invalidation failed (%d); the device took the capacity back regardless\n",
+> +				&tag, rc);
+> +		cxl_rm_tag_group(group);
+
+[ ... ]
+
+> diff --git a/drivers/dax/bus.c b/drivers/dax/bus.c
+> index 1e81d4bbd..d4cf78a85 100644
+> --- a/drivers/dax/bus.c
+> +++ b/drivers/dax/bus.c
+
+[ ... ]
+
+> +	for (i = 0; i < n; i++) {
+> +		struct dax_resource *r = dev_get_drvdata(devs[i]);
+> +
+> +		if (!r)
+> +			continue;
+> +		__dax_release_resource(r);
+> +		dev_set_drvdata(devs[i], NULL);
+> +	}
+> +	return 0;
+> +}
+
+[Severity: Low]
+This isn't a bug, but this second pass duplicates the existing
+__dax_region_rm_resource(). That helper already skips a NULL drvdata,
+releases the resource and clears drvdata, and the rollback in
+dax_region_add_resources() already uses it. The first pass has checked
+use_cnt under the same write lock, so the loop could just call
+__dax_region_rm_resource(dax_region, devs[i]).
+
+--- Patch [6]: dax/bus: Tag-aware uuid claim and show on DC dax devices ---
+commit 43e40952ea1cccec7036f18bbc14497fc95f7cbc
+Author: Anisa Su <anisa.su@samsung.com>
+
+dax/bus: Tag-aware uuid claim and show on DC dax devices
+
+This commit adds uuid claims to DC dax devices. Writing a tag uuid claims
+every free dax_resource with that tag, in seq_num order. Writing "0"
+claims a single untagged dax_resource. uuid_show() reports the backing tag.
+
+> diff --git a/drivers/dax/bus.c b/drivers/dax/bus.c
+> index 1b1c02e33..dfa7c641e 100644
+> --- a/drivers/dax/bus.c
+> +++ b/drivers/dax/bus.c
+
+[ ... ]
+
+> +static int find_uuid_extent(struct device *dev, void *data)
+> +{
+> +	struct dax_uuid_match *match = data;
+> +	struct dax_resource *dax_resource;
+> +
+> +	if (!match->dax_region->dc_ops->is_extent(dev))
+> +		return 0;
+> +
+> +	dax_resource = dev_get_drvdata(dev);
+> +	if (!dax_resource || dax_resource_in_use(dax_resource))
+> +		return 0;
+> +	if (!uuid_equal(&dax_resource->uuid, match->uuid))
+> +		return 0;
+> +
+> +	match->found = get_device(dev);
+> +	return 1;
+> +}
+
+[ ... ]
+
+> +static int collect_uuid_extent(struct device *dev, void *data)
+> +{
+> +	struct dax_tag_collect *c = data;
+> +	struct dax_resource *dax_resource;
+> +
+> +	if (!c->dax_region->dc_ops->is_extent(dev))
+> +		return 0;
+> +
+> +	dax_resource = dev_get_drvdata(dev);
+> +	if (!dax_resource || dax_resource_in_use(dax_resource))
+> +		return 0;
+> +	if (!uuid_equal(&dax_resource->uuid, c->uuid))
+> +		return 0;
+> +
+> +	if (c->count == c->cap)
+> +		return -ENOSPC;
+> +	c->arr[c->count++] = dax_resource;
+> +	return 0;
+> +}
+> +
+> +static int count_uuid_extent(struct device *dev, void *data)
+> +{
+> +	struct dax_tag_collect *c = data;
+> +	struct dax_resource *dax_resource;
+> +
+> +	if (!c->dax_region->dc_ops->is_extent(dev))
+> +		return 0;
+> +
+> +	dax_resource = dev_get_drvdata(dev);
+> +	if (!dax_resource || dax_resource_in_use(dax_resource))
+> +		return 0;
+> +	if (!uuid_equal(&dax_resource->uuid, c->uuid))
+> +		return 0;
+> +
+> +	c->count++;
+> +	return 0;
+> +}
+
+[Severity: Low]
+This isn't a bug, but find_uuid_extent(), collect_uuid_extent() and
+count_uuid_extent() repeat the same matching code. Each one runs the
+is_extent() check, dev_get_drvdata(), the in-use check and uuid_equal().
+Only the action on a match differs. Could the matching move into one
+helper that returns the free dax_resource or NULL?
+
+The -ENOSPC path in collect_uuid_extent() also looks unreachable. Both
+walks in uuid_claim_tagged() run with dax_region_rwsem held for write.
+Adding or removing extents needs that same lock, so the count cannot
+change between the two walks.
+
+[ ... ]
+
+> +static ssize_t uuid_claim_tagged(struct dax_region *dax_region,
+> +				 struct dev_dax *dev_dax, const uuid_t *uuid)
+> +{
+> +	struct dax_tag_collect c = {
+> +		.dax_region = dax_region,
+> +		.uuid = uuid,
+> +	};
+> +	unsigned int i;
+> +	ssize_t rc;
+> +
+> +	/* Two-pass: count, then collect into a sized array. */
+> +	dax_region_walk_extents(dax_region, &c, count_uuid_extent);
+> +	if (!c.count)
+> +		return -ENOENT;
+> +
+> +	c.arr = kmalloc_array(c.count, sizeof(*c.arr), GFP_KERNEL);
+
+[Severity: Low]
+Can this become a high-order allocation for a large tag group?
+
+On the cxl side, cxl_build_tag_group() only rejects groups larger than
+U16_MAX + 1 extents. A group of 65536 extents needs a 512 KiB contiguous
+pointer array, which is order 7. The allocation is made with the global
+dax_region_rwsem held for write. Under fragmentation the claim can fail
+with -ENOMEM even when plenty of memory is free. It can also stall in
+compaction and block other dax sysfs operations and cxl extent
+notifications meanwhile.
+
+The array is only a temporary list of pointers for sort(), so
+kvmalloc_array() and kvfree() would work here.
+
+--- Patch [7]: dax: Refuse writable opens of read-only dynamic capacity ---
+commit 07795fad9302551a4b8525e08bc40d318f613142
+Author: Anisa Su <anisa.su@samsung.com>
+
+dax: Refuse writable opens of read-only dynamic capacity
+
+This marks dax regions created from read-only CXL DC regions with
+IORESOURCE_DAX_READONLY. It also makes writable opens of the device-dax and
+fsdev character devices fail with -EROFS, and refuses to bind such devices
+to kmem.
+
+[ ... ]
+
+> diff --git a/drivers/dax/fsdev.c b/drivers/dax/fsdev.c
+> index 910665c1f..41eb5f872 100644
+> --- a/drivers/dax/fsdev.c
+> +++ b/drivers/dax/fsdev.c
+> @@ -217,6 +217,11 @@ static int fsdev_open(struct inode *inode, struct file *filp)
+>  	struct dax_device *dax_dev = inode_dax(inode);
+>  	struct dev_dax *dev_dax = dax_get_private(dax_dev);
+>
+> +	/* The device drops writes to read-only capacity; fail loudly instead */
+> +	if ((filp->f_mode & FMODE_WRITE) &&
+> +	    (dev_dax->region->res.flags & IORESOURCE_DAX_READONLY))
+> +		return -EROFS;
+> +
+
+[Severity: Low]
+Does this check protect anything on the fsdev path? fsdev_fops only has
+llseek, open and release, so the open mode does not control any data
+access.
+
+An O_RDONLY fd passes fsdev_open(). fuse_backing_open_file() then turns
+it into a writable fs-dax backing:
+
+fs/fuse/backing.c:fuse_backing_open_file() {
+    ...
+	daxdev = fsdev_dax_from_file(file);
+    ...
+		err = fs_dax_get(daxdev, fb, &fuse_dax_holder_ops);
+    ...
+}
+
+fsdev_dax_from_file() only checks file->f_op == &fsdev_fops. After that,
+fsdev_dax_direct_access(), fsdev_dax_zero_page_range() and
+fsdev_dax_recovery_write() all write without checking
+IORESOURCE_DAX_READONLY. The device then silently drops those stores,
+which is the data loss this patch is meant to prevent.
+
+The commit message says famfs has to mount such capacity read-only.
+Even so, the only in-tree user of the fsdev chardev gets no kernel
+enforcement, because the read-only state is kept only on the private
+dax_region resource. Could fsdev_dax_from_file() or fs_dax_get() refuse
+read-only regions instead? Another option is a DAXDEV read-only flag that
+the dax operations and holders can check.
+
+--- Patch [8]: Documentation/cxl: Document DC-backed DAX regions ---
+commit 3df2c5e6134fed771263fb26f9df999d3f81e2e8
+Author: Anisa Su <anisa.su@samsung.com>
+
+Documentation/cxl: Document DC-backed DAX regions
+
+This commit documents the DAX side of Dynamic Capacity Devices in
+cxl-driver.rst and dax-driver.rst. It also moves DCD support and
+DC-backed DAX regions to [1] in the maturity map.
+
+> diff --git a/Documentation/driver-api/cxl/linux/cxl-driver.rst b/Documentation/driver-api/cxl/linux/cxl-driver.rst
+> index 73b4f8b56..d8734aefd 100644
+> --- a/Documentation/driver-api/cxl/linux/cxl-driver.rst
+> +++ b/Documentation/driver-api/cxl/linux/cxl-driver.rst
+
+[ ... ]
+
+> @@ -805,11 +814,12 @@ of a closed chain is handled as follows:
+>  
+>  * An extent whose range lies within an extent the host holds releases
+>    that extent's group (the host cannot split an extent, so a record for
+> -  part of one names the whole of it): the region's cached lines are
+> -  invalidated, once for all of the chain's groups in that region, and
+> -  the group's devices are removed.  If the invalidation fails the group
+> -  is left out of the response, so the host keeps the capacity and the
+> -  device may retry.
+> +  part of one names the whole of it): the DAX layer is asked to let the
+> +  capacity go, the region's cached lines are invalidated, once for all
+> +  of the chain's groups in that region, and the group's devices are
+> +  removed.  If the DAX layer refuses because the capacity is still in
+> +  use, or the invalidation fails, the group is left out of the
+> +  response, so the host keeps the capacity and the device may retry.
+
+[Severity: Low]
+Is this accurate when the invalidation fails?
+
+In cxl_rm_pending(), cxlr_notify_extent(..., DCD_RELEASE_CAPACITY) runs
+before invalidate_group_regions() and stage_group_release(). By the time
+either of those runs, dax_region_rm_resources() has already released
+every member's dax_resource and cleared its drvdata. Nothing adds them
+back when the group is deferred.
+
+So if invalidation or staging fails, the group stays online on the CXL
+side, but find_uuid_extent() and the other claim walkers skip it. A uuid
+claim then returns -ENOENT until the device retries the release. When the
+DAX layer refuses, the resources stay intact and can still be claimed.
+The two cases end in different states.
+
+The new release paragraph in dax-driver.rst ("Only when the removal
+commits does the CXL core invalidate ...") has the same gap. It never
+says what state the group is in after a failure that follows the commit.
+
+[ ... ]
+
+> diff --git a/Documentation/driver-api/cxl/linux/dax-driver.rst b/Documentation/driver-api/cxl/linux/dax-driver.rst
+> index 72c85a0f8..5fd986ae3 100644
+> --- a/Documentation/driver-api/cxl/linux/dax-driver.rst
+> +++ b/Documentation/driver-api/cxl/linux/dax-driver.rst
+> @@ -27,6 +27,185 @@ CXL capacity in the task's page tables.
+
+[ ... ]
+
+> +A Forced Capacity Release, and capacity missing from the device's
+> +extent list after a DC event log overflow, cannot be refused: the
+> +device has already taken the capacity back.  The group is removed the
+> +same way, and a group the bridge cannot remove panics the host, which
+> +would otherwise go on mapping memory that no longer exists.
+
+[Severity: Medium]
+Does the bridge refuse here only when the capacity is in use?
+
+cxl_dax_group_rm() allocates a temporary array before
+dax_region_rm_resources() checks use_cnt:
+
+drivers/dax/cxl.c:cxl_dax_group_rm() {
+	devs = kmalloc_array(group->nr_extents, sizeof(*devs), GFP_KERNEL);
+	if (!devs)
+		return -ENOMEM;
+	...
+}
+
+__cxl_dc_resync() panics on any non-zero return from
+cxlr_notify_extent(group, DCD_RELEASE_CAPACITY). Under memory pressure, a
+Forced Capacity Release can therefore panic the host even when no DAX
+device has claimed the capacity. Both this paragraph and the comment
+there ("The dax layer refuses only capacity in use, which is gone")
+assume -EBUSY is the only possible failure.
+
+The code was added earlier in this series, and this patch documents the
+panic as policy. Could the removal walk the group's extents under
+dax_region_rwsem without the temporary array, or could the panic be
+limited to -EBUSY?
+
+--- Patch [9]: cxl/mem: Enable dynamic capacity support ---
+commit e01d6232a2f6ce177acfcf03672e0814c219e901
+Author: Anisa Su <anisa.su@samsung.com>
+
+cxl/mem: Enable dynamic capacity support
+
+This commit stops cxl_walk_cel() from forcing dcd_supported off. DCD is
+now reported when the device implements every DCD mailbox command and
+CONFIG_CXL_REGION is enabled. The cxl_test mock no longer sets the flag
+itself.
+
+> diff --git a/drivers/cxl/core/mbox.c b/drivers/cxl/core/mbox.c
+> index 66f68422d..ffae0d306 100644
+> --- a/drivers/cxl/core/mbox.c
+> +++ b/drivers/cxl/core/mbox.c
+> @@ -829,12 +829,9 @@ static void cxl_walk_cel(struct cxl_memdev_state *mds, size_t size, u8 *cel)
+>  	}
+>
+>  	set_features_cap(cxl_mbox, ro_cmds, wr_cmds);
+> -	/*
+> -	 * Disabled until event handling implemented.
+> -	 */
+> -	if (bitmap_full(dcd_cmds, CXL_DCD_ENABLED_MAX))
+> -		dev_dbg(dev, "Device supports DCD; capability disabled\n");
+> -	mds->dcd_supported = false;
+> +	/* Extents can only be surfaced through a region */
+> +	mds->dcd_supported = IS_ENABLED(CONFIG_CXL_REGION) &&
+> +			     bitmap_full(dcd_cmds, CXL_DCD_ENABLED_MAX);
+
+[Severity: Medium]
+With DCD now enabled on real hardware, can the endpoint probe clear
+dcd_supported after cxl_pci_probe() has already armed the DCD interrupt?
+
+cxl_pci_probe() registers the memdev with devm_cxl_add_classdev() before
+it calls cxl_event_config(). If the port topology is not ready yet,
+cxl_mem_probe() fails. The memdev is attached again later from
+cxl_acpi's cxl_bus_rescan(), and that path takes only the memdev's
+device_lock, not the pdev lock:
+
+cxl_pci_probe                     cxl_bus_wq
+  devm_cxl_add_classdev()
+    cxl_mem_probe() fails
+  cxl_event_config()
+    cxl_event_config_msgnums()
+      dcd_settings = MSI_MSIX
+    cxl_irqsetup()
+      request DCD vector
+                                  cxl_rescan_attach()
+                                    device_attach(memdev)
+                                      cxl_mem_probe()
+                                        ...
+                                        cxl_endpoint_port_probe()
+                                          cxl_dcd_dsmas_missing()
+                                            cxl_disable_dcd()
+<DCD interrupt>
+cxl_event_thread()
+  cxl_event_drain_mask()
+    no CXLDEV_EVENT_STATUS_DCD    <-- DCD log never drained
+
+The device's DCD interrupt policy stays at MSI/MSI-X, and nothing writes
+CXL_INT_NONE back. cxl_mem_get_event_records() also skips the DCD log,
+so pending add and release events are never read, cleared or answered.
+This needs a DCD device whose CDAT has no DSMAS for the DC partition.
+
+If the clear lands during cxl_event_config() instead, the policy can be
+armed by cxl_event_config_msgnums(), and then cxl_irqsetup() sees false.
+It then neither requests the vector nor reverts the policy, unlike its
+own failure branch.
+
+The comment in cxl_pci_probe() says the memdev lock serializes the
+sysfs refresh with the endpoint probe. That lock does not cover the
+dcd_supported reads in cxl_event_config(), cxl_irqsetup() or
+cxl_event_thread(). cxl_disable_dcd() is also a plain store with no
+lock or WRITE_ONCE, so these accesses are a data race.
+
+One option is to finish the DSMAS check before cxl_event_config() runs.
+Another is to have the late disable also revert the device's interrupt
+policy, under a lock shared with the readers.
+
+Tokens: 23111115 in / 578452 out / 17804476 cached
+SASHIKO DAX EXIT 0

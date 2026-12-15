@@ -1,0 +1,7 @@
+region to the device with a Release DC and removes it. A teardown
+cannot be refused, so a failed invalidation is reported and the groups
+are returned all the same. The detach that starts a teardown drops the
+region lock before the region driver is released, so the dax region
+holds its decoder and memdev, as a pmem region holds the memdevs it
+maps, and uses the memdev's driver state under cxl_memdev_rwsem; a
+memdev already deleted gets no Release DC.

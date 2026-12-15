@@ -1,0 +1,2 @@
+through it back to the region.  So the scan uses the decoder
+cxl_dax_region recorded at allocation, which it holds a reference on,

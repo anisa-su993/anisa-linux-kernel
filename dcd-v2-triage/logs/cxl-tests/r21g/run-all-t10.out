@@ -1,0 +1,43 @@
+=== t10 (t6-dcd-tags.sh) ===
+# DCD guest tests, suite t10, kernel 7.4.0-rc1+
+ok 1 - DC region commits
+ok 2 - dax_region created
+1..2
+# pass 2 fail 0 skip 0
+--- t10 phase B: add a twelve-extent tag group ---
+ok host1 - add twelve-extent group (16M at 32M strides, tag grp1)
+# DCD guest tests, suite t10b, kernel 7.4.0-rc1+
+ok 1 - twelve-extent group surfaced whole
+ok 2 - all twelve sit under one tag_group
+ok 3 - tag_group size is the sum of its extents
+ok 4 - no tag-group error logged
+ok 5 - Add DC Response sent as two payloads
+ok 6 - no Release DC: the device took both payloads
+1..6
+# pass 6 fail 0 skip 0
+--- t10 phase C: reboot the guest, create the region again ---
+# DCD guest tests, suite t10c, kernel 7.4.0-rc1+
+ok 1 - DC region commits after the reboot
+ok 2 - dax_region created after the reboot
+ok 3 - all twelve extents recovered
+ok 4 - recovered as one tag_group
+ok 5 - recovered group keeps its tag
+ok 6 - extent list read in two payloads
+ok 7 - first read returned extents 0-5 of 12
+ok 8 - second read returned extents 6-11 of 12
+ok 9 - no Add DC Response for recovered extents
+ok 10 - no Release DC on recovery
+1..10
+# pass 10 fail 0 skip 0
+--- t10 phase D: release the group by tag ---
+ok host1 - tag-based release of grp1
+# release status for grp1: Released
+# DCD guest tests, suite t10d, kernel 7.4.0-rc1+
+ok 1 - tag-based release removed the whole group
+ok 2 - no tag_group remains
+ok 3 - Release DC sent as two payloads
+1..3
+# pass 3 fail 0 skip 0
+===================================================
+suites failed: 0 (results in /tmp/claude-0/s/907188311055/scratchpad/cxl-tests-run21g/results)
+CXL-TESTS EXIT 0

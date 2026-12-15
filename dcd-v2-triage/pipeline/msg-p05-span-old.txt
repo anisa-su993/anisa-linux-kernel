@@ -1,0 +1,3 @@
+3. Lands in the same region as the rest of its tag group. The host may
+map one DC region with several decoders (r4.0 Section 9.13.3), so a
+tag's extents can otherwise resolve to two regions.

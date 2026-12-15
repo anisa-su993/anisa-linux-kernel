@@ -1,0 +1,4 @@
+dev_dax_visible() makes the uuid attribute writable on DC dax devices
+and read-only elsewhere, and the align attribute read-only on DC dax
+devices as on static ones: a DC device's ranges are its extents, which
+the CXL side keeps PMD_SIZE aligned, not a size it allocates.

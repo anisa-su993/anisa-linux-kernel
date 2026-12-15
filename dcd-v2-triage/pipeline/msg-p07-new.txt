@@ -1,0 +1,3 @@
+before realizing a tag group: every extent in the group must map to a
+host physical address, and have a length, aligned to the dax region's
+mapping granularity.

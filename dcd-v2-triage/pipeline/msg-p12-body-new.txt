@@ -1,0 +1,5 @@
+decoder to another region, can happen while the scan runs.
+cxl_trigger_poison_list() holds the same locks across its list read.
+The memdev's removal waits only for an attached decoder, so the scan
+also holds cxl_memdev_rwsem, and recovers nothing if the memdev's
+driver state is already gone.

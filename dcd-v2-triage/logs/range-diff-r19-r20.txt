@@ -1,0 +1,864 @@
+ 1:  11cf855c0 =  1:  11cf855c0 cxl/core: Return endpoint decoder information from region search
+ 2:  dac7a2a22 =  2:  18bb6d601 cxl/port: Add dynamic capacity options to endpoint decoder mode
+ 3:  e868db4c0 =  3:  7f679f9d2 cxl/region: Add dynamic DAX region support
+ 4:  093e07a14 !  4:  7687b2282 cxl/mem: Introduce DC event handlers
+    @@ Commit message
+            fatal record must not wait for it (Sashiko).
+         6. cxl_send_dc_response() sends no Release Dynamic Capacity command for
+            an empty extent list: an empty one is invalid (CXL r4.0 Table 8-352).
+    +    7. The Add Dynamic Capacity Response and Release Dynamic Capacity
+    +       commands are refused on the RAW mailbox path, like Set Partition
+    +       Info: a raw release hands back DPA under a live mapping, and a raw
+    +       response accepts an offer the host never tracked (Sashiko).
+    +    8. The response payload, which can be as large as the mailbox payload,
+    +       is kvzalloc()ed (Sashiko).
+     
+      ## drivers/cxl/core/mbox.c ##
+     @@
+    @@ drivers/cxl/core/mbox.c
+      #include <cxlpci.h>
+      #include <cxlmem.h>
+      #include <cxl.h>
+    +@@ drivers/cxl/core/mbox.c: static u16 cxl_disabled_raw_commands[] = {
+    + 	CXL_MBOX_OP_GET_SUPPORTED_FEATURES,
+    + 	CXL_MBOX_OP_GET_FEATURE,
+    + 	CXL_MBOX_OP_SET_FEATURE,
+    ++	CXL_MBOX_OP_ADD_DC_RESPONSE,
+    ++	CXL_MBOX_OP_RELEASE_DC,
+    + };
+    + 
+    + /*
+     @@ drivers/cxl/core/mbox.c: static int cxl_clear_event_record(struct cxl_memdev_state *mds,
+      	return rc;
+      }
+    @@ drivers/cxl/core/mbox.c: static int cxl_clear_event_record(struct cxl_memdev_sta
+     +		pl_size = struct_size(p, extent_list, max_extents);
+     +	}
+     +
+    -+	struct cxl_mbox_dc_response *response __free(kfree) =
+    -+						kzalloc(pl_size, GFP_KERNEL);
+    ++	struct cxl_mbox_dc_response *response __free(kvfree) =
+    ++						kvzalloc(pl_size, GFP_KERNEL);
+     +	if (!response) {
+     +		struct cxl_mbox_dc_response empty = { };
+     +
+ 5:  d7301e587 =  5:  d0e2ff705 cxl/extent: Handle DC Add Capacity events
+ 6:  25211d9f7 =  6:  b9a1ab6fa cxl/mem: Drop misaligned DCD extent groups
+ 7:  e98439b51 =  7:  695e68347 cxl/extent: Validate DC extents against their partition
+ 8:  07a1b531b =  8:  a755b694c cxl/mem: Enforce tag-group semantics
+ 9:  9a8205d8f =  9:  4e528c33d cxl/extent: Enforce cross-region tag uniqueness
+10:  8b52b9c13 ! 10:  482afb2bc cxl/extent: Handle DC Release Capacity events
+    @@ Commit message
+            error level: the device still counts that capacity as the host's
+            until the FM releases it again or the dax region is re-bound
+            (Alison Schofield).
+    +    6. The Release Dynamic Capacity payload is kvzalloc()ed, like the Add
+    +       response (Sashiko).
+     
+      ## drivers/cxl/core/core.h ##
+     @@ drivers/cxl/core/core.h: void kill_regions(struct cxl_root_decoder *cxlrd);
+    @@ drivers/cxl/core/extent.c: int cxl_add_extent(struct cxl_memdev_state *mds, stru
+     +		       struct cxl_dc_tag_group **groupp)
+     +{
+     +	u64 start_dpa = le64_to_cpu(extent->start_dpa);
+    ++	u64 length = le64_to_cpu(extent->length);
+     +	struct cxl_memdev *cxlmd = mds->cxlds.cxlmd;
+     +	struct cxl_dc_tag_group *group;
+     +	struct cxl_dc_extent *dc_extent;
+    @@ drivers/cxl/core/extent.c: int cxl_add_extent(struct cxl_memdev_state *mds, stru
+     +
+     +	dpa_range = (struct range) {
+     +		.start = start_dpa,
+    -+		.end = start_dpa + le64_to_cpu(extent->length) - 1,
+    ++		.end = start_dpa + length - 1,
+     +	};
+     +	/* A zero-length or wrapped range would pass range_contains() */
+    -+	if (dpa_range.end < dpa_range.start)
+    ++	if (!length || dpa_range.end < dpa_range.start)
+     +		return -EINVAL;
+     +	import_uuid(&tag, extent->uuid);
+     +
+    @@ drivers/cxl/core/mbox.c: static int send_one_response(struct cxl_mailbox *cxl_mb
+     -		pl_size = struct_size(p, extent_list, max_extents);
+     -	}
+     -
+    --	struct cxl_mbox_dc_response *response __free(kfree) =
+    --						kzalloc(pl_size, GFP_KERNEL);
+    +-	struct cxl_mbox_dc_response *response __free(kvfree) =
+    +-						kvzalloc(pl_size, GFP_KERNEL);
+     -	if (!response) {
+     -		struct cxl_mbox_dc_response empty = { };
+     -
+    @@ drivers/cxl/core/mbox.c: static int cxl_send_dc_response(struct cxl_memdev_state
+     +		return 0;
+     +
+     +	pl_size = dc_response_size(cxl_mbox, cnt, &max_extents);
+    -+	struct cxl_mbox_dc_response *response __free(kfree) =
+    -+						kzalloc(pl_size, GFP_KERNEL);
+    ++	struct cxl_mbox_dc_response *response __free(kvfree) =
+    ++						kvzalloc(pl_size, GFP_KERNEL);
+     +	if (!response) {
+     +		struct cxl_mbox_dc_response empty = { };
+     +
+    @@ drivers/cxl/core/mbox.c: static int cxl_add_pending(struct cxl_memdev_state *mds
+     +	/* Allocated before any teardown: a torn-down group cannot be put back */
+     +	pl_size = dc_response_size(cxl_mbox, count_release_acks(mds, pending),
+     +				   &max_extents);
+    -+	struct cxl_mbox_dc_response *response __free(kfree) =
+    -+						kzalloc(pl_size, GFP_KERNEL);
+    ++	struct cxl_mbox_dc_response *response __free(kvfree) =
+    ++						kvzalloc(pl_size, GFP_KERNEL);
+     +	if (!response)
+     +		return -ENOMEM;
+     +
+11:  bac965550 ! 11:  c7c4066d0 cxl/region: Read existing extents when the dax region probes
+    @@ Commit message
+            region without waiting for the probe, and the memdev's removal waits
+            only for an attached decoder, so the memdev can be deleted mid-scan
+            (Sashiko).
+    +    10. The dax region probe says why it refuses a host without cache
+    +        invalidation support; the failure used to be logged at debug level
+    +        only, by the driver core (Sashiko).
+     
+      ## drivers/cxl/core/core.h ##
+     @@ drivers/cxl/core/core.h: static inline bool cxled_dcd_enabled(struct cxl_endpoint_decoder *cxled)
+    @@ drivers/cxl/core/region_dax.c: DEFINE_FREE(unpublish_cxl_dax_region, struct cxl_
+     +
+     +	/* Capacity that cannot be invalidated could never be given back */
+     +	if (!cpu_cache_has_invalidate_memregion() &&
+    -+	    !IS_ENABLED(CONFIG_CXL_REGION_INVALIDATION_TEST))
+    ++	    !IS_ENABLED(CONFIG_CXL_REGION_INVALIDATION_TEST)) {
+    ++		dev_err(&cxlr_dax->dev,
+    ++			"no cache invalidation on this host; refusing dynamic capacity\n");
+     +		return -ENXIO;
+    ++	}
+     +
+     +	rc = cxl_process_extent_list(cxlr_dax);
+     +	if (rc)
+12:  359c4eb85 = 12:  fb2374b93 cxl/mem: Trace Dynamic capacity Event Record
+13:  ddf14dda6 = 13:  68c14b2de cxl/mem: Read the extent list when the DC event log overflows
+14:  8179f32bd ! 14:  482629d90 Documentation/cxl: Document DCD extent handling
+    @@ Commit message
+         11. The release section says the chain's response is allocated before
+             any group is torn down and that a refused one is reported (Alison
+             Schofield).
+    +    12. The chain-refusal list names a Dynamic Capacity Event Log overflow;
+    +        the teardown text says a region whose memdev was deleted drops its
+    +        groups without a Release Dynamic Capacity command and that a missing
+    +        platform invalidation is what gets reported; the release rules say a
+    +        record for part of a held extent names the whole of it (Sashiko).
+     
+      ## Documentation/driver-api/cxl/linux/cxl-driver.rst ##
+     @@ Documentation/driver-api/cxl/linux/cxl-driver.rst: from HPA to DPA.  This is why they must be aware of the entire interleave set.
+    @@ Documentation/driver-api/cxl/linux/cxl-driver.rst: from HPA to DPA.  This is why
+     +A chain that cannot be completed is refused as a whole with an empty
+     +Add Dynamic Capacity Response, so that the device can reclaim the
+     +offer.  That happens when a record cannot be held, when a record of
+    -+another event type arrives inside the chain, and when the memdev driver
+    -+detaches while the chain is open.
+    ++another event type arrives inside the chain, when the memdev driver
+    ++detaches while the chain is open, and when the Dynamic Capacity Event
+    ++Log overflows while a chain is open (see the end of this section).
+     +
+     +Extents the device already holds for a region, for instance after a
+     +host crash, are recovered each time the region's :code:`dax_region`
+    @@ Documentation/driver-api/cxl/linux/cxl-driver.rst: from HPA to DPA.  This is why
+     +extents are gone, and when the :code:`dax_region` itself is removed.
+     +It invalidates the region's cached lines, then returns each group with
+     +a Release Dynamic Capacity command of its own.  This teardown cannot be
+    -+refused: if the invalidation fails, the failure is reported and the
+    -+groups are returned all the same.  A Release Dynamic Capacity command
+    -+that fails here is reported and recovered as described above.
+    ++refused: a missing platform invalidation is reported and the groups are
+    ++returned all the same.  A Release Dynamic Capacity command that fails
+    ++here is reported and recovered as described above.  A region whose
+    ++memdev has already been deleted drops its groups without a Release
+    ++Dynamic Capacity command; the device counts that capacity as the host's
+    ++until the fabric manager releases it.
+     +
+     +A device-initiated release may span several event records chained with
+     +the More flag, exactly like an add event, and is held the same way
+    @@ Documentation/driver-api/cxl/linux/cxl-driver.rst: from HPA to DPA.  This is why
+     +name (an FM mistake or firmware bug) are returned with it.  Each extent
+     +of a closed chain is handled as follows:
+     +
+    -+* An extent that names an extent the host holds releases that extent's
+    -+  group: the region's cached lines are invalidated and the group's
+    -+  devices are removed.  If the invalidation fails the group is left out
+    -+  of the response, so the host keeps the capacity and the device may
+    -+  retry.
+    ++* An extent whose range lies within an extent the host holds releases
+    ++  that extent's group (the host cannot split an extent, so a record for
+    ++  part of one names the whole of it): the region's cached lines are
+    ++  invalidated and the group's devices are removed.  If the invalidation
+    ++  fails the group is left out of the response, so the host keeps the
+    ++  capacity and the device may retry.
+     +* An extent that overlaps nothing the host holds is acknowledged, so
+     +  the device knows the host is not using it (for example, an extent
+     +  left over from a host crash that has not yet been reclaimed).
+15:  3c4cbd30e ! 15:  32396f221 cxl/mem: Expose dynamic ram 1 partition in sysfs
+    @@ Commit message
+         Tested-by: Junhee Park <jh9934.park@samsung.com>
+         Tested-by: Heesoo Kim <habil.kim@samsung.com>
+     
+    -    ---
+    -    Changes:
+    -    1. The dynamic_ram_1 group is re-evaluated when cxl_event_config()
+    -       disables DCD, which runs after the memdev registers; the group used
+    -       to stay visible on a device whose DC event log cannot be serviced
+    -       (Sashiko).
+    -    2. shareable and read_only are absent until the partition's CDAT DSMAS
+    -       entry has been applied, as qos_class is while it has no value; they
+    -       used to read 0 between memdev registration and the endpoint probe
+    -       (Sashiko).
+    -
+      ## Documentation/ABI/testing/sysfs-bus-cxl ##
+     @@ Documentation/ABI/testing/sysfs-bus-cxl: Description:
+      		and there are platform specific performance related
+    @@ drivers/cxl/pci.c: static int cxl_pci_probe(struct pci_dev *pdev, const struct p
+      	if (rc)
+      		return rc;
+      
+    -+	/* cxl_event_config() may have disabled DCD; dynamic_ram_1 is keyed on it */
+    -+	if (dcd_supported && !cxl_dcd_supported(mds))
+    -+		cxl_memdev_update_perf(cxlmd);
+    ++	/*
+    ++	 * cxl_event_config() may have disabled DCD; dynamic_ram_1 is keyed on
+    ++	 * it.  The memdev lock serializes the refresh with the endpoint probe's.
+    ++	 */
+    ++	if (dcd_supported && !cxl_dcd_supported(mds)) {
+    ++		scoped_guard(device, &cxlmd->dev)
+    ++			cxl_memdev_update_perf(cxlmd);
+    ++	}
+     +
+      	pmu_count = cxl_count_regblock(pdev, CXL_REGLOC_RBI_PMU);
+      	if (pmu_count < 0)
+16:  1f3415657 ! 16:  b34c78bc8 cxl/region/extent: Expose dc_extent information in sysfs
+    @@ Commit message
+         Tested-by: Heesoo Kim <habil.kim@samsung.com>
+         Tested-by: Fan Ni <nifan.cxl@gmail.com>
+     
+    -    ---
+    -    Changes:
+    -    1. ABI: untagged extents are extentX.Y children of the dax_region, not
+    -       of an "untagged" device (Anisa).
+    -    2. dc_extent_visible() reaches the decoder and the memdev through the
+    -       group's dax region; dc_extent no longer records the decoder (follows
+    -       the single-list rework).
+    -    3. The attribute is spelled shared_extn_seq, like the struct field and
+    -       the trace event (Alison Schofield).
+    -
+      ## Documentation/ABI/testing/sysfs-bus-cxl ##
+     @@ Documentation/ABI/testing/sysfs-bus-cxl: Description:
+      		The count is persistent across power loss and wraps back to 0
+    @@ drivers/cxl/core/extent.c
+     +				 int n)
+     +{
+     +	struct cxl_dc_extent *dc_extent = to_cxl_dc_extent(kobj_to_dev(kobj));
+    -+	struct cxl_dax_region *cxlr_dax = dc_extent->group->cxlr_dax;
+    -+	struct cxl_endpoint_decoder *cxled = cxlr_dax->cxled;
+    -+	struct cxl_dev_state *cxlds = cxlr_dax->cxlmd->cxlds;
+    ++	struct cxl_region *cxlr = dc_extent->group->cxlr_dax->cxlr;
+     +
+     +	/* The device assigns the sequence only on a shareable partition */
+    -+	if (a == &dev_attr_shared_extn_seq.attr &&
+    -+	    !cxlds->part[cxled->part].shareable)
+    ++	if (a == &dev_attr_shared_extn_seq.attr && !cxlr->shareable)
+     +		return 0;
+     +
+     +	return a->mode;
+17:  09d6c50ea ! 17:  39e8ef3ce cxl/region/extent: Expose tag group uuid and size in sysfs
+    @@ Commit message
+     
+         Signed-off-by: Anisa Su <anisa.su@samsung.com>
+     
+    -    ---
+    -    Changes:
+    -    1. The untagged device and its null-UUID attribute are gone: untagged
+    -       extents are direct children of the dax_region (Anisa).
+    -    2. size is a member fixed when the group is built; size_show() no
+    -       longer walks the extents under RCU, which the single-list rework
+    -       removed (Richard Cheng).
+    -
+      ## Documentation/ABI/testing/sysfs-bus-cxl ##
+     @@ Documentation/ABI/testing/sysfs-bus-cxl: Description:
+      		assigned (CXL r4.0 Table 8-230), this extent's position in the
+18:  3e36207cf ! 18:  391371703 cxl/region: Add create_dynamic_ram*_region to root decoders
+    @@ Commit message
+     
+         Signed-off-by: Anisa Su <anisa.su@samsung.com>
+     
+    -    ---
+    -    Changes:
+    -    1. The files are create_dynamic_ram_shareable_region and
+    -       create_dynamic_ram_shareable_ro_region, spelled like the decoder mode
+    -       selectors (Jonathan Cameron).
+    -    2. The ABI entry dates the create_dynamic_ram*_region files v7.5, like
+    -       the series' other new entries.
+    -
+      ## Documentation/ABI/testing/sysfs-bus-cxl ##
+     @@ Documentation/ABI/testing/sysfs-bus-cxl: Description:
+      
+19:  9ab1b7ad0 = 19:  9930b0068 tools/testing/cxl: Make event logs dynamic
+20:  be2a87c49 ! 20:  dd00003f0 tools/testing/cxl: Add DC Regions to mock mem data
+    @@ Commit message
+         Tested-by: Junhee Park <jh9934.park@samsung.com>
+         Tested-by: Heesoo Kim <habil.kim@samsung.com>
+     
+    -    ---
+    -    Changes:
+    -    1. New dc_lose_extent attribute for the DC event log overflow test.
+    -    2. The mock enables DCD for its own devices, ahead of the commit that
+    -       enables it for every device once the dax plumbing is in place, so
+    -       that the extent handling can be tested at this point of the series.
+    -    3. The mock refuses an Add Dynamic Capacity Response entry that
+    -       overlaps an extent it already lists as accepted, by an earlier
+    -       response or earlier in the same one, as a device does (Invalid
+    -       Physical Address, CXL r4.0 8.2.10.9.9.3), so that the host-side
+    -       duplicate checks can be tested against it (Sashiko).
+    -    4. The mock CDAT parser marks the DC partition's DSMAS flags as applied,
+    -       as cxl_memdev_apply_dsmas() does, so shareable and read_only are
+    -       visible under cxl_test.
+    -    5. Extent bookkeeping is allocated plainly and freed when the extent
+    -       leaves the mock and at unbind, instead of being left to devres,
+    -       which freed it before the memdev went away (Sashiko).
+    -    6. Get DC Extent List returns no more extents than the output payload
+    -       holds and sets size_out; a Release Dynamic Capacity that names an
+    -       extent the host does not hold fails as a whole, as Invalid Physical
+    -       Address, instead of being ignored (Sashiko).
+    -    7. A forced delete also drops the extent from the accepted list, as a
+    -       device that took capacity back no longer lists it; the host's
+    -       re-read of the list then sees it gone.
+    -
+      ## tools/testing/cxl/test/cxl.c ##
+     @@ tools/testing/cxl/test/cxl.c: static void mock_cxl_endpoint_parse_cdat(struct cxl_port *port)
+      		};
+    @@ tools/testing/cxl/test/mem.c: static int mock_get_supported_features(struct cxl_
+     +	}
+     +}
+     +
+    ++/*
+    ++ * Offered or accepted extent named by entry @i of a response, if any.  The
+    ++ * entries before the one being checked have been accepted already.
+    ++ */
+    ++static struct cxl_extent_data *dc_response_extent(struct cxl_mockmem_data *mdata,
+    ++						  struct cxl_mbox_dc_response *req,
+    ++						  int i)
+    ++{
+    ++	u64 start = le64_to_cpu(req->extent_list[i].dpa_start);
+    ++	struct cxl_extent_data *ext;
+    ++
+    ++	ext = xa_load(&mdata->dc_accepted_exts, start);
+    ++	if (!ext)
+    ++		ext = xa_load(&mdata->dc_sent_extents, start);
+    ++	return ext;
+    ++}
+    ++
+    ++/*
+    ++ * CXL r4.0 8.2.10.9.9.3: the host lists extents in the order the device
+    ++ * offered them (Add Capacity events).  The host answers a chain one tag
+    ++ * group at a time, so the order is checked among the entries of one tag.
+    ++ */
+    ++static bool dc_response_out_of_order(struct cxl_mockmem_data *mdata,
+    ++				     struct cxl_mbox_dc_response *req, int i,
+    ++				     struct cxl_extent_data *ext)
+    ++{
+    ++	while (i-- > 0) {
+    ++		struct cxl_extent_data *prev = dc_response_extent(mdata, req, i);
+    ++
+    ++		if (prev && uuid_equal(&prev->uuid, &ext->uuid))
+    ++			return prev->offer_seq > ext->offer_seq;
+    ++	}
+    ++	return false;
+    ++}
+    ++
+     +static int mock_add_dc_response(struct device *dev,
+     +				struct cxl_mbox_cmd *cmd)
+     +{
+     +	struct cxl_mbox_dc_response *req = cmd->payload_in;
+     +	u32 list_size = le32_to_cpu(req->extent_list_size);
+     +	struct cxl_mockmem_data *mdata = dev_get_drvdata(dev);
+    -+	u32 last_offer_seq = 0;
+    -+	bool first = true;
+     +
+     +	guard(mutex)(&mdata->ext_lock);
+     +	for (int i = 0; i < list_size; i++) {
+    @@ tools/testing/cxl/test/mem.c: static int mock_get_supported_features(struct cxl_
+     +		struct cxl_extent_data *ext;
+     +		int rc;
+     +
+    -+		/*
+    -+		 * CXL r4.0 8.2.10.9.9.3: the host must list extents in the
+    -+		 * order the device offered them (Add Capacity events); reject
+    -+		 * an out-of-order response as Invalid Input.
+    -+		 */
+    -+		ext = xa_load(&mdata->dc_sent_extents, start);
+    -+		if (!ext)
+    -+			ext = xa_load(&mdata->dc_accepted_exts, start);
+    -+		if (ext) {
+    -+			if (!first && ext->offer_seq < last_offer_seq) {
+    -+				dev_err(dev, "Add-DC-Response out of order at extent %#llx\n",
+    -+					start);
+    -+				return -EINVAL;
+    -+			}
+    -+			last_offer_seq = ext->offer_seq;
+    -+			first = false;
+    ++		/* An out-of-order response is refused as Invalid Input */
+    ++		ext = dc_response_extent(mdata, req, i);
+    ++		if (ext && dc_response_out_of_order(mdata, req, i, ext)) {
+    ++			dev_err(dev, "Add-DC-Response out of order at extent %#llx\n",
+    ++				start);
+    ++			return -EINVAL;
+     +		}
+     +
+     +		rc = dc_accept_extent(dev, start, length);
+    @@ tools/testing/cxl/test/mem.c: static int mock_get_supported_features(struct cxl_
+     +			return rc;
+     +	}
+     +
+    -+	dc_clear_sent(dev);
+    ++	/* A More-chained response names the rest of the offer in its next part */
+    ++	if (!(req->flags & CXL_DCD_EVENT_MORE))
+    ++		dc_clear_sent(dev);
+     +	return 0;
+     +}
+     +
+    @@ tools/testing/cxl/test/mem.c: static ssize_t sanitize_timeout_store(struct devic
+     +}
+     +
+     +/*
+    -+ * Format <start>:<length>:<tag>:<more_flag>
+    ++ * Format <start>:<length>:<tag>:<more_flag>[:<shared_extn_seq>]
+     + *
+     + * start and length must be a multiple of the configured partition block size.
+    -+ * Tag can be any string up to 16 bytes.
+    ++ * tag is "", "0" (both the null UUID) or a UUID string.
+     + *
+     + * Extents must be exclusive of other extents
+     + *
+    -+ * If the more flag is specified it is expected that an additional extent will
+    -+ * be specified without the more flag to complete the test transaction with the
+    -+ * host.
+    ++ * With the more flag set the add record is one of a chain; a further
+    ++ * record without the flag closes the chain.
+     + */
+     +static ssize_t __dc_inject_extent_store(struct device *dev,
+     +					struct device_attribute *attr,
+21:  a379d0e69 ! 21:  5666f9e12 cxl + dax: Surface dax_resources on DCD Add Capacity events
+    @@ Commit message
+         Tested-by: Junhee Park <jh9934.park@samsung.com>
+         Tested-by: Heesoo Kim <habil.kim@samsung.com>
+     
+    -    ---
+    -    Changes:
+    -    1. Notify the dax region from cxl_online_group(), after the Add
+    -       response and cxl_online_tag_group(); a group the dax region refuses is
+    -       torn down and released with Release DC (Richard Cheng).
+    -    2. cxlr_notify_extent() takes the group and reaches the dax region
+    -       through it, since the release lookup no longer goes through
+    -       cxlr->cxlr_dax; the hook is cleared by devres after the DAX devices
+    -       rather than in remove(), which left a window where a release found
+    -       its group with no hook to refuse it (follows the single-list rework,
+    -       Richard Cheng).
+    -    3. kernel-doc for dax_region_add_resources() describes its parameters
+    -       and return value (W=1 build warnings, Sashiko).
+    -
+      ## drivers/cxl/core/core.h ##
+     @@ drivers/cxl/core/core.h: struct cxl_dc_tag_group *cxl_unlisted_group(struct cxl_memdev_state *mds,
+      int cxl_flush_rm_tag_group(struct cxl_dc_tag_group *group);
+22:  0560a7f2a ! 22:  9bf0c33fa cxl + dax: Release dax_resources on DCD Release Capacity events
+    @@ Commit message
+         Tested-by: Junhee Park <jh9934.park@samsung.com>
+         Tested-by: Heesoo Kim <habil.kim@samsung.com>
+     
+    -    ---
+    -    Changes:
+    -    1. Forced Capacity Release, and capacity found missing after a DC event
+    -       log overflow, no longer panic outright: the host re-reads the extent
+    -       list and gives up what the device no longer lists, and panics when a
+    -       group cannot be removed, as the dax layer refuses for capacity in
+    -       use (Jonathan Cameron, Alison Schofield).  A forced
+    -       release is not answered: the device has removed what the records
+    -       name, so a Release Dynamic Capacity command for it would be refused
+    -       (Sashiko, D5; ties to Alison's A64/A66).
+    -    2. kernel-doc for dax_region_rm_resources() describes its parameters
+    -       and return value (W=1 build warnings, Sashiko).
+    -    3. The resync after a log overflow returns the still-listed members of
+    -       a group it gives up with a Release Dynamic Capacity command, as a
+    -       release of any member releases the group, reports a release that
+    -       fails instead of stopping at it, and goes on to the next group
+    -       (Sashiko, D6/D7).
+    -    4. cxl_flush_rm_tag_group() takes a forced flag: a forced release
+    -       reports a failed cache invalidation and goes on, as the device no
+    -       longer offers the capacity, where a device-initiated release holds
+    -       the group for retry.
+    -
+      ## Documentation/driver-api/cxl/linux/cxl-driver.rst ##
+     @@ Documentation/driver-api/cxl/linux/cxl-driver.rst: The failure is logged at error level, and the device goes on counting
+      that capacity as the host's although the host no longer tracks it.
+    @@ Documentation/driver-api/cxl/linux/cxl-driver.rst: release chain never release t
+     -longer listed as forcibly released.
+     +Log overflows.  After an overflow the host drops a chain the lost
+     +records may have belonged to, then reads the extent list and proceeds
+    -+as above.
+    ++as above.  If the list cannot be read (ten attempts are made while it
+    ++keeps changing under the reader) the failure is logged and nothing is
+    ++released; the next overflow or forced release reads it again.
+      
+      Example Configurations
+      ======================
+    @@ drivers/cxl/core/mbox.c: static int cxl_queue_group_release(struct cxl_dc_tag_gr
+      		drop_extent_group(&members);
+      		return rc;
+     @@ drivers/cxl/core/mbox.c: static int count_release_acks(struct cxl_memdev_state *mds,
+    -  * it outgrows the mailbox payload), allocated before the first teardown:
+    -  * the groups are gone by then, so only the device can still refuse it.
+    -  */
+    + 	return cnt;
+    + }
+    + 
+     +static void __cxl_dc_resync(struct cxl_memdev_state *mds);
+     +
+    - static int cxl_rm_pending(struct cxl_memdev_state *mds)
+    - {
+    - 	struct list_head *pending = &mds->dc_chain.pending_extents;
+    + /*
+    +  * Process a staged Release chain.
+    +  *
+    +@@ drivers/cxl/core/mbox.c: static int handle_dcd_chain_event(struct cxl_memdev_state *mds,
+    + 				     cxl_dcd_evt_type_str(event->event_type),
+    + 				     cxl_dcd_evt_type_str(chain->event_type));
+    + 		cxl_dc_chain_abort(mds);
+    ++		/* The device has taken the capacity a forced chain named */
+    ++		if (chain->event_type == DCD_FORCED_CAPACITY_RELEASE)
+    ++			__cxl_dc_resync(mds);
+    + 		chain->event_type = event->event_type;
+    + 	}
+    + 
+    +@@ drivers/cxl/core/mbox.c: static int handle_dcd_chain_event(struct cxl_memdev_state *mds,
+    + 
+    + 	if (chain->discard) {
+    + 		cxl_dc_chain_abort(mds);
+    ++		/* The device has taken the capacity a forced chain named */
+    ++		if (event->event_type == DCD_FORCED_CAPACITY_RELEASE)
+    ++			__cxl_dc_resync(mds);
+    + 		return -ENOMEM;
+    + 	}
+    + 
+     @@ drivers/cxl/core/mbox.c: static int handle_dcd_chain_event(struct cxl_memdev_state *mds,
+      		guard(rwsem_read)(&cxl_rwsem.dpa);
+      		/* Fresh add events: extents are not yet accepted (not existing). */
+23:  82afeede5 = 23:  5f2a2ee72 dax/bus: Factor out dev dax resize logic
+24:  8078ef660 ! 24:  42e1a6e8a dax/bus: Add uuid sysfs attribute to dax devices
+    @@ Documentation/ABI/testing/sysfs-bus-dax: Description:
+      		affinity for this device.
+      
+     +What:		/sys/bus/dax/devices/daxX.Y/uuid
+    -+Date:		June, 2026
+    -+KernelVersion:	v7.3
+    ++Date:		November, 2026
+    ++KernelVersion:	v7.5
+     +Contact:	nvdimm@lists.linux.dev
+     +Description:
+     +		(RW) On read, reports the uuid identifying the capacity
+25:  98ae37780 ! 25:  d20524f04 dax/bus: Reject resize on DC dax devices and enforce 0-size creation
+    @@ Commit message
+         To prepare the shrink path for DC, dev_dax_resize_static() is renamed
+         __dev_dax_resize() and gains an optional @dax_resource; a thin
+         dev_dax_resize_static() wrapper passes the region resource and NULL,
+    -    so static behaviour is unchanged.  The
+    +    so static behaviour is unchanged.  The amount allocated is returned
+    +    through a resource_size_t argument rather than as the ssize_t return
+    +    value, which cannot hold a 2 GiB step on a 32-bit kernel with 64-bit
+    +    resources.  The
+         path that walks a per-extent dax_resource->res parent (so shrink-to-0
+         releases each extent's child resource rather than the region's) is
+         wired up by the tag-aware uuid claim in a later commit.
+    @@ drivers/dax/bus.c: static bool adjust_ok(struct dev_dax *dev_dax, struct resourc
+       * @dev_dax: DAX device to be expanded
+       * @to_alloc: amount of space to alloc; must be <= space available in @parent
+     + * @dax_resource: if dc; the parent resource
+    ++ * @allocated: the amount of space allocated, 0 when none was found
+       *
+    -  * Return: the amount of space allocated or -ERRNO on failure
+    +- * Return: the amount of space allocated or -ERRNO on failure
+    ++ * Return: 0 or -ERRNO on failure
+       */
+     -static ssize_t dev_dax_resize_static(struct resource *parent,
+     -				     struct dev_dax *dev_dax,
+     -				     resource_size_t to_alloc)
+    -+static ssize_t __dev_dax_resize(struct resource *parent,
+    -+				struct dev_dax *dev_dax,
+    -+				resource_size_t to_alloc,
+    -+				struct dax_resource *dax_resource)
+    ++static int __dev_dax_resize(struct resource *parent, struct dev_dax *dev_dax,
+    ++			    resource_size_t to_alloc,
+    ++			    struct dax_resource *dax_resource,
+    ++			    resource_size_t *allocated)
+      {
+      	struct resource *res, *first;
+      	int rc;
+    -@@ drivers/dax/bus.c: static ssize_t dev_dax_resize_static(struct resource *parent,
+    + 
+    ++	*allocated = 0;
+      	first = parent->child;
+      	if (!first) {
+      		rc = alloc_dev_dax_range(parent, dev_dax,
+    @@ drivers/dax/bus.c: static ssize_t dev_dax_resize_static(struct resource *parent,
+     +					 dax_resource);
+      		if (rc)
+      			return rc;
+    - 		return to_alloc;
+    +-		return to_alloc;
+    ++		*allocated = to_alloc;
+    ++		return 0;
+    + 	}
+    + 
+    + 	for (res = first; res; res = res->sibling) {
+     @@ drivers/dax/bus.c: static ssize_t dev_dax_resize_static(struct resource *parent,
+      		if (res == first && res->start > parent->start) {
+      			alloc = min(res->start - parent->start, to_alloc);
+    @@ drivers/dax/bus.c: static ssize_t dev_dax_resize_static(struct resource *parent,
+     +						 dax_resource);
+      			if (rc)
+      				return rc;
+    - 			return alloc;
+    +-			return alloc;
+    ++			*allocated = alloc;
+    ++			return 0;
+    + 		}
+    + 
+    + 		alloc = 0;
+     @@ drivers/dax/bus.c: static ssize_t dev_dax_resize_static(struct resource *parent,
+    + 			rc = adjust_dev_dax_range(dev_dax, res, resource_size(res) + alloc);
+    + 			if (rc)
+      				return rc;
+    - 			return alloc;
+    +-			return alloc;
+    ++			*allocated = alloc;
+    ++			return 0;
+      		}
+     -		rc = alloc_dev_dax_range(parent, dev_dax, res->end + 1, alloc, NULL);
+     +		rc = alloc_dev_dax_range(parent, dev_dax, res->end + 1, alloc,
+     +					 dax_resource);
+      		if (rc)
+      			return rc;
+    - 		return alloc;
+    +-		return alloc;
+    ++		*allocated = alloc;
+    ++		return 0;
+    + 	}
+    + 
+    + 	/* available was already calculated and should never be an issue */
+     @@ drivers/dax/bus.c: static ssize_t dev_dax_resize_static(struct resource *parent,
+      	return 0;
+      }
+      
+    -+static ssize_t dev_dax_resize_static(struct dax_region *dax_region,
+    -+				     struct dev_dax *dev_dax,
+    -+				     resource_size_t to_alloc)
+    ++static int dev_dax_resize_static(struct dax_region *dax_region,
+    ++				 struct dev_dax *dev_dax,
+    ++				 resource_size_t to_alloc,
+    ++				 resource_size_t *allocated)
+     +{
+    -+	return __dev_dax_resize(&dax_region->res, dev_dax, to_alloc, NULL);
+    ++	return __dev_dax_resize(&dax_region->res, dev_dax, to_alloc, NULL,
+    ++				allocated);
+     +}
+     +
+      static ssize_t dev_dax_resize(struct dax_region *dax_region,
+      			      struct dev_dax *dev_dax, resource_size_t size)
+      {
+    -@@ drivers/dax/bus.c: static ssize_t dev_dax_resize(struct dax_region *dax_region,
+    + 	resource_size_t avail = dax_region_avail_size(dax_region);
+    + 	resource_size_t dev_size = dev_dax_size(dev_dax);
+    + 	struct device *dev = &dev_dax->dev;
+    +-	resource_size_t to_alloc;
+    +-	ssize_t alloc;
+    ++	resource_size_t to_alloc, alloc;
+    ++	int rc;
+    + 
+    + 	if (dev->driver)
+      		return -EBUSY;
+      	if (size == dev_size)
+      		return 0;
+    @@ drivers/dax/bus.c: static ssize_t dev_dax_resize(struct dax_region *dax_region,
+      
+      retry:
+     -	alloc = dev_dax_resize_static(&dax_region->res, dev_dax, to_alloc);
+    -+	alloc = dev_dax_resize_static(dax_region, dev_dax, to_alloc);
+    - 	if (alloc < 0)
+    - 		return alloc;
+    - 	if (alloc == 0)
+    +-	if (alloc < 0)
+    +-		return alloc;
+    +-	if (alloc == 0)
+    ++	rc = dev_dax_resize_static(dax_region, dev_dax, to_alloc, &alloc);
+    ++	if (rc)
+    ++		return rc;
+    ++	if (!alloc)
+    + 		return -ENOSPC;
+    + 	to_alloc -= alloc;
+    + 	if (to_alloc)
+     @@ drivers/dax/bus.c: static struct dev_dax *__devm_create_dev_dax(struct dev_dax_data *data)
+      	struct device *dev;
+      	int rc;
+26:  2e5cb0204 ! 26:  e9367db16 dax/bus: Tag-aware uuid claim and show on DC dax devices
+    @@ Commit message
+         Tested-by: Junhee Park <jh9934.park@samsung.com>
+         Tested-by: Heesoo Kim <habil.kim@samsung.com>
+     
+    -    ---
+    -    Changes:
+    -    1. dax_region_walk_extents() also visits the extents that are direct
+    -       children of the dax_region: untagged extents moved there when the
+    -       per-region untagged device went away, and the claim walk only looked
+    -       one level below each child, so uuid="0" found nothing (ndctl
+    -       cxl-dcd.sh).
+    -    2. The uuid ABI entry says the attribute is read-only on devices outside
+    -       a DC region, where it promised -EOPNOTSUPP for a write the file mode
+    -       refuses first.
+    -    3. A tagged claim that fails part-way also unregisters the mapping
+    -       devices of the ranges it rolls back, as dev_dax_shrink() does; they
+    -       used to outlive their ranges and index freed ranges[] entries
+    -       (Sashiko).
+    -
+      ## Documentation/ABI/testing/sysfs-bus-dax ##
+     @@ Documentation/ABI/testing/sysfs-bus-dax: Description:
+      		backed by DCD capacity, or the backing extents are untagged.
+    @@ drivers/dax/bus.c: static DEVICE_ATTR_RO(numa_node);
+     +		.uuid = &uuid_null,
+     +	};
+     +	struct dax_resource *dax_resource;
+    -+	resource_size_t to_alloc;
+    ++	resource_size_t to_alloc, alloc;
+     +	struct device *extent_dev;
+    -+	ssize_t alloc;
+    ++	int rc;
+     +
+     +	dax_region_walk_extents(dax_region, &match, find_uuid_extent);
+     +	extent_dev = match.found;
+    @@ drivers/dax/bus.c: static DEVICE_ATTR_RO(numa_node);
+     +		put_device(extent_dev);
+     +		return -EINVAL;
+     +	}
+    -+	alloc = __dev_dax_resize(dax_resource->res, dev_dax, to_alloc,
+    -+				 dax_resource);
+    ++	rc = __dev_dax_resize(dax_resource->res, dev_dax, to_alloc,
+    ++			      dax_resource, &alloc);
+     +	put_device(extent_dev);
+    -+	if (alloc < 0)
+    -+		return alloc;
+    -+	if (alloc == 0)
+    ++	if (rc)
+    ++		return rc;
+    ++	if (!alloc)
+     +		return -ENOENT;
+     +	return 0;
+     +}
+    @@ drivers/dax/bus.c: static DEVICE_ATTR_RO(numa_node);
+     +
+     +	for (i = 0; i < c.count; i++) {
+     +		resource_size_t to_alloc = resource_size(c.arr[i]->res);
+    -+		ssize_t alloc;
+    ++		resource_size_t alloc;
+     +
+     +		if (!alloc_is_aligned(dev_dax, to_alloc)) {
+     +			rc = -EINVAL;
+     +			goto rollback;
+     +		}
+    -+		alloc = __dev_dax_resize(c.arr[i]->res, dev_dax, to_alloc,
+    -+					 c.arr[i]);
+    -+		if (alloc < 0) {
+    -+			rc = alloc;
+    ++		rc = __dev_dax_resize(c.arr[i]->res, dev_dax, to_alloc,
+    ++				      c.arr[i], &alloc);
+    ++		if (rc)
+     +			goto rollback;
+    -+		}
+    -+		if (alloc == 0) {
+    ++		if (!alloc) {
+     +			rc = -ENOSPC;
+     +			goto rollback;
+     +		}
+    @@ drivers/dax/bus.c: static DEVICE_ATTR_RO(numa_node);
+     +	if ((rc = ACQUIRE_ERR(rwsem_write_kill, &dev_rwsem)))
+     +		return rc;
+     +
+    ++	/* delete_store() invalidated the device before unregistering it */
+    ++	if (dev_dax->id < 0)
+    ++		return -ENXIO;
+    ++
+     +	/* A claimed device already has capacity; do not overwrite its uuid. */
+     +	if (dev_dax_size(dev_dax))
+     +		return -EBUSY;
+27:  3db0d2a60 ! 27:  b18ac00a2 dax: Refuse writable opens of read-only dynamic capacity
+    @@ Commit message
+     
+         Signed-off-by: Anisa Su <anisa.su@samsung.com>
+     
+    -    ---
+    -    Changes:
+    -    1. The fsdev character device refuses writable opens of read-only
+    -       capacity like the dax device does; a filesystem writing through the
+    -       dax_device itself is out of its reach and is told so (Sashiko).
+    -
+      ## drivers/dax/bus.h ##
+     @@ drivers/dax/bus.h: struct dax_dc_ops;
+      #define IORESOURCE_DAX_STATIC BIT(0)
+28:  2eb07cb17 ! 28:  ab65206f8 Documentation/cxl: Document DC-backed DAX regions
+    @@ Commit message
+         Tested-by: Junhee Park <jh9934.park@samsung.com>
+         Tested-by: Heesoo Kim <habil.kim@samsung.com>
+     
+    -    ---
+    -    Changes:
+    -    1. No "untagged" device: untagged extents are direct children of the
+    -       dax_region (Anisa).
+    -    2. dax-driver.rst now matches the code: the tag group holds its members
+    -       and is their parent, the DAX layer is given a group with one
+    -       all-or-none dax_region_add_resources() call and asked before the
+    -       group is removed, a claimed group is kept whole until its DAX
+    -       device is destroyed, and a uuid write on a non-DC device fails at
+    -       open with EACCES rather than with -EOPNOTSUPP (Sashiko).
+    -    3. What a forced release, and capacity missing after a log overflow,
+    -       mean for the DAX layer is stated.
+    -
+      ## Documentation/driver-api/cxl/linux/cxl-driver.rst ##
+     @@ Documentation/driver-api/cxl/linux/cxl-driver.rst: is dropped if any of its extents breaks one of these rules:
+        Number of each extent (Table 8-230).  The sequence numbers of a
+    @@ Documentation/driver-api/cxl/linux/cxl-driver.rst: of the response is rejected.
+      
+      One rule is checked as a group comes online: a non-null tag may be
+      online only once on the host, across all regions and memdevs.  The spec
+    -@@ Documentation/driver-api/cxl/linux/cxl-driver.rst: name (an FM mistake or firmware bug) are returned with it.  Each extent
+    - of a closed chain is handled as follows:
+    - 
+    - * An extent that names an extent the host holds releases that extent's
+    --  group: the region's cached lines are invalidated and the group's
+    --  devices are removed.  If the invalidation fails the group is left out
+    --  of the response, so the host keeps the capacity and the device may
+    --  retry.
+    -+  group: the region's cached lines are invalidated, the DAX layer is
+    -+  asked to let the capacity go, and the group's devices are removed.
+    -+  If the invalidation fails, or the DAX layer refuses because the
+    -+  capacity is still in use, the group is left out of the response, so
+    -+  the host keeps the capacity and the device may retry.
+    +@@ Documentation/driver-api/cxl/linux/cxl-driver.rst: of a closed chain is handled as follows:
+    + * An extent whose range lies within an extent the host holds releases
+    +   that extent's group (the host cannot split an extent, so a record for
+    +   part of one names the whole of it): the region's cached lines are
+    +-  invalidated and the group's devices are removed.  If the invalidation
+    +-  fails the group is left out of the response, so the host keeps the
+    +-  capacity and the device may retry.
+    ++  invalidated, the DAX layer is asked to let the capacity go, and the
+    ++  group's devices are removed.  If the invalidation fails, or the DAX
+    ++  layer refuses because the capacity is still in use, the group is left
+    ++  out of the response, so the host keeps the capacity and the device may
+    ++  retry.
+      * An extent that overlaps nothing the host holds is acknowledged, so
+        the device knows the host is not using it (for example, an extent
+        left over from a host crash that has not yet been reclaimed).
+29:  8c79bdcbd = 29:  1c4094943 cxl/mem: Enable dynamic capacity support
+30:  991ec7309 <  -:  --------- .github: add ndctl-test-runner

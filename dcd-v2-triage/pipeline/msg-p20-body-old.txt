@@ -1,0 +1,2 @@
+untagged claim).  The attribute is read-only (0444) on non-DC dax
+devices; writes to it on non-DC regions return -EOPNOTSUPP.

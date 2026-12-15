@@ -1,0 +1,218 @@
+diff --git a/drivers/cxl/core/core.h b/drivers/cxl/core/core.h
+index 9cca5751e9..7a91461537 100644
+--- a/drivers/cxl/core/core.h
++++ b/drivers/cxl/core/core.h
+@@ -231,7 +231,13 @@ long cxl_pci_get_latency(struct pci_dev *pdev);
+ int cxl_pci_get_bandwidth(struct pci_dev *pdev, struct access_coordinate *c);
+ int cxl_port_get_switch_dport_bandwidth(struct cxl_port *port,
+ 					struct access_coordinate *c);
+-void cxl_send_group_release(struct cxl_dc_tag_group *group);
++/*
++ * Serializes cxlmd->cxlds against cxl_memdev_shutdown().  Hold for read to
++ * use a memdev's driver state from outside its driver and the event path.
++ */
++extern struct rw_semaphore cxl_memdev_rwsem;
++void cxl_send_group_release(struct cxl_memdev_state *mds,
++			    struct cxl_dc_tag_group *group);
+ 
+ static inline struct device *port_to_host(struct cxl_port *port)
+ {
+diff --git a/drivers/cxl/core/extent.c b/drivers/cxl/core/extent.c
+index 701c073bd9..aeda843c60 100644
+--- a/drivers/cxl/core/extent.c
++++ b/drivers/cxl/core/extent.c
+@@ -44,8 +44,9 @@ static umode_t dc_extent_visible(struct kobject *kobj, struct attribute *a,
+ 				 int n)
+ {
+ 	struct cxl_dc_extent *dc_extent = to_cxl_dc_extent(kobj_to_dev(kobj));
+-	struct cxl_endpoint_decoder *cxled = dc_extent->group->cxlr_dax->cxled;
+-	struct cxl_dev_state *cxlds = cxled_to_memdev(cxled)->cxlds;
++	struct cxl_dax_region *cxlr_dax = dc_extent->group->cxlr_dax;
++	struct cxl_endpoint_decoder *cxled = cxlr_dax->cxled;
++	struct cxl_dev_state *cxlds = cxlr_dax->cxlmd->cxlds;
+ 
+ 	/* The device assigns the sequence only on a shareable partition */
+ 	if (a == &dev_attr_shared_extn_seq.attr &&
+@@ -579,7 +580,7 @@ int cxl_resolve_extent(struct cxl_memdev_state *mds, struct cxl_extent *extent,
+ 
+ 	guard(mutex)(&cxl_dc_group_lock);
+ 	list_for_each_entry(group, &cxl_dc_groups, node) {
+-		if (cxled_to_memdev(group->cxlr_dax->cxled) != cxlmd)
++		if (group->cxlr_dax->cxlmd != cxlmd)
+ 			continue;
+ 		xa_for_each(&group->dc_extents, idx, dc_extent) {
+ 			if (!range_overlaps(&dc_extent->dpa_range, &dpa_range))
+@@ -611,7 +612,7 @@ struct cxl_dc_tag_group *cxl_unlisted_group(struct cxl_memdev_state *mds,
+ 
+ 	guard(mutex)(&cxl_dc_group_lock);
+ 	list_for_each_entry(group, &cxl_dc_groups, node) {
+-		if (cxled_to_mds(group->cxlr_dax->cxled) != mds)
++		if (group->cxlr_dax->cxlmd != mds->cxlds.cxlmd)
+ 			continue;
+ 		xa_for_each(&group->dc_extents, idx, dc_extent) {
+ 			struct range *r = &dc_extent->dpa_range;
+@@ -700,22 +701,37 @@ void cxl_rm_tag_group(struct cxl_dc_tag_group *group)
+ }
+ 
+ /*
+- * Region teardown: the host gives every group of @cxlr_dax back to the
+- * device, which may then reassign the range, so the region's cached lines
+- * are invalidated first.  Teardown cannot be refused: a failed invalidation
+- * is reported by cxl_region_invalidate_memregion() and the release goes on.
++ * Give every group of @cxlr_dax back with a Release DC, then remove it.  The
++ * region's cached lines are invalidated first, as the device may reassign
++ * the range; a failed invalidation is reported and the release goes on.
++ *
++ * The memdev may be deleted by now, as the detach that started this teardown
++ * dropped cxl_rwsem.region before releasing the region driver.  The reference
++ * in cxlr_dax keeps struct cxl_memdev; cxl_memdev_rwsem keeps cxlmd->cxlds,
++ * which cxl_memdev_shutdown() clears on deletion.  A deleted device gets no
++ * Release DC.
+  */
+ void cxl_dax_region_release_groups(struct cxl_dax_region *cxlr_dax)
+ {
++	struct cxl_memdev *cxlmd = cxlr_dax->cxlmd;
++	struct cxl_memdev_state *mds = NULL;
+ 	struct cxl_dc_tag_group *group;
+ 
++	/* Lock order: cxl_memdev_rwsem, then cxl_rwsem.region; the scan does the same */
++	guard(rwsem_read)(&cxl_memdev_rwsem);
+ 	guard(rwsem_write)(&cxl_rwsem.region);
+ 	group = cxlr_dax_first_group(cxlr_dax);
+ 	if (!group)
+ 		return;
++	if (cxlmd->cxlds)
++		mds = to_cxl_memdev_state(cxlmd->cxlds);
++	if (!mds)
++		dev_dbg(&cxlr_dax->dev, "%s gone; dropping its groups unreleased\n",
++			dev_name(&cxlmd->dev));
+ 	cxl_region_invalidate_memregion(cxlr_dax->cxlr);
+ 	do {
+-		cxl_send_group_release(group);
++		if (mds)
++			cxl_send_group_release(mds, group);
+ 		cxl_rm_tag_group(group);
+ 	} while ((group = cxlr_dax_first_group(cxlr_dax)));
+ }
+diff --git a/drivers/cxl/core/mbox.c b/drivers/cxl/core/mbox.c
+index 8f281e3523..0c835c8d19 100644
+--- a/drivers/cxl/core/mbox.c
++++ b/drivers/cxl/core/mbox.c
+@@ -1275,9 +1275,9 @@ static int stage_group_release(struct cxl_dc_tag_group *group,
+ }
+ 
+ /* Give @group's capacity back to the device with a Release DC */
+-void cxl_send_group_release(struct cxl_dc_tag_group *group)
++void cxl_send_group_release(struct cxl_memdev_state *mds,
++			    struct cxl_dc_tag_group *group)
+ {
+-	struct cxl_memdev_state *mds = cxled_to_mds(group->cxlr_dax->cxled);
+ 	LIST_HEAD(acks);
+ 	int cnt, rc;
+ 
+@@ -2464,12 +2464,25 @@ static int cxl_read_extent_list(struct cxl_memdev_state *mds,
+ static int __cxl_process_extent_list(struct cxl_dax_region *cxlr_dax)
+ {
+ 	struct cxl_endpoint_decoder *cxled = cxlr_dax->cxled;
+-	struct cxl_memdev_state *mds = cxled_to_mds(cxled);
++	struct cxl_memdev *cxlmd = cxlr_dax->cxlmd;
++	struct cxl_memdev_state *mds = NULL;
+ 	struct range dpa_range;
+ 	LIST_HEAD(recovered);
+ 	LIST_HEAD(outside);
+ 	int rc;
+ 
++	/*
++	 * An admin's detach clears the decoder's region without waiting for
++	 * this probe, and the memdev's removal waits only for an attached
++	 * decoder, so the memdev can go away mid-scan.  Its driver state goes
++	 * with it: hold cxl_memdev_rwsem across the read.
++	 */
++	guard(rwsem_read)(&cxl_memdev_rwsem);
++	if (cxlmd->cxlds)
++		mds = to_cxl_memdev_state(cxlmd->cxlds);
++	if (!mds)
++		return -ENXIO;
++
+ 	/*
+ 	 * Building a group goes through mds->dc_chain.group, shared with the
+ 	 * event path, so hold its lock.  Stage into a private list so an event
+diff --git a/drivers/cxl/core/memdev.c b/drivers/cxl/core/memdev.c
+index 279914f2a9..08cfc64aa7 100644
+--- a/drivers/cxl/core/memdev.c
++++ b/drivers/cxl/core/memdev.c
+@@ -11,7 +11,7 @@
+ #include "trace.h"
+ #include "core.h"
+ 
+-static DECLARE_RWSEM(cxl_memdev_rwsem);
++DECLARE_RWSEM(cxl_memdev_rwsem);
+ 
+ /*
+  * An entire PCI topology full of devices should be enough for any
+diff --git a/drivers/cxl/core/region_dax.c b/drivers/cxl/core/region_dax.c
+index 810dff811d..676aa0787a 100644
+--- a/drivers/cxl/core/region_dax.c
++++ b/drivers/cxl/core/region_dax.c
+@@ -14,8 +14,10 @@ static void cxl_dax_region_release(struct device *dev)
+ {
+ 	struct cxl_dax_region *cxlr_dax = to_cxl_dax_region(dev);
+ 
+-	if (cxlr_dax->cxled)
++	if (cxlr_dax->cxled) {
++		put_device(&cxlr_dax->cxlmd->dev);
+ 		put_device(&cxlr_dax->cxled->cxld.dev);
++	}
+ 	ida_destroy(&cxlr_dax->extent_ida);
+ 	ida_destroy(&cxlr_dax->tag_group_ida);
+ 	kfree(cxlr_dax);
+@@ -70,11 +72,17 @@ static struct cxl_dax_region *cxl_dax_region_alloc(struct cxl_region *cxlr)
+ 
+ 	/*
+ 	 * DC regions are not interleaved.  The decoder may detach from the
+-	 * region while its groups are still held, so hold a reference.
++	 * region while its groups are still held, and the teardown that
++	 * returns them to the device runs after that detach dropped the
++	 * lock, so hold the decoder and the memdev it belongs to, as a pmem
++	 * region holds the memdevs it maps.  A reference keeps the memdev,
++	 * not its driver state: that is read under cxl_memdev_rwsem.
+ 	 */
+ 	if (cxlr->mode == CXL_PARTMODE_DYNAMIC_RAM) {
+ 		cxlr_dax->cxled = p->targets[0];
+ 		get_device(&cxlr_dax->cxled->cxld.dev);
++		cxlr_dax->cxlmd = cxled_to_memdev(cxlr_dax->cxled);
++		get_device(&cxlr_dax->cxlmd->dev);
+ 	}
+ 
+ 	dev = &cxlr_dax->dev;
+@@ -124,8 +132,8 @@ DEFINE_FREE(unpublish_cxl_dax_region, struct cxl_dax_region *,
+ /*
+  * Runs from cxl_dax_region_probe().  The region's parameters may not be
+  * read here: a concurrent detach clears p->targets[] under cxl_rwsem.region
+- * before it waits for this probe.  The scan uses the decoder recorded at
+- * allocation instead; cxlr_dax holds a reference on it.
++ * before it waits for this probe.  The scan uses the decoder and memdev
++ * recorded at allocation instead; cxlr_dax holds references on both.
+  */
+ int cxl_region_add_existing_extents(struct cxl_dax_region *cxlr_dax)
+ {
+diff --git a/drivers/cxl/cxl.h b/drivers/cxl/cxl.h
+index 1101fb6579..aba782fb88 100644
+--- a/drivers/cxl/cxl.h
++++ b/drivers/cxl/cxl.h
+@@ -605,8 +605,14 @@ struct cxl_dax_region {
+ 	/* ids for the extentX.Y and tag_groupX.Y devices under this region */
+ 	struct ida extent_ida;
+ 	struct ida tag_group_ida;
+-	/* The region's single endpoint decoder: DC regions are not interleaved */
++	/*
++	 * The region's single endpoint decoder (DC regions are not
++	 * interleaved) and its memdev, both held: the teardown that returns
++	 * the groups runs after the detach that started it dropped the lock.
++	 * The memdev's driver state is used under cxl_memdev_rwsem only.
++	 */
+ 	struct cxl_endpoint_decoder *cxled;
++	struct cxl_memdev *cxlmd;
+ 	/* Set once the probe has read the device's pre-existing extents. */
+ 	bool extents_scanned;
+ };
