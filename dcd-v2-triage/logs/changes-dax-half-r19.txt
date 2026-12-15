@@ -1,0 +1,157 @@
+Changes sections of the DAX half (positions 15-30) at squashed-r19 (991ec73090), dropped in r20
+(Anisa, 14 Dec: never posted, so no changelog).  Kept here for the record.
+
+### 15 3c4cbd30e8 cxl/mem: Expose dynamic ram 1 partition in sysfs
+Changes:
+1. The dynamic_ram_1 group is re-evaluated when cxl_event_config()
+   disables DCD, which runs after the memdev registers; the group used
+   to stay visible on a device whose DC event log cannot be serviced
+   (Sashiko).
+2. shareable and read_only are absent until the partition's CDAT DSMAS
+   entry has been applied, as qos_class is while it has no value; they
+   used to read 0 between memdev registration and the endpoint probe
+   (Sashiko).
+
+
+### 16 1f34156574 cxl/region/extent: Expose dc_extent information in sysfs
+Changes:
+1. ABI: untagged extents are extentX.Y children of the dax_region, not
+   of an "untagged" device (Anisa).
+2. dc_extent_visible() reaches the decoder and the memdev through the
+   group's dax region; dc_extent no longer records the decoder (follows
+   the single-list rework).
+3. The attribute is spelled shared_extn_seq, like the struct field and
+   the trace event (Alison Schofield).
+
+
+### 17 09d6c50ea8 cxl/region/extent: Expose tag group uuid and size in sysfs
+Changes:
+1. The untagged device and its null-UUID attribute are gone: untagged
+   extents are direct children of the dax_region (Anisa).
+2. size is a member fixed when the group is built; size_show() no
+   longer walks the extents under RCU, which the single-list rework
+   removed (Richard Cheng).
+
+
+### 18 3e36207cf6 cxl/region: Add create_dynamic_ram*_region to root decoders
+Changes:
+1. The files are create_dynamic_ram_shareable_region and
+   create_dynamic_ram_shareable_ro_region, spelled like the decoder mode
+   selectors (Jonathan Cameron).
+2. The ABI entry dates the create_dynamic_ram*_region files v7.5, like
+   the series' other new entries.
+
+
+### 19 9ab1b7ad08 tools/testing/cxl: Make event logs dynamic
+
+### 20 be2a87c49e tools/testing/cxl: Add DC Regions to mock mem data
+Changes:
+1. New dc_lose_extent attribute for the DC event log overflow test.
+2. The mock enables DCD for its own devices, ahead of the commit that
+   enables it for every device once the dax plumbing is in place, so
+   that the extent handling can be tested at this point of the series.
+3. The mock refuses an Add Dynamic Capacity Response entry that
+   overlaps an extent it already lists as accepted, by an earlier
+   response or earlier in the same one, as a device does (Invalid
+   Physical Address, CXL r4.0 8.2.10.9.9.3), so that the host-side
+   duplicate checks can be tested against it (Sashiko).
+4. The mock CDAT parser marks the DC partition's DSMAS flags as applied,
+   as cxl_memdev_apply_dsmas() does, so shareable and read_only are
+   visible under cxl_test.
+5. Extent bookkeeping is allocated plainly and freed when the extent
+   leaves the mock and at unbind, instead of being left to devres,
+   which freed it before the memdev went away (Sashiko).
+6. Get DC Extent List returns no more extents than the output payload
+   holds and sets size_out; a Release Dynamic Capacity that names an
+   extent the host does not hold fails as a whole, as Invalid Physical
+   Address, instead of being ignored (Sashiko).
+7. A forced delete also drops the extent from the accepted list, as a
+   device that took capacity back no longer lists it; the host's
+   re-read of the list then sees it gone.
+
+
+### 21 a379d0e69c cxl + dax: Surface dax_resources on DCD Add Capacity events
+Changes:
+1. Notify the dax region from cxl_online_group(), after the Add
+   response and cxl_online_tag_group(); a group the dax region refuses is
+   torn down and released with Release DC (Richard Cheng).
+2. cxlr_notify_extent() takes the group and reaches the dax region
+   through it, since the release lookup no longer goes through
+   cxlr->cxlr_dax; the hook is cleared by devres after the DAX devices
+   rather than in remove(), which left a window where a release found
+   its group with no hook to refuse it (follows the single-list rework,
+   Richard Cheng).
+3. kernel-doc for dax_region_add_resources() describes its parameters
+   and return value (W=1 build warnings, Sashiko).
+
+
+### 22 0560a7f2a2 cxl + dax: Release dax_resources on DCD Release Capacity events
+Changes:
+1. Forced Capacity Release, and capacity found missing after a DC event
+   log overflow, no longer panic outright: the host re-reads the extent
+   list and gives up what the device no longer lists, and panics when a
+   group cannot be removed, as the dax layer refuses for capacity in
+   use (Jonathan Cameron, Alison Schofield).  A forced
+   release is not answered: the device has removed what the records
+   name, so a Release Dynamic Capacity command for it would be refused
+   (Sashiko, D5; ties to Alison's A64/A66).
+2. kernel-doc for dax_region_rm_resources() describes its parameters
+   and return value (W=1 build warnings, Sashiko).
+3. The resync after a log overflow returns the still-listed members of
+   a group it gives up with a Release Dynamic Capacity command, as a
+   release of any member releases the group, reports a release that
+   fails instead of stopping at it, and goes on to the next group
+   (Sashiko, D6/D7).
+4. cxl_flush_rm_tag_group() takes a forced flag: a forced release
+   reports a failed cache invalidation and goes on, as the device no
+   longer offers the capacity, where a device-initiated release holds
+   the group for retry.
+
+
+### 23 82afeede54 dax/bus: Factor out dev dax resize logic
+
+### 24 8078ef6608 dax/bus: Add uuid sysfs attribute to dax devices
+
+### 25 98ae377803 dax/bus: Reject resize on DC dax devices and enforce 0-size creation
+
+### 26 2e5cb02049 dax/bus: Tag-aware uuid claim and show on DC dax devices
+Changes:
+1. dax_region_walk_extents() also visits the extents that are direct
+   children of the dax_region: untagged extents moved there when the
+   per-region untagged device went away, and the claim walk only looked
+   one level below each child, so uuid="0" found nothing (ndctl
+   cxl-dcd.sh).
+2. The uuid ABI entry says the attribute is read-only on devices outside
+   a DC region, where it promised -EOPNOTSUPP for a write the file mode
+   refuses first.
+3. A tagged claim that fails part-way also unregisters the mapping
+   devices of the ranges it rolls back, as dev_dax_shrink() does; they
+   used to outlive their ranges and index freed ranges[] entries
+   (Sashiko).
+
+
+### 27 3db0d2a60d dax: Refuse writable opens of read-only dynamic capacity
+Changes:
+1. The fsdev character device refuses writable opens of read-only
+   capacity like the dax device does; a filesystem writing through the
+   dax_device itself is out of its reach and is told so (Sashiko).
+
+
+### 28 2eb07cb17b Documentation/cxl: Document DC-backed DAX regions
+Changes:
+1. No "untagged" device: untagged extents are direct children of the
+   dax_region (Anisa).
+2. dax-driver.rst now matches the code: the tag group holds its members
+   and is their parent, the DAX layer is given a group with one
+   all-or-none dax_region_add_resources() call and asked before the
+   group is removed, a claimed group is kept whole until its DAX
+   device is destroyed, and a uuid write on a non-DC device fails at
+   open with EACCES rather than with -EOPNOTSUPP (Sashiko).
+3. What a forced release, and capacity missing after a log overflow,
+   mean for the DAX layer is stated.
+
+
+### 29 8c79bdcbdb cxl/mem: Enable dynamic capacity support
+
+### 30 991ec73090 .github: add ndctl-test-runner
+

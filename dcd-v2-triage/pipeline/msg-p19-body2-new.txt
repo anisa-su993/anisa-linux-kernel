@@ -1,0 +1,6 @@
+__dev_dax_resize() and gains an optional @dax_resource; a thin
+dev_dax_resize_static() wrapper passes the region resource and NULL,
+so static behaviour is unchanged.  The amount allocated is returned
+through a resource_size_t argument rather than as the ssize_t return
+value, which cannot hold a 2 GiB step on a 32-bit kernel with 64-bit
+resources.  The

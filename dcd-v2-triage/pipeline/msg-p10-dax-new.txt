@@ -1,0 +1,2 @@
+The check to see if an extent is not in use before it gets released is
+added separately.

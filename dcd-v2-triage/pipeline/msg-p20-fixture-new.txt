@@ -1,0 +1,9 @@
+Define mock_dc_partition information within the mock memory data. Add
+sysfs entries on the mock device to inject and delete extents.
+
+The memdev with platform id 0 gets the serial MOCK_DC_SHAREABLE_SERIAL
+(0xdcdc) in place of 1: cxl_test marks its DC partition shareable, no
+extents are pre-injected on it, and dc_inject_shared_extent injects
+extents with a shared extent sequence number on it.
+dc_force_del_extent sends a Forced Capacity Release record for an
+accepted extent.

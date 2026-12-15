@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/907188311055/scratchpad/src/linux-percommit/scripts/spdxcheck.py", line 6, in <module>
+    from ply import lex, yacc
+ModuleNotFoundError: No module named 'ply'
+CHECK: Alignment should match open parenthesis
+#1211: FILE: drivers/cxl/core/region_dax.c:125:
++DEFINE_FREE(unpublish_cxl_dax_region, struct cxl_dax_region *,
++	if (!IS_ERR_OR_NULL(_T)) {
+
+total: 0 errors, 0 warnings, 1 checks, 1192 lines checked
+
+NOTE: For some of the reported defects, checkpatch may be able to
+      mechanically convert to the typical style using --fix or --fix-inplace.
+
+/tmp/claude-0/s/907188311055/scratchpad/percommit-logs-squashed-r19/05-d7301e587.patch has style problems, please review.
+
+NOTE: Ignored message types: FILE_PATH_CHANGES
+
+NOTE: If any of the errors are false positives, please report
+      them to the maintainer, see CHECKPATCH in MAINTAINERS.

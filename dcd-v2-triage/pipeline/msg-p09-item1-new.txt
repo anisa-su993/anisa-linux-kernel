@@ -1,0 +1,10 @@
+1. The check is made on the host-wide list of online groups the add
+   path already keeps, replacing the former cxl_tag_* registry and the
+   cxl_tag_already_committed() scan: cxl_build_tag_group() refuses a
+   repeated tag in the Add response, and register_tag_group() checks
+   again as the group comes online, for two memdevs accepting the same
+   tag at once (follows the single-list rework, Richard Cheng,
+   Sashiko).
+2. One online group per tag is stated as the host's rule, without a
+   claim about what the spec requires, and the warning no longer calls
+   a repeated tag a firmware bug (Alison Schofield).

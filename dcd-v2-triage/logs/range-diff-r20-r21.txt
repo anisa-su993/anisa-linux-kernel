@@ -1,0 +1,991 @@
+ 1:  18bb6d601 =  1:  3c380cf45 cxl/port: Add dynamic capacity options to endpoint decoder mode
+ 2:  7f679f9d2 =  2:  d631636c1 cxl/region: Add dynamic DAX region support
+ 3:  7687b2282 =  3:  583820160 cxl/mem: Introduce DC event handlers
+ 4:  d0e2ff705 =  4:  ff80f3616 cxl/extent: Handle DC Add Capacity events
+ 5:  b9a1ab6fa =  5:  900f498b6 cxl/mem: Drop misaligned DCD extent groups
+ 6:  695e68347 =  6:  a1c9ba224 cxl/extent: Validate DC extents against their partition
+ 7:  a755b694c =  7:  5127209e8 cxl/mem: Enforce tag-group semantics
+ 8:  4e528c33d !  8:  857d3c9ad cxl/extent: Enforce cross-region tag uniqueness
+    @@ Commit message
+     
+         The host treats a tag as the name of one allocation: the extents that
+         share it are accepted and released as a whole, and their capacity is
+    -    claimed by that name.  The spec does not require a tag to be unique
+    -    across the memdevs of a host (CXL r4.0 Table 8-230 makes it an opaque
+    -    context, required only for shareable capacity), so this is host policy:
+    -    a second group with a tag that is already online would make the name
+    -    ambiguous, and is refused.
+    +    claimed by that name.  CXL r4.0 Table 8-230 makes the tag an opaque
+    +    context, required only for shareable capacity; the host keeps it unique
+    +    across its memdevs, since a second group with a tag that is already
+    +    online would make the name ambiguous, and refuses it.
+     
+         Nothing checks a new group's tag against the groups already online:
+         tag_group_insert_extent() only compares it with the chain group being
+         assembled.
+     
+    -    Check the tag as the group registers on the host-wide list of online
+    -    groups, under the list lock, so the check and the insert are one step:
+    -    a non-null tag already on the list refuses the group with -EBUSY.  The
+    -    Add response has gone out by then, so the group is given back with a
+    -    Release DC like any other online failure.  Null uuids are not compared:
+    -    untagged extents are not associated with a single allocation.
+    +    Check the tag against the host-wide list of online groups before the
+    +    group is built, so that a repeated tag is refused in the Add response
+    +    and the capacity stays with the device, and again as the group
+    +    registers on that list, under the list lock: two memdevs can accept
+    +    the same tag at once, and the second to register is refused with
+    +    -EBUSY and given back with a Release DC like any other online failure.
+    +    Null uuids are not compared: untagged extents are not associated with
+    +    a single allocation.
+     
+         Signed-off-by: Anisa Su <anisa.su@samsung.com>
+         Tested-by: Wonjae Lee <wj28.lee@samsung.com>
+    @@ Commit message
+     
+         ---
+         Changes:
+    -    1. The check moved into register_tag_group(), on the host-wide list the
+    -       add path already keeps, replacing the separate pre-build
+    -       cxl_tag_already_committed() scan and the former cxl_tag_* registry;
+    -       a duplicate is accepted and released rather than left out of the
+    -       response (follows the response-before-online change and the
+    -       single-list rework, Richard Cheng, Sashiko).
+    -    2. One online group per tag is stated as host policy, not as a spec
+    -       rule, and the warning no longer calls a repeated tag a firmware bug
+    -       (Alison Schofield).
+    +    1. The check is made on the host-wide list of online groups the add
+    +       path already keeps, replacing the former cxl_tag_* registry and the
+    +       cxl_tag_already_committed() scan: cxl_build_tag_group() refuses a
+    +       repeated tag in the Add response, and register_tag_group() checks
+    +       again as the group comes online, for two memdevs accepting the same
+    +       tag at once (follows the single-list rework, Richard Cheng,
+    +       Sashiko).
+    +    2. One online group per tag is stated as the host's rule, without a
+    +       claim about what the spec requires, and the warning no longer calls
+    +       a repeated tag a firmware bug (Alison Schofield).
+    +
+    + ## drivers/cxl/core/core.h ##
+    +@@ drivers/cxl/core/core.h: int devm_cxl_add_dax_region(struct cxl_region *cxlr);
+    + int devm_cxl_add_pmem_region(struct cxl_region *cxlr);
+    + void kill_regions(struct cxl_root_decoder *cxlrd);
+    + 
+    ++bool cxl_tag_online(const uuid_t *tag);
+    + int cxl_add_extent(struct cxl_memdev_state *mds, struct cxl_extent *extent,
+    + 		   u16 seq_num);
+    + int cxl_online_tag_group(struct cxl_dc_tag_group *group);
+    +@@ drivers/cxl/core/core.h: static inline u64 cxl_dpa_to_hpa(struct cxl_region *cxlr,
+    + 	return ULLONG_MAX;
+    + }
+    + 
+    ++static inline bool cxl_tag_online(const uuid_t *tag)
+    ++{
+    ++	return false;
+    ++}
+    ++
+    + static inline int cxl_add_extent(struct cxl_memdev_state *mds,
+    + 				 struct cxl_extent *extent, u16 seq_num)
+    + {
+     
+      ## drivers/cxl/core/extent.c ##
+     @@
+    @@ drivers/cxl/core/extent.c
+     +			return true;
+     +	return false;
+     +}
+    ++
+    ++/* Checked before a group is accepted; register_tag_group() checks again */
+    ++bool cxl_tag_online(const uuid_t *tag)
+    ++{
+    ++	guard(mutex)(&cxl_dc_group_lock);
+    ++	return tag_online(tag);
+    ++}
+     +
+      static int register_tag_group(struct cxl_dc_tag_group *group)
+      {
+    @@ drivers/cxl/core/extent.c
+      	list_add_tail(&group->node, &cxl_dc_groups);
+      	return 0;
+      }
+    +
+    + ## drivers/cxl/core/mbox.c ##
+    +@@ drivers/cxl/core/mbox.c: static int cxl_build_tag_group(struct cxl_memdev_state *mds, const uuid_t *tag,
+    + 		goto err_discard;
+    + 	}
+    + 
+    ++	/* A tag names one allocation: a repeated one is refused in the response */
+    ++	if (cxl_tag_online(tag)) {
+    ++		dev_warn_ratelimited(dev,
+    ++				     "Tag %pUb already online on this host; refusing the group\n",
+    ++				     tag);
+    ++		rc = -EBUSY;
+    ++		goto err_discard;
+    ++	}
+    ++
+    + 	/* Each extent gets a dense dax-side seq_num, 0..n-1 */
+    + 	list_for_each_entry(pos, group, list) {
+    + 		rc = cxl_add_extent(mds, &pos->extent, group_cnt);
+ 9:  482afb2bc !  9:  9c49f55a6 cxl/extent: Handle DC Release Capacity events
+    @@ Commit message
+            of online groups instead of walking decoder -> region -> dax region,
+            which a concurrent region teardown clears; a release racing that
+            teardown no longer acks capacity the teardown is still returning,
+    -       cxl_flush_rm_tag_group() takes the group alone, and cxl_rm_pending()
+    -       holds cxl_rwsem.region alone, no longer the DPA lock the decoder
+    -       lookup needed (Richard Cheng, Sashiko).
+    +       and cxl_rm_pending() holds cxl_rwsem.region alone, no longer the
+    +       DPA lock the decoder lookup needed (Richard Cheng, Sashiko).
+         2. The 20 s watchdog patch is dropped, so the mention of it is gone; a
+            release chain still open when the memdev driver detaches is dropped
+            without a response, as before (Anisa).
+         3. The release functions are renamed for what they do:
+    -       cxl_queue_group_release() and cxl_flush_rm_tag_group() here,
+            cxl_send_group_release() and cxl_rm_tag_group() in the Add Capacity
+            patch (Alison Schofield).
+         4. A zero-length or wrapped release record is refused and held with a
+    @@ Commit message
+            (Alison Schofield).
+         6. The Release Dynamic Capacity payload is kvzalloc()ed, like the Add
+            response (Sashiko).
+    +    7. The groups a chain names are resolved before any is torn down, and
+    +       a region's cached lines are invalidated once for all of the chain's
+    +       groups there, not once per group; cxl_queue_group_release() and
+    +       cxl_flush_rm_tag_group() are gone (Sashiko).
+     
+      ## drivers/cxl/core/core.h ##
+     @@ drivers/cxl/core/core.h: void kill_regions(struct cxl_root_decoder *cxlrd);
+    - 
+    + bool cxl_tag_online(const uuid_t *tag);
+      int cxl_add_extent(struct cxl_memdev_state *mds, struct cxl_extent *extent,
+      		   u16 seq_num);
+     +int cxl_resolve_extent(struct cxl_memdev_state *mds, struct cxl_extent *extent,
+     +		       struct cxl_dc_tag_group **groupp);
+    -+int cxl_flush_rm_tag_group(struct cxl_dc_tag_group *group);
+      int cxl_online_tag_group(struct cxl_dc_tag_group *group);
+      void cxl_rm_tag_group(struct cxl_dc_tag_group *group);
+      void cxl_dax_region_release_groups(struct cxl_dax_region *cxlr_dax);
+    @@ drivers/cxl/core/core.h: static inline int cxl_add_extent(struct cxl_memdev_stat
+     +	*groupp = NULL;
+     +	return -ENXIO;
+     +}
+    -+
+    -+static inline int cxl_flush_rm_tag_group(struct cxl_dc_tag_group *group)
+    -+{
+    -+	return -ENXIO;
+    -+}
+     +
+      static inline int cxl_online_tag_group(struct cxl_dc_tag_group *group)
+      {
+    @@ drivers/cxl/core/extent.c: int cxl_add_extent(struct cxl_memdev_state *mds, stru
+     +	}
+     +	return -ENXIO;
+     +}
+    -+
+    -+/**
+    -+ * cxl_flush_rm_tag_group() - tear a tag group down for a device release
+    -+ * @group: the group to release
+    -+ *
+    -+ * The caller acknowledges the group to the device as a whole; the group is
+    -+ * dropped without a Release DC of its own.
+    -+ *
+    -+ * Return: 0 when the group is gone, negative when the caller must leave it
+    -+ * intact and let the device retry.
+    -+ */
+    -+int cxl_flush_rm_tag_group(struct cxl_dc_tag_group *group)
+    -+{
+    -+	int rc;
+    -+
+    -+	/*
+    -+	 * Invalidate CPU caches for the region before releasing the capacity
+    -+	 * back to the device so it cannot reassign the range while stale
+    -+	 * cached data lingers.  On failure do not release: leave the tag
+    -+	 * group intact and let the device retry.
+    -+	 */
+    -+	rc = cxl_region_invalidate_memregion(group->cxlr_dax->cxlr);
+    -+	if (rc)
+    -+		return rc;
+    -+
+    -+	cxl_rm_tag_group(group);
+    -+	return 0;
+    -+}
+     +
+      /*
+       * Take @dc_extent out of the group, then drop it in whatever state the
+    @@ drivers/cxl/core/mbox.c: static int cxl_add_pending(struct cxl_memdev_state *mds
+      	return 0;
+      }
+      
+    -+/*
+    -+ * Tear @group down and queue every member on @acks.  Members are queued
+    -+ * before cxl_rm_tag_group() frees them; on failure nothing is queued and the
+    -+ * group stays intact for the device to retry.  Returns the number queued.
+    -+ */
+    -+static int cxl_queue_group_release(struct cxl_dc_tag_group *group,
+    -+				   struct list_head *acks)
+    -+{
+    -+	LIST_HEAD(members);
+    -+	int cnt, rc;
+    -+
+    -+	cnt = stage_group_release(group, &members);
+    -+	if (cnt < 0)
+    -+		return cnt;
+    -+
+    -+	rc = cxl_flush_rm_tag_group(group);
+    -+	if (rc) {
+    -+		drop_extent_group(&members);
+    -+		return rc;
+    -+	}
+    -+
+    -+	list_splice_tail(&members, acks);
+    -+	return cnt;
+    -+}
+    -+
+     +/*
+     + * Upper bound on the entries a Release DC for @pending carries: every
+     + * untracked extent, and every member of each group an extent names.  A
+    @@ drivers/cxl/core/mbox.c: static int cxl_add_pending(struct cxl_memdev_state *mds
+     +	return cnt;
+     +}
+     +
+    ++/* Whether a group before @groups[i] lies in the same region as it */
+    ++static bool region_invalidated(struct cxl_dc_tag_group **groups,
+    ++			       unsigned int i)
+    ++{
+    ++	struct cxl_region *cxlr = groups[i]->cxlr_dax->cxlr;
+    ++
+    ++	while (i--)
+    ++		if (groups[i] && groups[i]->cxlr_dax->cxlr == cxlr)
+    ++			return true;
+    ++	return false;
+    ++}
+    ++
+    ++/*
+    ++ * Invalidate the cached lines of each region that a group in @groups lies
+    ++ * in, once per region, before the capacity goes back to the device, which
+    ++ * may reassign it.  The groups of a region that cannot be invalidated are
+    ++ * cleared from @groups and stay intact for the device to retry.
+    ++ */
+    ++static void invalidate_group_regions(struct device *dev,
+    ++				     struct cxl_dc_tag_group **groups,
+    ++				     unsigned int n)
+    ++{
+    ++	for (unsigned int i = 0; i < n; i++) {
+    ++		struct cxl_region *cxlr;
+    ++		int rc;
+    ++
+    ++		if (!groups[i] || region_invalidated(groups, i))
+    ++			continue;
+    ++		cxlr = groups[i]->cxlr_dax->cxlr;
+    ++		rc = cxl_region_invalidate_memregion(cxlr);
+    ++		if (!rc)
+    ++			continue;
+    ++		for (unsigned int j = i; j < n; j++) {
+    ++			if (!groups[j] || groups[j]->cxlr_dax->cxlr != cxlr)
+    ++				continue;
+    ++			dev_dbg(dev, "DC release of tag %pUb deferred: %d\n",
+    ++				&groups[j]->uuid, rc);
+    ++			groups[j] = NULL;
+    ++		}
+    ++	}
+    ++}
+    ++
+     +/*
+     + * Process a staged Release chain.
+     + *
+    @@ drivers/cxl/core/mbox.c: static int cxl_add_pending(struct cxl_memdev_state *mds
+     + * while the rest proceed.  Extents the host is not tracking at all (nothing
+     + * owned in range) hold no capacity here and are acknowledged as named.
+     + *
+    ++ * The groups the chain names are resolved before any is torn down, so a
+    ++ * region's cached lines are invalidated once for all of its groups here.
+     + * Everything released is acknowledged in one Release DC (More-chained when
+     + * it outgrows the mailbox payload), allocated before the first teardown:
+     + * the groups are gone by then, so only the device can still refuse it.
+    @@ drivers/cxl/core/mbox.c: static int cxl_add_pending(struct cxl_memdev_state *mds
+     +	struct cxl_mailbox *cxl_mbox = &mds->cxlds.cxl_mbox;
+     +	struct device *dev = mds->cxlds.dev;
+     +	struct cxl_extent_list_node *pos, *tmp;
+    ++	unsigned int i, ngroups = 0;
+     +	LIST_HEAD(acks);
+     +	u32 max_extents;
+     +	size_t pl_size;
+    @@ drivers/cxl/core/mbox.c: static int cxl_add_pending(struct cxl_memdev_state *mds
+     +	if (!response)
+     +		return -ENOMEM;
+     +
+    -+	/* Untracked first, before a teardown below makes a sibling look untracked */
+    -+	list_for_each_entry_safe(pos, tmp, pending, list) {
+    -+		struct cxl_dc_tag_group *group;
+    -+
+    -+		if (cxl_resolve_extent(mds, &pos->extent, &group) != -ENXIO)
+    -+			continue;
+    -+		list_move_tail(&pos->list, &acks);
+    -+	}
+    ++	/* The distinct groups the chain names: at most one per record */
+    ++	struct cxl_dc_tag_group **groups __free(kfree) =
+    ++		kcalloc(list_count_nodes(pending), sizeof(*groups), GFP_KERNEL);
+    ++	if (!groups)
+    ++		return -ENOMEM;
+     +
+    -+	list_for_each_entry(pos, pending, list) {
+    ++	list_for_each_entry_safe(pos, tmp, pending, list) {
+     +		struct cxl_dc_tag_group *group;
+     +		struct range r;
+     +
+     +		rc = cxl_resolve_extent(mds, &pos->extent, &group);
+    -+		if (rc == -ENXIO)	/* sibling of a group released above */
+    ++		if (rc == -ENXIO) {	/* nothing owned in range */
+    ++			list_move_tail(&pos->list, &acks);
+     +			continue;
+    ++		}
+     +		if (rc) {
+     +			r.start = le64_to_cpu(pos->extent.start_dpa);
+     +			r.end = r.start + le64_to_cpu(pos->extent.length) - 1;
+    @@ drivers/cxl/core/mbox.c: static int cxl_add_pending(struct cxl_memdev_state *mds
+     +					     &r, pos->extent.uuid);
+     +			continue;
+     +		}
+    ++		for (i = 0; i < ngroups; i++)
+    ++			if (groups[i] == group)
+    ++				break;
+    ++		if (i == ngroups)
+    ++			groups[ngroups++] = group;
+    ++	}
+    ++
+    ++	invalidate_group_regions(dev, groups, ngroups);
+     +
+    -+		rc = cxl_queue_group_release(group, &acks);
+    ++	/* Members are queued before cxl_rm_tag_group() frees them */
+    ++	for (i = 0; i < ngroups; i++) {
+    ++		if (!groups[i])
+    ++			continue;
+    ++		rc = stage_group_release(groups[i], &acks);
+     +		if (rc < 0) {
+     +			dev_dbg(dev, "DC release of tag %pUb deferred: %d\n",
+    -+				&group->uuid, rc);
+    ++				&groups[i]->uuid, rc);
+     +			continue;
+     +		}
+    ++		cxl_rm_tag_group(groups[i]);
+     +	}
+     +
+     +	rc = send_dc_response(cxl_mbox, CXL_MBOX_OP_RELEASE_DC, &acks, response,
+10:  c7c4066d0 ! 10:  e66efaf2b cxl/region: Read existing extents when the dax region probes
+    @@ Commit message
+         response follows the scan.  cxl_add_extent() and cxl_add_pending()
+         take an 'existing' flag for this, and a recovered group that fails
+         validation or online is released back to the device with Release DC
+    -    instead of being left out of a response.
+    +    instead of being left out of a response.  A recovered group that
+    +    repeats a tag or a range the host already holds is dropped instead,
+    +    with an error: a Release DC for it would name capacity in use, and
+    +    the fabric manager has to sort it out.
+     
+         Based on an original patch by Navneet Singh.
+     
+    @@ Commit message
+         10. The dax region probe says why it refuses a host without cache
+             invalidation support; the failure used to be logged at debug level
+             only, by the driver core (Sashiko).
+    +    11. A recovered group that repeats a tag or a range the host already
+    +        holds is dropped with an error instead of being released back: the
+    +        Release DC would name capacity in use (Sashiko).
+     
+      ## drivers/cxl/core/core.h ##
+     @@ drivers/cxl/core/core.h: static inline bool cxled_dcd_enabled(struct cxl_endpoint_decoder *cxled)
+    @@ drivers/cxl/core/core.h: static inline bool cxled_dcd_enabled(struct cxl_endpoin
+      
+      #ifdef CONFIG_CXL_REGION
+      
+    -@@ drivers/cxl/core/core.h: int devm_cxl_add_pmem_region(struct cxl_region *cxlr);
+    - void kill_regions(struct cxl_root_decoder *cxlrd);
+    +@@ drivers/cxl/core/core.h: void kill_regions(struct cxl_root_decoder *cxlrd);
+      
+    + bool cxl_tag_online(const uuid_t *tag);
+      int cxl_add_extent(struct cxl_memdev_state *mds, struct cxl_extent *extent,
+     -		   u16 seq_num);
+     +		   u16 seq_num, bool existing);
+      int cxl_resolve_extent(struct cxl_memdev_state *mds, struct cxl_extent *extent,
+      		       struct cxl_dc_tag_group **groupp);
+    - int cxl_flush_rm_tag_group(struct cxl_dc_tag_group *group);
+      int cxl_online_tag_group(struct cxl_dc_tag_group *group);
+      void cxl_rm_tag_group(struct cxl_dc_tag_group *group);
+     -void cxl_dax_region_release_groups(struct cxl_dax_region *cxlr_dax);
+      #else
+      static inline u64 cxl_dpa_to_hpa(struct cxl_region *cxlr,
+      				 const struct cxl_memdev *cxlmd, u64 dpa)
+    -@@ drivers/cxl/core/core.h: static inline u64 cxl_dpa_to_hpa(struct cxl_region *cxlr,
+    +@@ drivers/cxl/core/core.h: static inline bool cxl_tag_online(const uuid_t *tag)
+      }
+      
+      static inline int cxl_add_extent(struct cxl_memdev_state *mds,
+    @@ drivers/cxl/core/extent.c: int cxl_add_extent(struct cxl_memdev_state *mds, stru
+      	if (rc)
+      		return rc;
+      
+    +@@ drivers/cxl/core/extent.c: int cxl_add_extent(struct cxl_memdev_state *mds, struct cxl_extent *extent,
+    + 				     &ext_range);
+    + 		return -EEXIST;
+    + 	case CXL_EXT_OVERLAP:
+    +-		return -ENXIO;
+    ++		return -EEXIST;
+    + 	case CXL_EXT_NEW:
+    + 		break;
+    + 	}
+     @@ drivers/cxl/core/extent.c: void cxl_dax_region_release_groups(struct cxl_dax_region *cxlr_dax)
+      		cxl_rm_tag_group(group);
+      	} while ((group = cxlr_dax_first_group(cxlr_dax)));
+    @@ drivers/cxl/core/mbox.c: static int cxl_build_tag_group(struct cxl_memdev_state
+      	if (tag_group)
+      		cxl_rm_tag_group(tag_group);
+     +	/* A fresh group is simply left out of the Add response */
+    -+	if (existing)
+    ++	if (!existing)
+    ++		return rc;
+    ++	/* A Release DC for what the host holds would free capacity in use */
+    ++	if (rc == -EEXIST || rc == -EBUSY)
+    ++		dev_err(dev,
+    ++			"Tag %pUb: recovered group repeats a tag or range the host holds; dropping it\n",
+    ++			tag);
+    ++	else
+     +		cxl_release_recovered(mds, tag, group);
+      	return rc;
+      }
+11:  fb2374b93 = 11:  3d43d67ec cxl/mem: Trace Dynamic capacity Event Record
+12:  68c14b2de ! 12:  7c8402b81 cxl/mem: Read the extent list when the DC event log overflows
+    @@ drivers/cxl/core/core.h: int cxl_add_extent(struct cxl_memdev_state *mds, struct
+      		       struct cxl_dc_tag_group **groupp);
+     +struct cxl_dc_tag_group *cxl_unlisted_group(struct cxl_memdev_state *mds,
+     +					    struct list_head *listed);
+    - int cxl_flush_rm_tag_group(struct cxl_dc_tag_group *group);
+      int cxl_online_tag_group(struct cxl_dc_tag_group *group);
+      void cxl_rm_tag_group(struct cxl_dc_tag_group *group);
+    + #else
+     @@ drivers/cxl/core/core.h: static inline int cxl_resolve_extent(struct cxl_memdev_state *mds,
+      	return -ENXIO;
+      }
+    @@ drivers/cxl/core/core.h: static inline int cxl_resolve_extent(struct cxl_memdev_
+     +	return NULL;
+     +}
+     +
+    - static inline int cxl_flush_rm_tag_group(struct cxl_dc_tag_group *group)
+    + static inline int cxl_online_tag_group(struct cxl_dc_tag_group *group)
+      {
+    - 	return -ENXIO;
+    + 	return 0;
+     
+      ## drivers/cxl/core/extent.c ##
+     @@ drivers/cxl/core/extent.c: int cxl_resolve_extent(struct cxl_memdev_state *mds, struct cxl_extent *extent,
+    @@ drivers/cxl/core/extent.c: int cxl_resolve_extent(struct cxl_memdev_state *mds,
+     +	return NULL;
+     +}
+     +
+    - /**
+    -  * cxl_flush_rm_tag_group() - tear a tag group down for a device release
+    -  * @group: the group to release
+    + /*
+    +  * Take @dc_extent out of the group, then drop it in whatever state the
+    +  * online got it to: registered, initialized but not added, or never touched.
+     
+      ## drivers/cxl/core/mbox.c ##
+     @@ drivers/cxl/core/mbox.c: static void cxl_handle_dcd_event_records(struct cxl_memdev_state *mds,
+13:  482629d90 ! 13:  1d65b66f0 Documentation/cxl: Document DCD extent handling
+    @@ Commit message
+             groups without a Release Dynamic Capacity command and that a missing
+             platform invalidation is what gets reported; the release rules say a
+             record for part of a held extent names the whole of it (Sashiko).
+    +    13. The tag rule is checked before the Add response; a Region
+    +        Configuration Updated record does not drop a chain; the invalidation
+    +        is once per region for a release chain; a recovered group that
+    +        repeats held capacity is dropped (Sashiko).
+     
+      ## Documentation/driver-api/cxl/linux/cxl-driver.rst ##
+     @@ Documentation/driver-api/cxl/linux/cxl-driver.rst: from HPA to DPA.  This is why they must be aware of the entire interleave set.
+    @@ Documentation/driver-api/cxl/linux/cxl-driver.rst: from HPA to DPA.  This is why
+     +online is by then the host's, and is returned with a Release Dynamic
+     +Capacity command rather than left pending on the device.
+     +
+    -+One rule is checked as a group comes online: a non-null tag may be
+    -+online only once on the host, across all regions and memdevs.  The spec
+    -+does not require that.  It is host policy, because the tag is the name
+    -+by which an allocation is released and claimed.  A group that repeats
+    -+an online tag is returned to the device like any other group that
+    -+fails to come online.
+    ++One rule is checked before a group is accepted: a non-null tag may be
+    ++online only once on the host, across all regions and memdevs, because
+    ++the tag is the name by which an allocation is released and claimed.  A
+    ++group that repeats an online tag is refused in the Add Dynamic
+    ++Capacity Response, so the capacity stays with the device.  The rule is
+    ++checked again as the group comes online, which catches two memdevs
+    ++accepting the same tag at once; a group refused there is returned to
+    ++the device like any other group that fails to come online.
+     +
+     +The host does not retry a Release Dynamic Capacity command that fails.
+     +The failure is logged at error level, and the device goes on counting
+    @@ Documentation/driver-api/cxl/linux/cxl-driver.rst: from HPA to DPA.  This is why
+     +
+     +A chain that cannot be completed is refused as a whole with an empty
+     +Add Dynamic Capacity Response, so that the device can reclaim the
+    -+offer.  That happens when a record cannot be held, when a record of
+    -+another event type arrives inside the chain, when the memdev driver
+    -+detaches while the chain is open, and when the Dynamic Capacity Event
+    -+Log overflows while a chain is open (see the end of this section).
+    ++offer.  That happens when a record cannot be held, when an add or
+    ++release record of a different type arrives inside the chain (a Region
+    ++Configuration Updated record is ignored and leaves the chain as it
+    ++is), when the memdev driver detaches while the chain is open, and when
+    ++the Dynamic Capacity Event Log overflows while a chain is open (see
+    ++the end of this section).
+     +
+     +Extents the device already holds for a region, for instance after a
+     +host crash, are recovered each time the region's :code:`dax_region`
+    @@ Documentation/driver-api/cxl/linux/cxl-driver.rst: from HPA to DPA.  This is why
+     +extent inside the region's decoder through the same rules.  No Add
+     +Dynamic Capacity Response is sent for them.  A recovered group that
+     +breaks a rule, including one with an extent outside the decoder, is
+    -+released back to the device whole.  Add events for the region are
+    ++released back to the device whole, unless it repeats a tag or a range
+    ++the host already holds: such a group is dropped with an error, since
+    ++releasing it would name capacity in use.  Add events for the region are
+     +refused until that read completes, and again once the driver unbinds:
+     +unbinding returns every held extent to the device, so the next bind
+     +reads the list afresh.
+    @@ Documentation/driver-api/cxl/linux/cxl-driver.rst: from HPA to DPA.  This is why
+     +* An extent whose range lies within an extent the host holds releases
+     +  that extent's group (the host cannot split an extent, so a record for
+     +  part of one names the whole of it): the region's cached lines are
+    -+  invalidated and the group's devices are removed.  If the invalidation
+    -+  fails the group is left out of the response, so the host keeps the
+    -+  capacity and the device may retry.
+    ++  invalidated, once for all of the chain's groups in that region, and
+    ++  the group's devices are removed.  If the invalidation fails the group
+    ++  is left out of the response, so the host keeps the capacity and the
+    ++  device may retry.
+     +* An extent that overlaps nothing the host holds is acknowledged, so
+     +  the device knows the host is not using it (for example, an extent
+     +  left over from a host crash that has not yet been reclaimed).
+14:  32396f221 = 14:  26a75e2af cxl/mem: Expose dynamic ram 1 partition in sysfs
+15:  b34c78bc8 = 15:  dace2de66 cxl/region/extent: Expose dc_extent information in sysfs
+16:  39e8ef3ce = 16:  fdb7ac4cc cxl/region/extent: Expose tag group uuid and size in sysfs
+17:  391371703 = 17:  9df332309 cxl/region: Add create_dynamic_ram*_region to root decoders
+18:  9930b0068 = 18:  0cff90cb2 tools/testing/cxl: Make event logs dynamic
+19:  dd00003f0 ! 19:  8749fdea6 tools/testing/cxl: Add DC Regions to mock mem data
+    @@ tools/testing/cxl/test/mem.c: static int mock_get_supported_features(struct cxl_
+     +
+     +	partition_start_idx = dc_config->start_partition_index;
+     +	partition_ret_cnt = 0;
+    -+	for (i = partition_start_idx;
+    -+	     i < NUM_MOCK_DC_REGIONS && partition_ret_cnt < partition_requested;
+    -+	     i++) {
+    -+		memcpy(&resp->partition[partition_ret_cnt],
+    -+		       &mdata->dc_partitions[i],
+    -+		       sizeof(resp->partition[partition_ret_cnt]));
+    -+		partition_ret_cnt++;
+    -+	}
+    -+	resp->avail_partition_count = NUM_MOCK_DC_REGIONS;
+    ++	if (partition_start_idx < NUM_MOCK_DC_REGIONS)
+    ++		partition_ret_cnt = min(partition_requested,
+    ++					NUM_MOCK_DC_REGIONS - partition_start_idx);
+    ++	/* partition[] is counted by partitions_returned: set it first */
+     +	resp->partitions_returned = partition_ret_cnt;
+    ++	for (i = 0; i < partition_ret_cnt; i++)
+    ++		memcpy(&resp->partition[i],
+    ++		       &mdata->dc_partitions[partition_start_idx + i],
+    ++		       sizeof(resp->partition[i]));
+    ++	resp->avail_partition_count = NUM_MOCK_DC_REGIONS;
+     +	cmd->size_out = struct_size(resp, partition, partition_ret_cnt);
+     +
+     +	dev_dbg(dev, "Returning %d dc partitions\n", partition_ret_cnt);
+20:  5666f9e12 ! 20:  3eed8040c cxl + dax: Surface dax_resources on DCD Add Capacity events
+    @@ Commit message
+     
+      ## drivers/cxl/core/core.h ##
+     @@ drivers/cxl/core/core.h: struct cxl_dc_tag_group *cxl_unlisted_group(struct cxl_memdev_state *mds,
+    - int cxl_flush_rm_tag_group(struct cxl_dc_tag_group *group);
+    + 					    struct list_head *listed);
+      int cxl_online_tag_group(struct cxl_dc_tag_group *group);
+      void cxl_rm_tag_group(struct cxl_dc_tag_group *group);
+     +int cxlr_notify_extent(struct cxl_dc_tag_group *group, enum dc_event event);
+    @@ drivers/dax/bus.c: static bool is_dcd(struct dax_region *dax_region)
+     +	return 0;
+     +}
+     +
+    -+int dax_region_add_resource(struct dax_region *dax_region,
+    -+			    struct device *device,
+    -+			    resource_size_t start, resource_size_t length,
+    -+			    const uuid_t *tag, u16 seq_num)
+    -+{
+    -+	guard(rwsem_write)(&dax_region_rwsem);
+    -+	return __dax_region_add_resource(dax_region, device, start, length,
+    -+					 tag, seq_num);
+    -+}
+    -+EXPORT_SYMBOL_GPL(dax_region_add_resource);
+    -+
+     +static int __dax_region_rm_resource(struct dax_region *dax_region,
+     +				    struct device *dev)
+     +{
+    @@ drivers/dax/cxl.c
+     + * and its wire-up land in the next commit.  An incoming RELEASE returns
+     + * success and the cxl side proceeds to cxl_rm_tag_group(), which device-
+     + * unregisters each dc_extent; the devm action armed by
+    -+ * dax_region_add_resource() then tears down each dax_resource.
+    ++ * dax_region_add_resources() then tears down each dax_resource.
+     + */
+     +static int cxl_dax_region_notify(struct device *dev,
+     +				 struct cxl_notify_data *notify_data)
+    @@ drivers/dax/dax-private.h: struct dev_dax {
+     +	unsigned int use_cnt;
+     +};
+     +
+    -+/*
+    -+ * Similar to run_dax() dax_region_add_resource() is exported but is not
+    -+ * intended to be a generic operation outside the dax subsystem.  It is only
+    -+ * generic between the dax layer and the dax drivers.
+    -+ */
+    -+int dax_region_add_resource(struct dax_region *dax_region, struct device *dev,
+    -+			    resource_size_t start, resource_size_t length,
+    -+			    const uuid_t *tag, u16 seq_num);
+    -+
+     +/* One resource to add as part of an atomic dax_region_add_resources() set. */
+     +struct dax_resource_spec {
+     +	struct device *device;
+    @@ drivers/dax/dax-private.h: struct dev_dax {
+     +	u16 seq_num;
+     +};
+     +
+    ++/*
+    ++ * Similar to run_dax(), dax_region_add_resources() is exported but is not
+    ++ * intended to be a generic operation outside the dax subsystem.  It is only
+    ++ * generic between the dax layer and the dax drivers.
+    ++ */
+     +int dax_region_add_resources(struct dax_region *dax_region,
+     +			     const struct dax_resource_spec *specs,
+     +			     unsigned int n, const uuid_t *tag);
+21:  9bf0c33fa ! 21:  8d27de6f1 cxl + dax: Release dax_resources on DCD Release Capacity events
+    @@ Commit message
+     
+         If any extent in the group is still mapped by a dev_dax, the release
+         is refused with -EBUSY and no state changes; the cxl side then leaves
+    -    the tag group intact and the device retries.
+    +    the tag group intact and the device retries.  The dax layer is asked
+    +    before the region's cached lines are invalidated, so a refused release
+    +    costs no invalidation.
+     
+         A Forced Capacity Release no longer panics outright.  The device has
+         already taken the capacity back and wants none of it returned, so the
+    @@ Documentation/driver-api/cxl/linux/cxl-driver.rst: release chain never release t
+     +gone.  The group of such an extent is removed from the host without a
+     +response; the members of that group the device still lists are returned
+     +with a Release Dynamic Capacity command, since a release of any member
+    -+releases the group.  The region's cached lines are invalidated as for
+    -+any release, but a failure there cannot keep capacity the device no
+    -+longer offers.  The DAX layer refuses to give up only capacity in use;
+    -+a group that cannot be removed panics the host.
+    ++releases the group.  The DAX layer refuses to give up only capacity in
+    ++use; a group that cannot be removed panics the host.  The region's
+    ++cached lines are invalidated as for any release, but a failure there
+    ++cannot keep capacity the device no longer offers.
+      
+      A forced release can also go unreported, when the Dynamic Capacity Event
+     -Log overflows.  After an overflow the host reads the device's extent
+    @@ Documentation/driver-api/cxl/linux/cxl-driver.rst: release chain never release t
+      Example Configurations
+      ======================
+     
+    - ## drivers/cxl/core/core.h ##
+    -@@ drivers/cxl/core/core.h: int cxl_resolve_extent(struct cxl_memdev_state *mds, struct cxl_extent *extent,
+    - 		       struct cxl_dc_tag_group **groupp);
+    - struct cxl_dc_tag_group *cxl_unlisted_group(struct cxl_memdev_state *mds,
+    - 					    struct list_head *listed);
+    --int cxl_flush_rm_tag_group(struct cxl_dc_tag_group *group);
+    -+int cxl_flush_rm_tag_group(struct cxl_dc_tag_group *group, bool forced);
+    - int cxl_online_tag_group(struct cxl_dc_tag_group *group);
+    - void cxl_rm_tag_group(struct cxl_dc_tag_group *group);
+    - int cxlr_notify_extent(struct cxl_dc_tag_group *group, enum dc_event event);
+    -@@ drivers/cxl/core/core.h: cxl_unlisted_group(struct cxl_memdev_state *mds, struct list_head *listed)
+    - 	return NULL;
+    - }
+    - 
+    --static inline int cxl_flush_rm_tag_group(struct cxl_dc_tag_group *group)
+    -+static inline int cxl_flush_rm_tag_group(struct cxl_dc_tag_group *group,
+    -+					 bool forced)
+    - {
+    - 	return -ENXIO;
+    - }
+    -
+    - ## drivers/cxl/core/extent.c ##
+    -@@ drivers/cxl/core/extent.c: struct cxl_dc_tag_group *cxl_unlisted_group(struct cxl_memdev_state *mds,
+    - /**
+    -  * cxl_flush_rm_tag_group() - tear a tag group down for a device release
+    -  * @group: the group to release
+    -+ * @forced: the device has already taken the capacity back
+    -  *
+    -- * The caller acknowledges the group to the device as a whole; the group is
+    -- * dropped without a Release DC of its own.
+    -+ * The caller answers the device for the group as a whole; the group is
+    -+ * dropped without a Release DC of its own.  A cooperative release also
+    -+ * fails when the region's cached lines cannot be invalidated, and the
+    -+ * device may retry it; a forced one cannot wait for that and only reports
+    -+ * it.
+    -  *
+    -- * Return: 0 when the group is gone, negative when the caller must leave it
+    -- * intact and let the device retry.
+    -+ * Return: 0 when the group is gone, negative when the DAX layer kept it
+    -+ * (-EBUSY while a member is claimed) or, unforced, the invalidation failed.
+    -  */
+    --int cxl_flush_rm_tag_group(struct cxl_dc_tag_group *group)
+    -+int cxl_flush_rm_tag_group(struct cxl_dc_tag_group *group, bool forced)
+    - {
+    - 	int rc;
+    - 
+    - 	/*
+    - 	 * Invalidate CPU caches for the region before releasing the capacity
+    - 	 * back to the device so it cannot reassign the range while stale
+    --	 * cached data lingers.  On failure do not release: leave the tag
+    --	 * group intact and let the device retry.
+    -+	 * cached data lingers.
+    - 	 */
+    - 	rc = cxl_region_invalidate_memregion(group->cxlr_dax->cxlr);
+    --	if (rc)
+    -+	if (rc) {
+    -+		if (!forced)
+    -+			return rc;
+    -+		dev_err(&group->cxlr_dax->dev,
+    -+			"Tag %pUb: cache invalidation failed (%d); the device took the capacity back regardless\n",
+    -+			&group->uuid, rc);
+    -+	}
+    -+
+    -+	rc = cxlr_notify_extent(group, DCD_RELEASE_CAPACITY);
+    -+	if (rc) {
+    -+		/*
+    -+		 * dax layer refused (-EBUSY) or failed (-ENOMEM, etc.).  Do
+    -+		 * not proceed to tear down the tag group — leave its
+    -+		 * dax_resources alive so we do not free them out from under
+    -+		 * live dev_dax ranges.  The device will retry the release.
+    -+		 */
+    - 		return rc;
+    -+	}
+    - 
+    - 	cxl_rm_tag_group(group);
+    - 	return 0;
+    -
+      ## drivers/cxl/core/mbox.c ##
+     @@ drivers/cxl/core/mbox.c: static int cxl_add_pending(struct cxl_memdev_state *mds,
+      	return 0;
+    @@ drivers/cxl/core/mbox.c: static int cxl_add_pending(struct cxl_memdev_state *mds
+     +}
+     +
+      /*
+    -  * Tear @group down and queue every member on @acks.  Members are queued
+    -  * before cxl_rm_tag_group() frees them; on failure nothing is queued and the
+    -@@ drivers/cxl/core/mbox.c: static int cxl_queue_group_release(struct cxl_dc_tag_group *group,
+    - 	if (cnt < 0)
+    - 		return cnt;
+    - 
+    --	rc = cxl_flush_rm_tag_group(group);
+    -+	rc = cxl_flush_rm_tag_group(group, false);
+    - 	if (rc) {
+    - 		drop_extent_group(&members);
+    - 		return rc;
+    -@@ drivers/cxl/core/mbox.c: static int count_release_acks(struct cxl_memdev_state *mds,
+    - 	return cnt;
+    +  * Upper bound on the entries a Release DC for @pending carries: every
+    +  * untracked extent, and every member of each group an extent names.  A
+    +@@ drivers/cxl/core/mbox.c: static void invalidate_group_regions(struct device *dev,
+    + 	}
+      }
+      
+     +static void __cxl_dc_resync(struct cxl_memdev_state *mds);
+    @@ drivers/cxl/core/mbox.c: static int count_release_acks(struct cxl_memdev_state *
+      /*
+       * Process a staged Release chain.
+       *
+    +@@ drivers/cxl/core/mbox.c: static void invalidate_group_regions(struct device *dev,
+    +  * while the rest proceed.  Extents the host is not tracking at all (nothing
+    +  * owned in range) hold no capacity here and are acknowledged as named.
+    +  *
+    +- * The groups the chain names are resolved before any is torn down, so a
+    +- * region's cached lines are invalidated once for all of its groups here.
+    ++ * The groups the chain names are resolved before any is torn down: the dax
+    ++ * layer is asked to let each go, then a region's cached lines are
+    ++ * invalidated once for all of its groups here.
+    +  * Everything released is acknowledged in one Release DC (More-chained when
+    +  * it outgrows the mailbox payload), allocated before the first teardown:
+    +  * the groups are gone by then, so only the device can still refuse it.
+    +@@ drivers/cxl/core/mbox.c: static int cxl_rm_pending(struct cxl_memdev_state *mds)
+    + 			groups[ngroups++] = group;
+    + 	}
+    + 
+    ++	/* The dax layer refuses capacity in use; the group then stays for a retry */
+    ++	for (i = 0; i < ngroups; i++) {
+    ++		rc = cxlr_notify_extent(groups[i], DCD_RELEASE_CAPACITY);
+    ++		if (!rc)
+    ++			continue;
+    ++		dev_dbg(dev, "DC release of tag %pUb deferred: %d\n",
+    ++			&groups[i]->uuid, rc);
+    ++		groups[i] = NULL;
+    ++	}
+    ++
+    + 	invalidate_group_regions(dev, groups, ngroups);
+    + 
+    + 	/* Members are queued before cxl_rm_tag_group() frees them */
+     @@ drivers/cxl/core/mbox.c: static int handle_dcd_chain_event(struct cxl_memdev_state *mds,
+      				     cxl_dcd_evt_type_str(event->event_type),
+      				     cxl_dcd_evt_type_str(chain->event_type));
+    @@ drivers/cxl/core/mbox.c: static void cxl_dc_resync(struct cxl_memdev_state *mds)
+     +		uuid_t tag;
+     +		int cnt;
+     +
+    -+		/* Stage first: the flush frees @group */
+    ++		/* Stage first: the removal frees @group */
+     +		uuid_copy(&tag, &group->uuid);
+     +		cnt = stage_listed_members(group, &listed, &acks);
+    -+		if (cxl_flush_rm_tag_group(group, true))
+    ++		/* The dax layer refuses only capacity in use, which is gone */
+    ++		if (cxlr_notify_extent(group, DCD_RELEASE_CAPACITY))
+     +			panic("%s: DC capacity forcibly released\n",
+     +			      dev_name(dev));
+    ++		rc = cxl_region_invalidate_memregion(group->cxlr_dax->cxlr);
+    ++		if (rc)
+    ++			dev_err(dev,
+    ++				"Tag %pUb: cache invalidation failed (%d); the device took the capacity back regardless\n",
+    ++				&tag, rc);
+    ++		cxl_rm_tag_group(group);
+     +		rc = cnt < 0 ? cnt : 0;
+     +		if (!rc && !list_empty(&acks))
+     +			rc = cxl_send_dc_response(mds, CXL_MBOX_OP_RELEASE_DC,
+    @@ drivers/cxl/core/mbox.c: static void cxl_dc_resync(struct cxl_memdev_state *mds)
+      	struct cxl_mailbox *cxl_mbox = &mds->cxlds.cxl_mbox;
+     
+      ## drivers/dax/bus.c ##
+    -@@ drivers/dax/bus.c: static int __dax_region_rm_resource(struct dax_region *dax_region,
+    - 	return 0;
+    - }
+    - 
+    -+int dax_region_rm_resource(struct dax_region *dax_region,
+    -+			   struct device *dev)
+    -+{
+    -+	guard(rwsem_write)(&dax_region_rwsem);
+    -+	return __dax_region_rm_resource(dax_region, dev);
+    -+}
+    -+EXPORT_SYMBOL_GPL(dax_region_rm_resource);
+    -+
+    - /**
+    -  * dax_region_add_resources - atomically add a set of dax_resources.
+    -  * @dax_region: the region the resources are added to
+     @@ drivers/dax/bus.c: int dax_region_add_resources(struct dax_region *dax_region,
+      }
+      EXPORT_SYMBOL_GPL(dax_region_add_resources);
+    @@ drivers/dax/cxl.c: static int cxl_dax_group_add(struct dax_region *dax_region,
+     - * and its wire-up land in the next commit.  An incoming RELEASE returns
+     - * success and the cxl side proceeds to cxl_rm_tag_group(), which device-
+     - * unregisters each dc_extent; the devm action armed by
+    -- * dax_region_add_resource() then tears down each dax_resource.
+    +- * dax_region_add_resources() then tears down each dax_resource.
+     - */
+     +static int cxl_dax_group_rm(struct dax_region *dax_region,
+     +			    struct cxl_dc_tag_group *group)
+    @@ drivers/dax/cxl.c: static int cxl_dax_region_notify(struct device *dev,
+      			notify_data->event);
+     
+      ## drivers/dax/dax-private.h ##
+    -@@ drivers/dax/dax-private.h: struct dax_resource {
+    +@@ drivers/dax/dax-private.h: struct dax_resource_spec {
+      };
+      
+      /*
+    -- * Similar to run_dax() dax_region_add_resource() is exported but is not
+    +- * Similar to run_dax(), dax_region_add_resources() is exported but is not
+     - * intended to be a generic operation outside the dax subsystem.  It is only
+    -+ * Similar to run_dax() dax_region_{add,rm}_resource() are exported but are not
+    -+ * intended to be generic operations outside the dax subsystem.  They are only
+    -  * generic between the dax layer and the dax drivers.
+    +- * generic between the dax layer and the dax drivers.
+    ++ * Similar to run_dax(), dax_region_{add,rm}_resources() are exported but are
+    ++ * not intended to be generic operations outside the dax subsystem.  They are
+    ++ * only generic between the dax layer and the dax drivers.
+       */
+    - int dax_region_add_resource(struct dax_region *dax_region, struct device *dev,
+    - 			    resource_size_t start, resource_size_t length,
+    - 			    const uuid_t *tag, u16 seq_num);
+    -+int dax_region_rm_resource(struct dax_region *dax_region,
+    -+			   struct device *dev);
+    + int dax_region_add_resources(struct dax_region *dax_region,
+    + 			     const struct dax_resource_spec *specs,
+    + 			     unsigned int n, const uuid_t *tag);
+     +int dax_region_rm_resources(struct dax_region *dax_region,
+     +			    struct device * const *devs, unsigned int n);
+      
+    - /* One resource to add as part of an atomic dax_region_add_resources() set. */
+    - struct dax_resource_spec {
+    + static inline struct dev_dax *to_dev_dax(struct device *dev)
+    + {
+22:  5f2a2ee72 = 22:  4ff72b3a5 dax/bus: Factor out dev dax resize logic
+23:  42e1a6e8a = 23:  afdca23ec dax/bus: Add uuid sysfs attribute to dax devices
+24:  d20524f04 = 24:  7d64d0a40 dax/bus: Reject resize on DC dax devices and enforce 0-size creation
+25:  e9367db16 ! 25:  19a706d86 dax/bus: Tag-aware uuid claim and show on DC dax devices
+    @@ Commit message
+         devices, so a write to it fails at open with EACCES.
+     
+         dev_dax_visible() makes the uuid attribute writable on DC dax devices
+    -    and read-only elsewhere.
+    +    and read-only elsewhere, and the align attribute read-only on DC dax
+    +    devices as on static ones: a DC device's ranges are its extents, which
+    +    the CXL side keeps PMD_SIZE aligned, not a size it allocates.
+     
+         Based on an original patch by Navneet Singh.
+     
+26:  b18ac00a2 = 26:  a1d3ae481 dax: Refuse writable opens of read-only dynamic capacity
+27:  ab65206f8 ! 27:  b6078007c Documentation/cxl: Document DC-backed DAX regions
+    @@ Documentation/driver-api/cxl/linux/cxl-driver.rst: of the response is rejected.
+     +carries the tag.  See :doc:`dax-driver` for how accepted extents become
+     +DAX devices.
+      
+    - One rule is checked as a group comes online: a non-null tag may be
+    - online only once on the host, across all regions and memdevs.  The spec
+    + One rule is checked before a group is accepted: a non-null tag may be
+    + online only once on the host, across all regions and memdevs, because
+     @@ Documentation/driver-api/cxl/linux/cxl-driver.rst: of a closed chain is handled as follows:
+    + 
+      * An extent whose range lies within an extent the host holds releases
+        that extent's group (the host cannot split an extent, so a record for
+    -   part of one names the whole of it): the region's cached lines are
+    --  invalidated and the group's devices are removed.  If the invalidation
+    --  fails the group is left out of the response, so the host keeps the
+    --  capacity and the device may retry.
+    -+  invalidated, the DAX layer is asked to let the capacity go, and the
+    -+  group's devices are removed.  If the invalidation fails, or the DAX
+    -+  layer refuses because the capacity is still in use, the group is left
+    -+  out of the response, so the host keeps the capacity and the device may
+    -+  retry.
+    +-  part of one names the whole of it): the region's cached lines are
+    +-  invalidated, once for all of the chain's groups in that region, and
+    +-  the group's devices are removed.  If the invalidation fails the group
+    +-  is left out of the response, so the host keeps the capacity and the
+    +-  device may retry.
+    ++  part of one names the whole of it): the DAX layer is asked to let the
+    ++  capacity go, the region's cached lines are invalidated, once for all
+    ++  of the chain's groups in that region, and the group's devices are
+    ++  removed.  If the DAX layer refuses because the capacity is still in
+    ++  use, or the invalidation fails, the group is left out of the
+    ++  response, so the host keeps the capacity and the device may retry.
+      * An extent that overlaps nothing the host holds is acknowledged, so
+        the device knows the host is not using it (for example, an extent
+        left over from a host crash that has not yet been reclaimed).
+    @@ Documentation/driver-api/cxl/linux/dax-driver.rst: CXL capacity in the task's pa
+     +CXL core keeps the group; the device may ask again once userspace has
+     +torn the DAX device down via :code:`daxctl destroy-device` (size=0,
+     +then write the device name to the region's :code:`delete` attribute).
+    -+Only when the removal commits does the CXL core call
+    -+:code:`cxl_rm_tag_group()`, and the HPA capacity returns to the
+    -+region's free pool.  A region teardown does not ask: its DAX devices
+    -+are already gone.
+    ++Only when the removal commits does the CXL core invalidate the
+    ++region's cached lines (once for all of the chain's groups in that
+    ++region) and call :code:`cxl_rm_tag_group()`, and the HPA capacity
+    ++returns to the region's free pool.  A region teardown does not ask:
+    ++its DAX devices are already gone.
+     +
+     +A Forced Capacity Release, and capacity missing from the device's
+     +extent list after a DC event log overflow, cannot be refused: the
+28:  1c4094943 = 28:  90ff7c98b cxl/mem: Enable dynamic capacity support

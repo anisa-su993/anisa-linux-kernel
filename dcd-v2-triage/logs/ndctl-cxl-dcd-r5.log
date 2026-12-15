@@ -1,0 +1,4945 @@
+TEST: non-shareable bus:root0 decoder:decoder0.0 mem:mem5 device:cxl_mem.2 size:536870912
+TEST: shareable     bus:root0 decoder:decoder0.0 mem:mem0 device:cxl_mem.0 size:536870912
+
+Test: pre-existing extents (untagged + tagged)
+
+
+Test: Remove extent from under DAX dev
+
+
+Test: Create dax device spanning 2 extents in a tagged group
+
+Checking if dev dax is spanning DC extents
+
+Test: Remove extents under DC dax device
+
+
+Test: inject untagged + tagged extents, claim each via --uuid
+
+
+Test: untagged extents in one More-chain are independent, not one group
+
+
+Test: daxctl create-device --uuid with no matching extent fails
+
+
+Test: --uuid mismatch does not consume any extent space
+
+
+Test: multiple extents in a single More-chain aggregate under one tag
+
+
+Test: dax dev uuid attribute reflects the claim source
+
+
+Test: shared extent inject on shareable partition
+
+
+Test: shareable extents with seq gap (0,2) refused on claim
+
+
+Test: cross-More uniqueness drops second event with same tag
+
+
+Test: misaligned extent drops the group
+
+
+Test: partial extent remove
+
+Removing Partial : 2181038080 33554432
+
+Test: per-group release event covering two extents
+
+Issuing single-extent release at 2147483648
+
+Test: Destroy region without extent removal
+
+
+Test: Destroy region with extents and dax devices
+
+
+Test: Fail DC dax dev creation without space
+
+
+Test: Resize of DC dax device to non-zero is rejected
+
+
+Test: Destroy (size=0) of DC dax device releases the resource
+
+
+Test: Resize of tagged multi-extent dax device is rejected
+
+
+Test: Rejecting overlapping extents
+
+
+Test: re-offered accepted capacity drops the group
+
+
+Test: duplicate extents inside one More-chain drop their group
+
+
+Test: zero-length release record is refused
+
+
+Test: per-extent failure drops the whole tag group
+
+
+Test: shareable group with one bad extent is refused whole
+
+
+Test: create 2 regions in the same DC partition
+
+
+Test: tag group with an extent in each of two regions is dropped
+
+
+Test: More bit
+
+
+Test: driver remove tear down
+
+
+Test: no driver inject refused
+
+
+Test: DC event log overflow re-reads the extent list
+
+
+Test: DC event log overflow: a group that lost a member is returned whole
+
+
+Test: Forced Capacity Release
+
+Test: Prep event trace
+Test: Events seen
+     LOG     (Expected) : (Found)
+     DCD events    (2) : 2
+CXL_DCD_EXIT=0
+[  156.227431] cxl decoder10.0: Extent [range 0x000000008a000000-0x000000008dffffff] overlaps accepted capacity; dropping group
+[  161.141862] cxl decoder10.0: Extent [range 0x0000000089000000-0x0000000089ffffff] already accepted; dropping group
+[  161.767856] cxl decoder10.0: Extent [range 0x0000000089000000-0x0000000089ffffff] already accepted; dropping group
+[  167.520803] cxl decoder10.0: Extent [range 0x0000000081000000-0x0000000081ffffff] already accepted; dropping group
+[  168.520790] cxl decoder10.0: Extent [range 0x0000000082000000-0x0000000085ffffff] overlaps accepted capacity; dropping group
+[  176.107356] cxl_mock_mem cxl_mem.2: DC release [range 0x0000000082000000-0x0000000081ffffff] (11111111-1111-1111-1111-111111111111) names no owned extent; holding for retry
+[  184.728716] cxl decoder10.0: Extent [range 0x000000008a000000-0x000000008dffffff] overlaps accepted capacity; dropping group
+[  195.136844] cxl decoder7.1: Extent [range 0x000000008a000000-0x000000008dffffff] overlaps accepted capacity; dropping group
+[  254.987449] cxl_mock_mem cxl_mem.2: Extent 0x80000000 not in accepted state
+er=decoder0.0
++ [[ -z decoder0.0 ]]
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -m mem0
+++ jq -r '.[].serial'
++ cand_serial=56540
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -b cxl_test -m mem0
+++ jq -r '.[].bus'
++ cand_bus=root0
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -m mem0
+++ jq -r '.[].host'
++ cand_device=cxl_mem.0
++ '[' 56540 == 56540 ']'
++ '[' -z '' ']'
++ shareable_mem=mem0
++ shareable_decoder=decoder0.0
++ shareable_bus=root0
++ shareable_device=cxl_mem.0
++ shareable_dra_size=536870912
++ '[' -n mem5 ']'
++ '[' -n mem0 ']'
++ break
++ echo 'TEST: non-shareable bus:root0 decoder:decoder0.0 mem:mem5 device:cxl_mem.2 size:536870912'
++ echo 'TEST: shareable     bus:root0 decoder:decoder0.0 mem:mem0 device:cxl_mem.0 size:536870912'
++ '[' decoder0.0 == '' ']'
++ '[' cxl_mem.2 == '' ']'
++ '[' 536870912 == '' ']'
++ '[' mem0 == '' ']'
++ test_pre_existing_extents
++ echo ''
++ echo 'Test: pre-existing extents (untagged + tagged)'
++ echo ''
+++ create_dcd_region mem5 decoder0.0
+++ local mem=mem5
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' '' '!=' '' ']'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem5
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
++ check_extent region6 0x8000000 0x4000000
++ local region=region6
++ local offset=134217728
++ local length=67108864
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[] | select(.offset == 134217728) | .length'
++ result=67108864
++ [[ 67108864 != 67108864 ]]
++ check_extent region6 0x10000000 0x4000000
++ local region=region6
++ local offset=268435456
++ local length=67108864
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[] | select(.offset == 268435456) | .length'
++ result=67108864
++ [[ 67108864 != 67108864 ]]
+++ create_dax_dev_with_uuid region6 0
+++ local reg=region6
+++ local uuid=0
+++ local dax_dev
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl create-device -r region6 --uuid 0
++++ jq -er '.[].chardev'
+created 1 device
+++ dax_dev=dax6.1
+++ echo dax6.1
++ dax_dev_u=dax6.1
++ check_dax_dev dax6.1 0x4000000
++ local search=dax6.1
++ local size=67108864
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -d dax6.1
+++ jq -er '.[].chardev'
++ result=dax6.1
++ '[' dax6.1 '!=' dax6.1 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -d dax6.1
+++ jq -er '.[].size'
++ result=67108864
++ '[' 67108864 -ne 67108864 ']'
+++ create_dax_dev_with_uuid region6 deadbeef-cafe-baad-f00d-fedcba987654
+++ local reg=region6
+++ local uuid=deadbeef-cafe-baad-f00d-fedcba987654
+++ local dax_dev
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl create-device -r region6 --uuid deadbeef-cafe-baad-f00d-fedcba987654
++++ jq -er '.[].chardev'
+created 1 device
+++ dax_dev=dax6.2
+++ echo dax6.2
++ dax_dev_t=dax6.2
++ check_dax_dev dax6.2 0x4000000
++ local search=dax6.2
++ local size=67108864
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -d dax6.2
+++ jq -er '.[].chardev'
++ result=dax6.2
++ '[' dax6.2 '!=' dax6.2 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -d dax6.2
+++ jq -er '.[].size'
++ result=67108864
++ '[' 67108864 -ne 67108864 ']'
++ destroy_dax_dev dax6.1
++ local dev=dax6.1
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl disable-device dax6.1
+disabled 1 device
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl destroy-device dax6.1
+destroyed 1 device
++ destroy_dax_dev dax6.2
++ local dev=dax6.2
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl disable-device dax6.2
+disabled 1 device
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl destroy-device dax6.2
+destroyed 1 device
++ remove_extent cxl_mem.2 2281701376 0x4000000 ''
++ local device=cxl_mem.2
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000::0
++ '[' '' '!=' '' ']'
++ echo 2281701376:0x4000000::0
++ remove_extent cxl_mem.2 2415919104 0x4000000 deadbeef-cafe-baad-f00d-fedcba987654
++ local device=cxl_mem.2
++ local dpa=2415919104
++ local length=0x4000000
++ local tag=deadbeef-cafe-baad-f00d-fedcba987654
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2415919104:0x4000000:deadbeef-cafe-baad-f00d-fedcba987654:0
++ '[' '' '!=' '' ']'
++ echo 2415919104:0x4000000:deadbeef-cafe-baad-f00d-fedcba987654:0
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_remove_extent_under_dax_device
++ echo ''
++ echo 'Test: Remove extent from under DAX dev'
++ echo ''
+++ create_dcd_region mem5 decoder0.0
+++ local mem=mem5
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' '' '!=' '' ']'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem5
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
++ inject_extent cxl_mem.2 2281701376 0x4000000 ''
++ local device=cxl_mem.2
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000::0
++ '[' -n '' ']'
++ echo 2281701376:0x4000000::0
++ check_extent region6 0x8000000 0x4000000
++ local region=region6
++ local offset=134217728
++ local length=67108864
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[] | select(.offset == 134217728) | .length'
++ result=67108864
++ [[ 67108864 != 67108864 ]]
+++ create_dax_dev_with_uuid region6 0
+++ local reg=region6
+++ local uuid=0
+++ local dax_dev
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl create-device -r region6 --uuid 0
++++ jq -er '.[].chardev'
+created 1 device
+++ dax_dev=dax6.1
+++ echo dax6.1
++ dax_dev=dax6.1
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=1
++ [[ 1 != 1 ]]
++ remove_extent cxl_mem.2 2281701376 0x4000000 ''
++ local device=cxl_mem.2
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000::0
++ '[' '' '!=' '' ']'
++ echo 2281701376:0x4000000::0
++ check_dax_dev dax6.1 0x4000000
++ local search=dax6.1
++ local size=67108864
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -d dax6.1
+++ jq -er '.[].chardev'
++ result=dax6.1
++ '[' dax6.1 '!=' dax6.1 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -d dax6.1
+++ jq -er '.[].size'
++ result=67108864
++ '[' 67108864 -ne 67108864 ']'
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=1
++ [[ 1 != 1 ]]
++ destroy_dax_dev dax6.1
++ local dev=dax6.1
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl disable-device dax6.1
+disabled 1 device
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl destroy-device dax6.1
+destroyed 1 device
++ check_not_dax_dev region6 dax6.1
++ local reg=region6
++ local search=dax6.1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -r region6 -D
+++ jq -r '.[].chardev'
++ result=
++ '[' '' == dax6.1 ']'
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=1
++ [[ 1 != 1 ]]
++ remove_extent cxl_mem.2 2281701376 0x4000000 ''
++ local device=cxl_mem.2
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000::0
++ '[' '' '!=' '' ']'
++ echo 2281701376:0x4000000::0
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_create_dax_dev_spanning_two_extents
++ echo ''
++ echo 'Test: Create dax device spanning 2 extents in a tagged group'
++ echo ''
+++ create_dcd_region mem5 decoder0.0
+++ local mem=mem5
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' '' '!=' '' ']'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem5
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
++ inject_extent cxl_mem.2 2281701376 0x4000000 11111111-1111-1111-1111-111111111111 1
++ local device=cxl_mem.2
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' 1 '!=' '' ']'
++ more=1
++ cmd=2281701376:0x4000000:11111111-1111-1111-1111-111111111111:1
++ '[' -n '' ']'
++ echo 2281701376:0x4000000:11111111-1111-1111-1111-111111111111:1
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ inject_extent cxl_mem.2 2147483648 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.2
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' -n '' ']'
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ check_extent region6 0x8000000 0x4000000
++ local region=region6
++ local offset=134217728
++ local length=67108864
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[] | select(.offset == 134217728) | .length'
++ result=67108864
++ [[ 67108864 != 67108864 ]]
++ check_extent region6 0x0 0x4000000
++ local region=region6
++ local offset=0
++ local length=67108864
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[] | select(.offset == 0) | .length'
++ result=67108864
++ [[ 67108864 != 67108864 ]]
++ check_extent_cnt region6 2
++ local region=region6
++ local count=2
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=2
++ [[ 2 != 2 ]]
+++ create_dax_dev_with_uuid region6 11111111-1111-1111-1111-111111111111
+++ local reg=region6
+++ local uuid=11111111-1111-1111-1111-111111111111
+++ local dax_dev
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl create-device -r region6 --uuid 11111111-1111-1111-1111-111111111111
++++ jq -er '.[].chardev'
+created 1 device
+++ dax_dev=dax6.1
+++ echo dax6.1
++ dax_dev=dax6.1
++ echo 'Checking if dev dax is spanning DC extents'
++ ext_sum_length=134217728
++ check_dax_dev dax6.1 134217728
++ local search=dax6.1
++ local size=134217728
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -d dax6.1
+++ jq -er '.[].chardev'
++ result=dax6.1
++ '[' dax6.1 '!=' dax6.1 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -d dax6.1
+++ jq -er '.[].size'
++ result=134217728
++ '[' 134217728 -ne 134217728 ']'
++ test_remove_extents_in_use
++ echo ''
++ echo 'Test: Remove extents under DC dax device'
++ echo ''
++ remove_extent cxl_mem.2 2147483648 0x4000000 11111111-1111-1111-1111-111111111111 1
++ local device=cxl_mem.2
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local more=0
++ local cmd
++ '[' 1 '!=' '' ']'
++ more=1
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1
++ '[' '' '!=' '' ']'
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1
++ check_extent_cnt region6 2
++ local region=region6
++ local count=2
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=2
++ [[ 2 != 2 ]]
++ remove_extent cxl_mem.2 2281701376 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.2
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' '' '!=' '' ']'
++ echo 2281701376:0x4000000:11111111-1111-1111-1111-111111111111:0
++ check_extent_cnt region6 2
++ local region=region6
++ local count=2
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=2
++ [[ 2 != 2 ]]
++ destroy_dax_dev dax6.1
++ local dev=dax6.1
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl disable-device dax6.1
+disabled 1 device
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl destroy-device dax6.1
+destroyed 1 device
++ check_not_dax_dev region6 dax6.1
++ local reg=region6
++ local search=dax6.1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -r region6 -D
+++ jq -r '.[].chardev'
++ result=
++ '[' '' == dax6.1 ']'
++ check_extent_cnt region6 2
++ local region=region6
++ local count=2
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=2
++ [[ 2 != 2 ]]
++ remove_extent cxl_mem.2 2147483648 0x4000000 11111111-1111-1111-1111-111111111111 1
++ local device=cxl_mem.2
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local more=0
++ local cmd
++ '[' 1 '!=' '' ']'
++ more=1
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1
++ '[' '' '!=' '' ']'
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1
++ remove_extent cxl_mem.2 2281701376 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.2
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' '' '!=' '' ']'
++ echo 2281701376:0x4000000:11111111-1111-1111-1111-111111111111:0
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_inject_tag_support
++ echo ''
++ echo 'Test: inject untagged + tagged extents, claim each via --uuid'
++ echo ''
+++ create_dcd_region mem5 decoder0.0
+++ local mem=mem5
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' '' '!=' '' ']'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem5
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
++ inject_extent cxl_mem.2 2281701376 0x4000000 ''
++ local device=cxl_mem.2
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000::0
++ '[' -n '' ']'
++ echo 2281701376:0x4000000::0
++ check_extent region6 0x8000000 0x4000000
++ local region=region6
++ local offset=134217728
++ local length=67108864
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[] | select(.offset == 134217728) | .length'
++ result=67108864
++ [[ 67108864 != 67108864 ]]
++ inject_extent cxl_mem.2 2147483648 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.2
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' -n '' ']'
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ check_extent_cnt region6 2
++ local region=region6
++ local count=2
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=2
++ [[ 2 != 2 ]]
+++ create_dax_dev_with_uuid region6 11111111-1111-1111-1111-111111111111
+++ local reg=region6
+++ local uuid=11111111-1111-1111-1111-111111111111
+++ local dax_dev
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl create-device -r region6 --uuid 11111111-1111-1111-1111-111111111111
++++ jq -er '.[].chardev'
+created 1 device
+++ dax_dev=dax6.1
+++ echo dax6.1
++ dax_dev_a=dax6.1
++ check_dax_dev dax6.1 0x4000000
++ local search=dax6.1
++ local size=67108864
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -d dax6.1
+++ jq -er '.[].chardev'
++ result=dax6.1
++ '[' dax6.1 '!=' dax6.1 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -d dax6.1
+++ jq -er '.[].size'
++ result=67108864
++ '[' 67108864 -ne 67108864 ']'
+++ create_dax_dev_with_uuid region6 0
+++ local reg=region6
+++ local uuid=0
+++ local dax_dev
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl create-device -r region6 --uuid 0
++++ jq -er '.[].chardev'
+created 1 device
+++ dax_dev=dax6.2
+++ echo dax6.2
++ dax_dev_0=dax6.2
++ check_dax_dev dax6.2 0x4000000
++ local search=dax6.2
++ local size=67108864
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -d dax6.2
+++ jq -er '.[].chardev'
++ result=dax6.2
++ '[' dax6.2 '!=' dax6.2 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -d dax6.2
+++ jq -er '.[].size'
++ result=67108864
++ '[' 67108864 -ne 67108864 ']'
++ destroy_dax_dev dax6.1
++ local dev=dax6.1
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl disable-device dax6.1
+disabled 1 device
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl destroy-device dax6.1
+destroyed 1 device
++ destroy_dax_dev dax6.2
++ local dev=dax6.2
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl disable-device dax6.2
+disabled 1 device
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl destroy-device dax6.2
+destroyed 1 device
++ remove_extent cxl_mem.2 2281701376 0x4000000 ''
++ local device=cxl_mem.2
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000::0
++ '[' '' '!=' '' ']'
++ echo 2281701376:0x4000000::0
++ remove_extent cxl_mem.2 2147483648 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.2
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' '' '!=' '' ']'
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_untagged_extents_not_grouped
++ echo ''
++ echo 'Test: untagged extents in one More-chain are independent, not one group'
++ echo ''
+++ create_dcd_region mem5 decoder0.0
+++ local mem=mem5
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' '' '!=' '' ']'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem5
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
++ inject_extent cxl_mem.2 2147483648 0x4000000 '' 1
++ local device=cxl_mem.2
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=
++ local seq=
++ local more=0
++ local cmd
++ '[' 1 '!=' '' ']'
++ more=1
++ cmd=2147483648:0x4000000::1
++ '[' -n '' ']'
++ echo 2147483648:0x4000000::1
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ inject_extent cxl_mem.2 2281701376 0x4000000 ''
++ local device=cxl_mem.2
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000::0
++ '[' -n '' ']'
++ echo 2281701376:0x4000000::0
++ check_extent_cnt region6 2
++ local region=region6
++ local count=2
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=2
++ [[ 2 != 2 ]]
++ remove_extent cxl_mem.2 2147483648 0x4000000 ''
++ local device=cxl_mem.2
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2147483648:0x4000000::0
++ '[' '' '!=' '' ']'
++ echo 2147483648:0x4000000::0
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=1
++ [[ 1 != 1 ]]
++ remove_extent cxl_mem.2 2281701376 0x4000000 ''
++ local device=cxl_mem.2
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000::0
++ '[' '' '!=' '' ']'
++ echo 2281701376:0x4000000::0
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_uuid_no_match
++ echo ''
++ echo 'Test: daxctl create-device --uuid with no matching extent fails'
++ echo ''
+++ create_dcd_region mem5 decoder0.0
+++ local mem=mem5
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' '' '!=' '' ']'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem5
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
++ inject_extent cxl_mem.2 2281701376 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.2
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' -n '' ']'
++ echo 2281701376:0x4000000:11111111-1111-1111-1111-111111111111:0
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=1
++ [[ 1 != 1 ]]
++ fail_create_dax_dev_with_uuid region6 33333333-3333-3333-3333-333333333333
++ local reg=region6
++ local uuid=33333333-3333-3333-3333-333333333333
++ local create_rc
++ set +e
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl create-device -r region6 --uuid 33333333-3333-3333-3333-333333333333
+libdaxctl: daxctl_dev_set_uuid: dax6.1: failed to set uuid
+dax6.1: failed to claim uuid '33333333-3333-3333-3333-333333333333': No such file or directory
+error creating devices: No such file or directory
+created 0 devices
++ create_rc=254
++ set -e
++ '[' 254 -eq 0 ']'
+++ create_dax_dev_with_uuid region6 11111111-1111-1111-1111-111111111111
+++ local reg=region6
+++ local uuid=11111111-1111-1111-1111-111111111111
+++ local dax_dev
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl create-device -r region6 --uuid 11111111-1111-1111-1111-111111111111
++++ jq -er '.[].chardev'
+created 1 device
+++ dax_dev=dax6.1
+++ echo dax6.1
++ dax_dev=dax6.1
++ check_dax_dev dax6.1 0x4000000
++ local search=dax6.1
++ local size=67108864
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -d dax6.1
+++ jq -er '.[].chardev'
++ result=dax6.1
++ '[' dax6.1 '!=' dax6.1 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -d dax6.1
+++ jq -er '.[].size'
++ result=67108864
++ '[' 67108864 -ne 67108864 ']'
++ destroy_dax_dev dax6.1
++ local dev=dax6.1
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl disable-device dax6.1
+disabled 1 device
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl destroy-device dax6.1
+destroyed 1 device
++ remove_extent cxl_mem.2 2281701376 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.2
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' '' '!=' '' ']'
++ echo 2281701376:0x4000000:11111111-1111-1111-1111-111111111111:0
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_uuid_no_match_seed_intact
++ echo ''
++ echo 'Test: --uuid mismatch does not consume any extent space'
++ echo ''
+++ create_dcd_region mem5 decoder0.0
+++ local mem=mem5
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' '' '!=' '' ']'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem5
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
++ inject_extent cxl_mem.2 2281701376 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.2
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' -n '' ']'
++ echo 2281701376:0x4000000:11111111-1111-1111-1111-111111111111:0
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ wc -l
+++ jq -r '.[].extents[].offset'
++ result=1
++ [[ 1 != 1 ]]
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -r region6
+++ jq -r '.[].available_size'
++ avail_before=67108864
++ fail_create_dax_dev_with_uuid region6 33333333-3333-3333-3333-333333333333
++ local reg=region6
++ local uuid=33333333-3333-3333-3333-333333333333
++ local create_rc
++ set +e
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl create-device -r region6 --uuid 33333333-3333-3333-3333-333333333333
+libdaxctl: daxctl_dev_set_uuid: dax6.1: failed to set uuid
+dax6.1: failed to claim uuid '33333333-3333-3333-3333-333333333333': No such file or directory
+error creating devices: No such file or directory
+created 0 devices
++ create_rc=254
++ set -e
++ '[' 254 -eq 0 ']'
+++ jq -r '.[].available_size'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -r region6
++ avail_after=67108864
++ '[' 67108864 '!=' 67108864 ']'
+++ create_dax_dev_with_uuid region6 11111111-1111-1111-1111-111111111111
+++ local reg=region6
+++ local uuid=11111111-1111-1111-1111-111111111111
+++ local dax_dev
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl create-device -r region6 --uuid 11111111-1111-1111-1111-111111111111
++++ jq -er '.[].chardev'
+created 1 device
+++ dax_dev=dax6.1
+++ echo dax6.1
++ dax_dev=dax6.1
++ check_dax_dev dax6.1 0x4000000
++ local search=dax6.1
++ local size=67108864
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -d dax6.1
+++ jq -er '.[].chardev'
++ result=dax6.1
++ '[' dax6.1 '!=' dax6.1 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -d dax6.1
+++ jq -er '.[].size'
++ result=67108864
++ '[' 67108864 -ne 67108864 ']'
++ destroy_dax_dev dax6.1
++ local dev=dax6.1
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl disable-device dax6.1
+disabled 1 device
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl destroy-device dax6.1
+destroyed 1 device
++ remove_extent cxl_mem.2 2281701376 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.2
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' '' '!=' '' ']'
++ echo 2281701376:0x4000000:11111111-1111-1111-1111-111111111111:0
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_uuid_aggregation
++ echo ''
++ echo 'Test: multiple extents in a single More-chain aggregate under one tag'
++ echo ''
+++ create_dcd_region mem5 decoder0.0
+++ local mem=mem5
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' '' '!=' '' ']'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem5
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
++ inject_extent cxl_mem.2 2147483648 0x4000000 11111111-1111-1111-1111-111111111111 1
++ local device=cxl_mem.2
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' 1 '!=' '' ']'
++ more=1
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1
++ '[' -n '' ']'
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ inject_extent cxl_mem.2 2281701376 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.2
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' -n '' ']'
++ echo 2281701376:0x4000000:11111111-1111-1111-1111-111111111111:0
++ check_extent_cnt region6 2
++ local region=region6
++ local count=2
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=2
++ [[ 2 != 2 ]]
+++ create_dax_dev_with_uuid region6 11111111-1111-1111-1111-111111111111
+++ local reg=region6
+++ local uuid=11111111-1111-1111-1111-111111111111
+++ local dax_dev
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl create-device -r region6 --uuid 11111111-1111-1111-1111-111111111111
++++ jq -er '.[].chardev'
+created 1 device
+++ dax_dev=dax6.1
+++ echo dax6.1
++ dax_dev=dax6.1
++ expected=134217728
++ check_dax_dev dax6.1 134217728
++ local search=dax6.1
++ local size=134217728
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -d dax6.1
+++ jq -er '.[].chardev'
++ result=dax6.1
++ '[' dax6.1 '!=' dax6.1 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -d dax6.1
+++ jq -er '.[].size'
++ result=134217728
++ '[' 134217728 -ne 134217728 ']'
++ destroy_dax_dev dax6.1
++ local dev=dax6.1
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl disable-device dax6.1
+disabled 1 device
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl destroy-device dax6.1
+destroyed 1 device
++ remove_extent cxl_mem.2 2147483648 0x4000000 11111111-1111-1111-1111-111111111111 1
++ local device=cxl_mem.2
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local more=0
++ local cmd
++ '[' 1 '!=' '' ']'
++ more=1
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1
++ '[' '' '!=' '' ']'
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1
++ remove_extent cxl_mem.2 2281701376 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.2
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' '' '!=' '' ']'
++ echo 2281701376:0x4000000:11111111-1111-1111-1111-111111111111:0
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_uuid_show
++ echo ''
++ echo 'Test: dax dev uuid attribute reflects the claim source'
++ echo ''
+++ create_dcd_region mem5 decoder0.0
+++ local mem=mem5
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' '' '!=' '' ']'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem5
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -r region6 -D -i
+++ jq -r '.[].chardev'
++ seed=dax6.0
++ check_dax_uuid dax6.0 0
++ local dax_dev=dax6.0
++ local expected=0
++ local uuid_path got want
++ local null_uuid=00000000-0000-0000-0000-000000000000
++ uuid_path=/sys/bus/dax/devices/dax6.0/uuid
++ '[' '!' -e /sys/bus/dax/devices/dax6.0/uuid ']'
++ '[' 0 = 0 ']'
++ expected=00000000-0000-0000-0000-000000000000
+++ cat /sys/bus/dax/devices/dax6.0/uuid
+++ tr -d '[:space:]'
++ got=00000000-0000-0000-0000-000000000000
+++ echo 00000000-0000-0000-0000-000000000000
+++ tr -d '[:space:]'
++ want=00000000-0000-0000-0000-000000000000
++ '[' 00000000-0000-0000-0000-000000000000 '!=' 00000000-0000-0000-0000-000000000000 ']'
++ inject_extent cxl_mem.2 2281701376 0x4000000 ''
++ local device=cxl_mem.2
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000::0
++ '[' -n '' ']'
++ echo 2281701376:0x4000000::0
+++ create_dax_dev_with_uuid region6 0
+++ local reg=region6
+++ local uuid=0
+++ local dax_dev
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl create-device -r region6 --uuid 0
++++ jq -er '.[].chardev'
+created 1 device
+++ dax_dev=dax6.1
+++ echo dax6.1
++ dax_u=dax6.1
++ check_dax_uuid dax6.1 0
++ local dax_dev=dax6.1
++ local expected=0
++ local uuid_path got want
++ local null_uuid=00000000-0000-0000-0000-000000000000
++ uuid_path=/sys/bus/dax/devices/dax6.1/uuid
++ '[' '!' -e /sys/bus/dax/devices/dax6.1/uuid ']'
++ '[' 0 = 0 ']'
++ expected=00000000-0000-0000-0000-000000000000
+++ tr -d '[:space:]'
+++ cat /sys/bus/dax/devices/dax6.1/uuid
++ got=00000000-0000-0000-0000-000000000000
+++ echo 00000000-0000-0000-0000-000000000000
+++ tr -d '[:space:]'
++ want=00000000-0000-0000-0000-000000000000
++ '[' 00000000-0000-0000-0000-000000000000 '!=' 00000000-0000-0000-0000-000000000000 ']'
++ inject_extent cxl_mem.2 2147483648 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.2
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' -n '' ']'
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
+++ create_dax_dev_with_uuid region6 11111111-1111-1111-1111-111111111111
+++ local reg=region6
+++ local uuid=11111111-1111-1111-1111-111111111111
+++ local dax_dev
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl create-device -r region6 --uuid 11111111-1111-1111-1111-111111111111
++++ jq -er '.[].chardev'
+created 1 device
+++ dax_dev=dax6.2
+++ echo dax6.2
++ dax_t=dax6.2
++ check_dax_uuid dax6.2 11111111-1111-1111-1111-111111111111
++ local dax_dev=dax6.2
++ local expected=11111111-1111-1111-1111-111111111111
++ local uuid_path got want
++ local null_uuid=00000000-0000-0000-0000-000000000000
++ uuid_path=/sys/bus/dax/devices/dax6.2/uuid
++ '[' '!' -e /sys/bus/dax/devices/dax6.2/uuid ']'
++ '[' 11111111-1111-1111-1111-111111111111 = 0 ']'
+++ cat /sys/bus/dax/devices/dax6.2/uuid
+++ tr -d '[:space:]'
++ got=11111111-1111-1111-1111-111111111111
+++ echo 11111111-1111-1111-1111-111111111111
+++ tr -d '[:space:]'
++ want=11111111-1111-1111-1111-111111111111
++ '[' 11111111-1111-1111-1111-111111111111 '!=' 11111111-1111-1111-1111-111111111111 ']'
++ destroy_dax_dev dax6.1
++ local dev=dax6.1
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl disable-device dax6.1
+disabled 1 device
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl destroy-device dax6.1
+destroyed 1 device
++ destroy_dax_dev dax6.2
++ local dev=dax6.2
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl disable-device dax6.2
+disabled 1 device
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl destroy-device dax6.2
+destroyed 1 device
++ remove_extent cxl_mem.2 2281701376 0x4000000 ''
++ local device=cxl_mem.2
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000::0
++ '[' '' '!=' '' ']'
++ echo 2281701376:0x4000000::0
++ remove_extent cxl_mem.2 2147483648 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.2
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' '' '!=' '' ']'
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_shared_extent_inject
++ echo ''
++ echo 'Test: shared extent inject on shareable partition'
++ echo ''
+++ create_dcd_region mem0 decoder0.0
+++ local mem=mem0
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' '' '!=' '' ']'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem0
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
++ inject_shared_extent cxl_mem.0 2147483648 0x4000000 22222222-2222-2222-2222-222222222222 1 0
++ local device=cxl_mem.0
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=22222222-2222-2222-2222-222222222222
++ local seq=0
++ local more=0
++ local cmd
++ '[' 1 '!=' '' ']'
++ more=1
++ cmd=2147483648:0x4000000:22222222-2222-2222-2222-222222222222:1
++ '[' -n 0 ']'
++ cmd=2147483648:0x4000000:22222222-2222-2222-2222-222222222222:1:0
++ echo 2147483648:0x4000000:22222222-2222-2222-2222-222222222222:1:0
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ inject_shared_extent cxl_mem.0 2281701376 0x4000000 22222222-2222-2222-2222-222222222222 '' 1
++ local device=cxl_mem.0
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=22222222-2222-2222-2222-222222222222
++ local seq=1
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000:22222222-2222-2222-2222-222222222222:0
++ '[' -n 1 ']'
++ cmd=2281701376:0x4000000:22222222-2222-2222-2222-222222222222:0:1
++ echo 2281701376:0x4000000:22222222-2222-2222-2222-222222222222:0:1
++ check_extent_cnt region6 2
++ local region=region6
++ local count=2
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ wc -l
+++ jq -r '.[].extents[].offset'
++ result=2
++ [[ 2 != 2 ]]
+++ create_dax_dev_with_uuid region6 22222222-2222-2222-2222-222222222222
+++ local reg=region6
+++ local uuid=22222222-2222-2222-2222-222222222222
+++ local dax_dev
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl create-device -r region6 --uuid 22222222-2222-2222-2222-222222222222
++++ jq -er '.[].chardev'
+created 1 device
+++ dax_dev=dax6.1
+++ echo dax6.1
++ dax_dev=dax6.1
++ expected=134217728
++ check_dax_dev dax6.1 134217728
++ local search=dax6.1
++ local size=134217728
++ local result
+++ jq -er '.[].chardev'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -d dax6.1
++ result=dax6.1
++ '[' dax6.1 '!=' dax6.1 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -d dax6.1
+++ jq -er '.[].size'
++ result=134217728
++ '[' 134217728 -ne 134217728 ']'
++ destroy_dax_dev dax6.1
++ local dev=dax6.1
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl disable-device dax6.1
+disabled 1 device
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl destroy-device dax6.1
+destroyed 1 device
++ remove_extent cxl_mem.0 2147483648 0x4000000 22222222-2222-2222-2222-222222222222 1 0
++ local device=cxl_mem.0
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=22222222-2222-2222-2222-222222222222
++ local more=0
++ local cmd
++ '[' 1 '!=' '' ']'
++ more=1
++ cmd=2147483648:0x4000000:22222222-2222-2222-2222-222222222222:1
++ '[' 0 '!=' '' ']'
++ cmd=2147483648:0x4000000:22222222-2222-2222-2222-222222222222:1:0
++ echo 2147483648:0x4000000:22222222-2222-2222-2222-222222222222:1:0
++ remove_extent cxl_mem.0 2281701376 0x4000000 22222222-2222-2222-2222-222222222222 '' 1
++ local device=cxl_mem.0
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=22222222-2222-2222-2222-222222222222
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000:22222222-2222-2222-2222-222222222222:0
++ '[' 1 '!=' '' ']'
++ cmd=2281701376:0x4000000:22222222-2222-2222-2222-222222222222:0:1
++ echo 2281701376:0x4000000:22222222-2222-2222-2222-222222222222:0:1
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_seq_integrity_gap
++ echo ''
++ echo 'Test: shareable extents with seq gap (0,2) refused on claim'
++ echo ''
+++ create_dcd_region mem0 decoder0.0
+++ local mem=mem0
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' '' '!=' '' ']'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem0
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
++ inject_shared_extent cxl_mem.0 2147483648 0x4000000 22222222-2222-2222-2222-222222222222 1 0
++ local device=cxl_mem.0
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=22222222-2222-2222-2222-222222222222
++ local seq=0
++ local more=0
++ local cmd
++ '[' 1 '!=' '' ']'
++ more=1
++ cmd=2147483648:0x4000000:22222222-2222-2222-2222-222222222222:1
++ '[' -n 0 ']'
++ cmd=2147483648:0x4000000:22222222-2222-2222-2222-222222222222:1:0
++ echo 2147483648:0x4000000:22222222-2222-2222-2222-222222222222:1:0
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ inject_shared_extent cxl_mem.0 2281701376 0x4000000 22222222-2222-2222-2222-222222222222 '' 2
++ local device=cxl_mem.0
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=22222222-2222-2222-2222-222222222222
++ local seq=2
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000:22222222-2222-2222-2222-222222222222:0
++ '[' -n 2 ']'
++ cmd=2281701376:0x4000000:22222222-2222-2222-2222-222222222222:0:2
++ echo 2281701376:0x4000000:22222222-2222-2222-2222-222222222222:0:2
+++ jq -r '.[].extents | length' /dev/fd/63
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
++ '[' 0 = 2 ']'
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_cross_more_uniqueness
++ echo ''
++ echo 'Test: cross-More uniqueness drops second event with same tag'
++ echo ''
+++ create_dcd_region mem5 decoder0.0
+++ local mem=mem5
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' '' '!=' '' ']'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem5
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ jq -r '.[].size'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
++ inject_extent cxl_mem.2 2147483648 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.2
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' -n '' ']'
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=1
++ [[ 1 != 1 ]]
++ inject_extent cxl_mem.2 2281701376 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.2
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' -n '' ']'
++ echo 2281701376:0x4000000:11111111-1111-1111-1111-111111111111:0
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=1
++ [[ 1 != 1 ]]
+++ create_dax_dev_with_uuid region6 11111111-1111-1111-1111-111111111111
+++ local reg=region6
+++ local uuid=11111111-1111-1111-1111-111111111111
+++ local dax_dev
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl create-device -r region6 --uuid 11111111-1111-1111-1111-111111111111
++++ jq -er '.[].chardev'
+created 1 device
+++ dax_dev=dax6.1
+++ echo dax6.1
++ dax_dev=dax6.1
++ check_dax_dev dax6.1 0x4000000
++ local search=dax6.1
++ local size=67108864
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -d dax6.1
+++ jq -er '.[].chardev'
++ result=dax6.1
++ '[' dax6.1 '!=' dax6.1 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -d dax6.1
+++ jq -er '.[].size'
++ result=67108864
++ '[' 67108864 -ne 67108864 ']'
++ destroy_dax_dev dax6.1
++ local dev=dax6.1
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl disable-device dax6.1
+disabled 1 device
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl destroy-device dax6.1
+destroyed 1 device
++ remove_extent cxl_mem.2 2147483648 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.2
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' '' '!=' '' ']'
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_alignment_rejection
++ echo ''
++ echo 'Test: misaligned extent drops the group'
++ echo ''
+++ create_dcd_region mem5 decoder0.0
+++ local mem=mem5
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' '' '!=' '' ']'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem5
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
++ mis_dpa=2148532224
++ inject_extent cxl_mem.2 2148532224 0x4000000 ''
++ local device=cxl_mem.2
++ local dpa=2148532224
++ local length=0x4000000
++ local tag=
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2148532224:0x4000000::0
++ '[' -n '' ']'
++ echo 2148532224:0x4000000::0
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ wc -l
+++ jq -r '.[].extents[].offset'
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_partial_extent_remove
++ echo ''
++ echo 'Test: partial extent remove'
++ echo ''
+++ create_dcd_region mem5 decoder0.0
+++ local mem=mem5
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' '' '!=' '' ']'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem5
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
++ inject_extent cxl_mem.2 2147483648 0x4000000 ''
++ local device=cxl_mem.2
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2147483648:0x4000000::0
++ '[' -n '' ']'
++ echo 2147483648:0x4000000::0
+++ create_dax_dev_with_uuid region6 0
+++ local reg=region6
+++ local uuid=0
+++ local dax_dev
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl create-device -r region6 --uuid 0
++++ jq -er '.[].chardev'
+created 1 device
+++ dax_dev=dax6.1
+++ echo dax6.1
++ dax_dev=dax6.1
++ partial_ext_dpa=2181038080
++ partial_ext_length=33554432
++ echo 'Removing Partial : 2181038080 33554432'
++ remove_extent cxl_mem.2 2181038080 33554432 ''
++ local device=cxl_mem.2
++ local dpa=2181038080
++ local length=33554432
++ local tag=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2181038080:33554432::0
++ '[' '' '!=' '' ']'
++ echo 2181038080:33554432::0
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=1
++ [[ 1 != 1 ]]
++ destroy_dax_dev dax6.1
++ local dev=dax6.1
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl disable-device dax6.1
+disabled 1 device
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl destroy-device dax6.1
+destroyed 1 device
++ check_not_dax_dev region6 dax6.1
++ local reg=region6
++ local search=dax6.1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -r region6 -D
+++ jq -r '.[].chardev'
++ result=
++ '[' '' == dax6.1 ']'
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=1
++ [[ 1 != 1 ]]
++ remove_extent cxl_mem.2 2181038080 33554432 ''
++ local device=cxl_mem.2
++ local dpa=2181038080
++ local length=33554432
++ local tag=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2181038080:33554432::0
++ '[' '' '!=' '' ']'
++ echo 2181038080:33554432::0
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_multiple_extent_remove
++ echo ''
++ echo 'Test: per-group release event covering two extents'
++ echo ''
+++ create_dcd_region mem5 decoder0.0
+++ local mem=mem5
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' '' '!=' '' ']'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem5
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
++ inject_extent cxl_mem.2 2147483648 0x4000000 11111111-1111-1111-1111-111111111111 1
++ local device=cxl_mem.2
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' 1 '!=' '' ']'
++ more=1
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1
++ '[' -n '' ']'
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1
++ inject_extent cxl_mem.2 2281701376 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.2
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' -n '' ']'
++ echo 2281701376:0x4000000:11111111-1111-1111-1111-111111111111:0
++ check_extent_cnt region6 2
++ local region=region6
++ local count=2
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=2
++ [[ 2 != 2 ]]
+++ create_dax_dev_with_uuid region6 11111111-1111-1111-1111-111111111111
+++ local reg=region6
+++ local uuid=11111111-1111-1111-1111-111111111111
+++ local dax_dev
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl create-device -r region6 --uuid 11111111-1111-1111-1111-111111111111
++++ jq -er '.[].chardev'
+created 1 device
+++ dax_dev=dax6.1
+++ echo dax6.1
++ dax_dev=dax6.1
++ echo 'Issuing single-extent release at 2147483648'
++ remove_extent cxl_mem.2 2147483648 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.2
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' '' '!=' '' ']'
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ check_extent_cnt region6 2
++ local region=region6
++ local count=2
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=2
++ [[ 2 != 2 ]]
++ remove_extent cxl_mem.2 2147483648 0x4000000 11111111-1111-1111-1111-111111111111 1
++ local device=cxl_mem.2
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local more=0
++ local cmd
++ '[' 1 '!=' '' ']'
++ more=1
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1
++ '[' '' '!=' '' ']'
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1
++ remove_extent cxl_mem.2 2281701376 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.2
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' '' '!=' '' ']'
++ echo 2281701376:0x4000000:11111111-1111-1111-1111-111111111111:0
++ check_extent_cnt region6 2
++ local region=region6
++ local count=2
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=2
++ [[ 2 != 2 ]]
++ destroy_dax_dev dax6.1
++ local dev=dax6.1
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl disable-device dax6.1
+disabled 1 device
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl destroy-device dax6.1
+destroyed 1 device
++ check_not_dax_dev region6 dax6.1
++ local reg=region6
++ local search=dax6.1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -r region6 -D
+++ jq -r '.[].chardev'
++ result=
++ '[' '' == dax6.1 ']'
++ remove_extent cxl_mem.2 2147483648 0x4000000 11111111-1111-1111-1111-111111111111 1
++ local device=cxl_mem.2
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local more=0
++ local cmd
++ '[' 1 '!=' '' ']'
++ more=1
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1
++ '[' '' '!=' '' ']'
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1
++ remove_extent cxl_mem.2 2281701376 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.2
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' '' '!=' '' ']'
++ echo 2281701376:0x4000000:11111111-1111-1111-1111-111111111111:0
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_destroy_region_without_extent_removal
++ echo ''
++ echo 'Test: Destroy region without extent removal'
++ echo ''
+++ create_dcd_region mem5 decoder0.0
+++ local mem=mem5
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' '' '!=' '' ']'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem5
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
++ inject_extent cxl_mem.2 2281701376 0x4000000 ''
++ local device=cxl_mem.2
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000::0
++ '[' -n '' ']'
++ echo 2281701376:0x4000000::0
++ inject_extent cxl_mem.2 2147483648 0x4000000 ''
++ local device=cxl_mem.2
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2147483648:0x4000000::0
++ '[' -n '' ']'
++ echo 2147483648:0x4000000::0
++ check_extent_cnt region6 2
++ local region=region6
++ local count=2
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=2
++ [[ 2 != 2 ]]
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_destroy_with_extent_and_dax
++ echo ''
++ echo 'Test: Destroy region with extents and dax devices'
++ echo ''
+++ create_dcd_region mem5 decoder0.0
+++ local mem=mem5
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' '' '!=' '' ']'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem5
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ inject_extent cxl_mem.2 2281701376 0x4000000 ''
++ local device=cxl_mem.2
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000::0
++ '[' -n '' ']'
++ echo 2281701376:0x4000000::0
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=1
++ [[ 1 != 1 ]]
+++ create_dax_dev_with_uuid region6 0
+++ local reg=region6
+++ local uuid=0
+++ local dax_dev
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl create-device -r region6 --uuid 0
++++ jq -er '.[].chardev'
+created 1 device
+++ dax_dev=dax6.1
+++ echo dax6.1
++ dax_dev=dax6.1
++ check_dax_dev dax6.1 0x4000000
++ local search=dax6.1
++ local size=67108864
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -d dax6.1
+++ jq -er '.[].chardev'
++ result=dax6.1
++ '[' dax6.1 '!=' dax6.1 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -d dax6.1
+++ jq -er '.[].size'
++ result=67108864
++ '[' 67108864 -ne 67108864 ']'
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
+++ create_dcd_region mem5 decoder0.0
+++ local mem=mem5
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' '' '!=' '' ']'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem5
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ jq -r '.[].region'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_dax_device_ops
++ echo ''
++ echo 'Test: Fail DC dax dev creation without space'
++ echo ''
+++ create_dcd_region mem5 decoder0.0
+++ local mem=mem5
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' '' '!=' '' ']'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem5
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
++ inject_extent cxl_mem.2 2281701376 0x4000000 ''
++ local device=cxl_mem.2
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000::0
++ '[' -n '' ']'
++ echo 2281701376:0x4000000::0
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=1
++ [[ 1 != 1 ]]
+++ create_dax_dev_with_uuid region6 0
+++ local reg=region6
+++ local uuid=0
+++ local dax_dev
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl create-device -r region6 --uuid 0
++++ jq -er '.[].chardev'
+created 1 device
+++ dax_dev=dax6.1
+++ echo dax6.1
++ dax_dev=dax6.1
++ check_dax_dev dax6.1 0x4000000
++ local search=dax6.1
++ local size=67108864
++ local result
+++ jq -er '.[].chardev'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -d dax6.1
++ result=dax6.1
++ '[' dax6.1 '!=' dax6.1 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -d dax6.1
+++ jq -er '.[].size'
++ result=67108864
++ '[' 67108864 -ne 67108864 ']'
++ fail_create_dax_dev_with_uuid region6 0
++ local reg=region6
++ local uuid=0
++ local create_rc
++ set +e
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl create-device -r region6 --uuid 0
+error creating devices: No space left on device
+created 0 devices
++ create_rc=228
++ set -e
++ '[' 228 -eq 0 ']'
++ fail_create_dax_dev region6
++ local reg=region6
++ local result
++ set +e
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl create-device -r region6
+error creating devices: No space left on device
+created 0 devices
++ result=
++ set -e
++ '[' '' == 0 ']'
++ echo ''
++ echo 'Test: Resize of DC dax device to non-zero is rejected'
++ echo ''
++ half=33554432
++ fail_resize_dax_dev dax6.1 33554432
++ local dev=dax6.1
++ local new_size=33554432
++ local resize_rc
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl disable-device dax6.1
+disabled 1 device
++ set +e
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl reconfigure-device dax6.1 -s 33554432
+libdaxctl: daxctl_dev_set_size: dax6.1: failed to set size
+error reconfiguring devices: No such device or address
+reconfigured 0 devices
++ resize_rc=250
++ set -e
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl enable-device dax6.1
+enabled 1 device
++ '[' 250 -eq 0 ']'
++ check_dax_dev dax6.1 0x4000000
++ local search=dax6.1
++ local size=67108864
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -d dax6.1
+++ jq -er '.[].chardev'
++ result=dax6.1
++ '[' dax6.1 '!=' dax6.1 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -d dax6.1
+++ jq -er '.[].size'
++ result=67108864
++ '[' 67108864 -ne 67108864 ']'
++ echo ''
++ echo 'Test: Destroy (size=0) of DC dax device releases the resource'
++ echo ''
++ destroy_dax_dev dax6.1
++ local dev=dax6.1
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl disable-device dax6.1
+disabled 1 device
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl destroy-device dax6.1
+destroyed 1 device
++ check_not_dax_dev region6 dax6.1
++ local reg=region6
++ local search=dax6.1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -r region6 -D
+++ jq -r '.[].chardev'
++ result=
++ '[' '' == dax6.1 ']'
+++ create_dax_dev_with_uuid region6 0
+++ local reg=region6
+++ local uuid=0
+++ local dax_dev
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl create-device -r region6 --uuid 0
++++ jq -er '.[].chardev'
+created 1 device
+++ dax_dev=dax6.1
+++ echo dax6.1
++ dax_dev2=dax6.1
++ check_dax_dev dax6.1 0x4000000
++ local search=dax6.1
++ local size=67108864
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -d dax6.1
+++ jq -er '.[].chardev'
++ result=dax6.1
++ '[' dax6.1 '!=' dax6.1 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -d dax6.1
+++ jq -er '.[].size'
++ result=67108864
++ '[' 67108864 -ne 67108864 ']'
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ echo ''
++ echo 'Test: Resize of tagged multi-extent dax device is rejected'
++ echo ''
+++ create_dcd_region mem5 decoder0.0
+++ local mem=mem5
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' '' '!=' '' ']'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem5
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ jq -r '.[].size'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
++ inject_extent cxl_mem.2 2281701376 0x4000000 11111111-1111-1111-1111-111111111111 1
++ local device=cxl_mem.2
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' 1 '!=' '' ']'
++ more=1
++ cmd=2281701376:0x4000000:11111111-1111-1111-1111-111111111111:1
++ '[' -n '' ']'
++ echo 2281701376:0x4000000:11111111-1111-1111-1111-111111111111:1
++ inject_extent cxl_mem.2 2147483648 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.2
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' -n '' ']'
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ check_extent_cnt region6 2
++ local region=region6
++ local count=2
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=2
++ [[ 2 != 2 ]]
+++ create_dax_dev_with_uuid region6 11111111-1111-1111-1111-111111111111
+++ local reg=region6
+++ local uuid=11111111-1111-1111-1111-111111111111
+++ local dax_dev
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl create-device -r region6 --uuid 11111111-1111-1111-1111-111111111111
++++ jq -er '.[].chardev'
+created 1 device
+++ dax_dev=dax6.1
+++ echo dax6.1
++ dax_dev=dax6.1
++ ext_sum_length=134217728
++ check_dax_dev dax6.1 134217728
++ local search=dax6.1
++ local size=134217728
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -d dax6.1
+++ jq -er '.[].chardev'
++ result=dax6.1
++ '[' dax6.1 '!=' dax6.1 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -d dax6.1
+++ jq -er '.[].size'
++ result=134217728
++ '[' 134217728 -ne 134217728 ']'
++ fail_resize_dax_dev dax6.1 33554432
++ local dev=dax6.1
++ local new_size=33554432
++ local resize_rc
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl disable-device dax6.1
+disabled 1 device
++ set +e
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl reconfigure-device dax6.1 -s 33554432
+libdaxctl: daxctl_dev_set_size: dax6.1: failed to set size
+error reconfiguring devices: No such device or address
+reconfigured 0 devices
++ resize_rc=250
++ set -e
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl enable-device dax6.1
+enabled 1 device
++ '[' 250 -eq 0 ']'
++ check_dax_dev dax6.1 134217728
++ local search=dax6.1
++ local size=134217728
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -d dax6.1
+++ jq -er '.[].chardev'
++ result=dax6.1
++ '[' dax6.1 '!=' dax6.1 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -d dax6.1
+++ jq -er '.[].size'
++ result=134217728
++ '[' 134217728 -ne 134217728 ']'
++ destroy_dax_dev dax6.1
++ local dev=dax6.1
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl disable-device dax6.1
+disabled 1 device
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl destroy-device dax6.1
+destroyed 1 device
++ check_not_dax_dev region6 dax6.1
++ local reg=region6
++ local search=dax6.1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -r region6 -D
+++ jq -r '.[].chardev'
++ result=
++ '[' '' == dax6.1 ']'
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_reject_overlapping
++ echo ''
++ echo 'Test: Rejecting overlapping extents'
++ echo ''
+++ create_dcd_region mem5 decoder0.0
+++ local mem=mem5
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' '' '!=' '' ']'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem5
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
++ inject_extent cxl_mem.2 2281701376 0x4000000 ''
++ local device=cxl_mem.2
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000::0
++ '[' -n '' ']'
++ echo 2281701376:0x4000000::0
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ jq -r '.[].extents[].offset'
+++ wc -l
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
++ result=1
++ [[ 1 != 1 ]]
++ partial_ext_dpa=2315255808
++ partial_ext_length=0x4000000
++ inject_extent cxl_mem.2 2315255808 0x4000000 ''
++ local device=cxl_mem.2
++ local dpa=2315255808
++ local length=0x4000000
++ local tag=
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2315255808:0x4000000::0
++ '[' -n '' ']'
++ echo 2315255808:0x4000000::0
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=1
++ [[ 1 != 1 ]]
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_reject_duplicate
++ echo ''
++ echo 'Test: re-offered accepted capacity drops the group'
++ echo ''
+++ create_dcd_region mem5 decoder0.0
+++ local mem=mem5
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' '' '!=' '' ']'
++++ jq -r .region
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem5
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
++ inject_extent cxl_mem.2 2281701376 0x4000000 ''
++ local device=cxl_mem.2
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000::0
++ '[' -n '' ']'
++ echo 2281701376:0x4000000::0
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=1
++ [[ 1 != 1 ]]
++ dup_dpa=2298478592
++ dup_length=16777216
++ inject_extent cxl_mem.2 2298478592 16777216 ''
++ local device=cxl_mem.2
++ local dpa=2298478592
++ local length=16777216
++ local tag=
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2298478592:16777216::0
++ '[' -n '' ']'
++ echo 2298478592:16777216::0
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=1
++ [[ 1 != 1 ]]
++ inject_extent cxl_mem.2 2147483648 0x4000000 11111111-1111-1111-1111-111111111111 1
++ local device=cxl_mem.2
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' 1 '!=' '' ']'
++ more=1
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1
++ '[' -n '' ']'
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1
++ inject_extent cxl_mem.2 2298478592 16777216 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.2
++ local dpa=2298478592
++ local length=16777216
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2298478592:16777216:11111111-1111-1111-1111-111111111111:0
++ '[' -n '' ']'
++ echo 2298478592:16777216:11111111-1111-1111-1111-111111111111:0
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=1
++ [[ 1 != 1 ]]
++ fail_create_dax_dev_with_uuid region6 11111111-1111-1111-1111-111111111111
++ local reg=region6
++ local uuid=11111111-1111-1111-1111-111111111111
++ local create_rc
++ set +e
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl create-device -r region6 --uuid 11111111-1111-1111-1111-111111111111
+libdaxctl: daxctl_dev_set_uuid: dax6.1: failed to set uuid
+dax6.1: failed to claim uuid '11111111-1111-1111-1111-111111111111': No such file or directory
+error creating devices: No such file or directory
+created 0 devices
++ create_rc=254
++ set -e
++ '[' 254 -eq 0 ']'
++ inject_extent cxl_mem.2 2147483648 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.2
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' -n '' ']'
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ check_extent_cnt region6 2
++ local region=region6
++ local count=2
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=2
++ [[ 2 != 2 ]]
++ check_extent region6 0x0 0x4000000
++ local region=region6
++ local offset=0
++ local length=67108864
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[] | select(.offset == 0) | .length'
++ result=67108864
++ [[ 67108864 != 67108864 ]]
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_reject_chain_duplicate
++ echo ''
++ echo 'Test: duplicate extents inside one More-chain drop their group'
++ echo ''
+++ create_dcd_region mem5 decoder0.0
+++ local mem=mem5
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' '' '!=' '' ']'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem5
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
++ dup_dpa=2164260864
++ dup_length=16777216
+++ dmesg_count 'already accepted; dropping group'
+++ dmesg
+++ grep -c -- 'already accepted; dropping group'
++ dup_msgs=2
++ inject_extent cxl_mem.2 2147483648 0x4000000 11111111-1111-1111-1111-111111111111 1
++ local device=cxl_mem.2
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' 1 '!=' '' ']'
++ more=1
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1
++ '[' -n '' ']'
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1
++ inject_extent cxl_mem.2 2164260864 16777216 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.2
++ local dpa=2164260864
++ local length=16777216
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2164260864:16777216:11111111-1111-1111-1111-111111111111:0
++ '[' -n '' ']'
++ echo 2164260864:16777216:11111111-1111-1111-1111-111111111111:0
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ check_dmesg_logged 'already accepted; dropping group' 2
++ local 'pattern=already accepted; dropping group'
++ local before=2
++ local now
+++ dmesg_count 'already accepted; dropping group'
+++ dmesg
+++ grep -c -- 'already accepted; dropping group'
++ now=3
++ '[' 3 -le 2 ']'
++ fail_create_dax_dev_with_uuid region6 11111111-1111-1111-1111-111111111111
++ local reg=region6
++ local uuid=11111111-1111-1111-1111-111111111111
++ local create_rc
++ set +e
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl create-device -r region6 --uuid 11111111-1111-1111-1111-111111111111
+error creating devices: No space left on device
+created 0 devices
++ create_rc=228
++ set -e
++ '[' 228 -eq 0 ']'
++ ovl_dpa=2181038080
++ ovl_length=0x4000000
+++ dmesg_count 'overlaps accepted capacity; dropping group'
+++ dmesg
+++ grep -c -- 'overlaps accepted capacity; dropping group'
++ ovl_msgs=1
++ inject_extent cxl_mem.2 2147483648 0x4000000 11111111-1111-1111-1111-111111111111 1
++ local device=cxl_mem.2
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' 1 '!=' '' ']'
++ more=1
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1
++ '[' -n '' ']'
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1
++ inject_extent cxl_mem.2 2181038080 0x4000000 22222222-2222-2222-2222-222222222222
++ local device=cxl_mem.2
++ local dpa=2181038080
++ local length=0x4000000
++ local tag=22222222-2222-2222-2222-222222222222
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2181038080:0x4000000:22222222-2222-2222-2222-222222222222:0
++ '[' -n '' ']'
++ echo 2181038080:0x4000000:22222222-2222-2222-2222-222222222222:0
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=1
++ [[ 1 != 1 ]]
++ check_dmesg_logged 'overlaps accepted capacity; dropping group' 1
++ local 'pattern=overlaps accepted capacity; dropping group'
++ local before=1
++ local now
+++ dmesg_count 'overlaps accepted capacity; dropping group'
+++ dmesg
+++ grep -c -- 'overlaps accepted capacity; dropping group'
++ now=2
++ '[' 2 -le 1 ']'
++ check_extent region6 0x0 0x4000000
++ local region=region6
++ local offset=0
++ local length=67108864
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[] | select(.offset == 0) | .length'
++ result=67108864
++ [[ 67108864 != 67108864 ]]
++ fail_create_dax_dev_with_uuid region6 22222222-2222-2222-2222-222222222222
++ local reg=region6
++ local uuid=22222222-2222-2222-2222-222222222222
++ local create_rc
++ set +e
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl create-device -r region6 --uuid 22222222-2222-2222-2222-222222222222
+libdaxctl: daxctl_dev_set_uuid: dax6.1: failed to set uuid
+dax6.1: failed to claim uuid '22222222-2222-2222-2222-222222222222': No such file or directory
+error creating devices: No such file or directory
+created 0 devices
++ create_rc=254
++ set -e
++ '[' 254 -eq 0 ']'
+++ create_dax_dev_with_uuid region6 11111111-1111-1111-1111-111111111111
+++ local reg=region6
+++ local uuid=11111111-1111-1111-1111-111111111111
+++ local dax_dev
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl create-device -r region6 --uuid 11111111-1111-1111-1111-111111111111
++++ jq -er '.[].chardev'
+created 1 device
+++ dax_dev=dax6.1
+++ echo dax6.1
++ dax_dev=dax6.1
++ check_dax_dev dax6.1 0x4000000
++ local search=dax6.1
++ local size=67108864
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -d dax6.1
+++ jq -er '.[].chardev'
++ result=dax6.1
++ '[' dax6.1 '!=' dax6.1 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -d dax6.1
+++ jq -er '.[].size'
++ result=67108864
++ '[' 67108864 -ne 67108864 ']'
++ destroy_dax_dev dax6.1
++ local dev=dax6.1
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl disable-device dax6.1
+disabled 1 device
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl destroy-device dax6.1
+destroyed 1 device
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_zero_length_release
++ echo ''
++ echo 'Test: zero-length release record is refused'
++ echo ''
+++ create_dcd_region mem5 decoder0.0
+++ local mem=mem5
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' '' '!=' '' ']'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem5
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
++ inject_extent cxl_mem.2 2147483648 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.2
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' -n '' ']'
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=1
++ [[ 1 != 1 ]]
++ zero_dpa=2181038080
+++ dmesg_count 'names no owned extent; holding for retry'
+++ dmesg
+++ grep -c -- 'names no owned extent; holding for retry'
+++ true
++ held_msgs=0
++ remove_extent cxl_mem.2 2181038080 0 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.2
++ local dpa=2181038080
++ local length=0
++ local tag=11111111-1111-1111-1111-111111111111
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2181038080:0:11111111-1111-1111-1111-111111111111:0
++ '[' '' '!=' '' ']'
++ echo 2181038080:0:11111111-1111-1111-1111-111111111111:0
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=1
++ [[ 1 != 1 ]]
++ check_extent region6 0x0 0x4000000
++ local region=region6
++ local offset=0
++ local length=67108864
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[] | select(.offset == 0) | .length'
++ result=67108864
++ [[ 67108864 != 67108864 ]]
++ check_dmesg_logged 'names no owned extent; holding for retry' 0
++ local 'pattern=names no owned extent; holding for retry'
++ local before=0
++ local now
+++ dmesg_count 'names no owned extent; holding for retry'
+++ dmesg
+++ grep -c -- 'names no owned extent; holding for retry'
++ now=1
++ '[' 1 -le 0 ']'
+++ create_dax_dev_with_uuid region6 11111111-1111-1111-1111-111111111111
+++ local reg=region6
+++ local uuid=11111111-1111-1111-1111-111111111111
+++ local dax_dev
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl create-device -r region6 --uuid 11111111-1111-1111-1111-111111111111
++++ jq -er '.[].chardev'
+created 1 device
+++ dax_dev=dax6.1
+++ echo dax6.1
++ dax_dev=dax6.1
++ check_dax_dev dax6.1 0x4000000
++ local search=dax6.1
++ local size=67108864
++ local result
+++ jq -er '.[].chardev'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -d dax6.1
++ result=dax6.1
++ '[' dax6.1 '!=' dax6.1 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -d dax6.1
+++ jq -er '.[].size'
++ result=67108864
++ '[' 67108864 -ne 67108864 ']'
++ destroy_dax_dev dax6.1
++ local dev=dax6.1
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl disable-device dax6.1
+disabled 1 device
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl destroy-device dax6.1
+destroyed 1 device
++ remove_extent cxl_mem.2 2147483648 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.2
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' '' '!=' '' ']'
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_group_all_or_nothing
++ echo ''
++ echo 'Test: per-extent failure drops the whole tag group'
++ echo ''
+++ create_dcd_region mem5 decoder0.0
+++ local mem=mem5
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' '' '!=' '' ']'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem5
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
++ inject_extent cxl_mem.2 2281701376 0x4000000 ''
++ local device=cxl_mem.2
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000::0
++ '[' -n '' ']'
++ echo 2281701376:0x4000000::0
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=1
++ [[ 1 != 1 ]]
++ partial_ext_dpa=2315255808
++ inject_extent cxl_mem.2 2147483648 0x4000000 11111111-1111-1111-1111-111111111111 1
++ local device=cxl_mem.2
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' 1 '!=' '' ']'
++ more=1
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1
++ '[' -n '' ']'
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ wc -l
+++ jq -r '.[].extents[].offset'
++ result=1
++ [[ 1 != 1 ]]
++ inject_extent cxl_mem.2 2315255808 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.2
++ local dpa=2315255808
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2315255808:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' -n '' ']'
++ echo 2315255808:0x4000000:11111111-1111-1111-1111-111111111111:0
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=1
++ [[ 1 != 1 ]]
++ check_extent region6 0x8000000 0x4000000
++ local region=region6
++ local offset=134217728
++ local length=67108864
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[] | select(.offset == 134217728) | .length'
++ result=67108864
++ [[ 67108864 != 67108864 ]]
++ inject_extent cxl_mem.2 2147483648 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.2
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' -n '' ']'
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ check_extent_cnt region6 2
++ local region=region6
++ local count=2
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=2
++ [[ 2 != 2 ]]
++ check_extent region6 0x0 0x4000000
++ local region=region6
++ local offset=0
++ local length=67108864
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[] | select(.offset == 0) | .length'
++ result=67108864
++ [[ 67108864 != 67108864 ]]
+++ create_dax_dev_with_uuid region6 11111111-1111-1111-1111-111111111111
+++ local reg=region6
+++ local uuid=11111111-1111-1111-1111-111111111111
+++ local dax_dev
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl create-device -r region6 --uuid 11111111-1111-1111-1111-111111111111
++++ jq -er '.[].chardev'
+created 1 device
+++ dax_dev=dax6.1
+++ echo dax6.1
++ dax_dev=dax6.1
++ check_dax_dev dax6.1 0x4000000
++ local search=dax6.1
++ local size=67108864
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -d dax6.1
+++ jq -er '.[].chardev'
++ result=dax6.1
++ '[' dax6.1 '!=' dax6.1 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl list -d dax6.1
+++ jq -er '.[].size'
++ result=67108864
++ '[' 67108864 -ne 67108864 ']'
++ destroy_dax_dev dax6.1
++ local dev=dax6.1
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl disable-device dax6.1
+disabled 1 device
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl destroy-device dax6.1
+destroyed 1 device
++ remove_extent cxl_mem.2 2147483648 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.2
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' '' '!=' '' ']'
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ remove_extent cxl_mem.2 2281701376 0x4000000 ''
++ local device=cxl_mem.2
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000::0
++ '[' '' '!=' '' ']'
++ echo 2281701376:0x4000000::0
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_shared_group_all_or_nothing
++ echo ''
++ echo 'Test: shareable group with one bad extent is refused whole'
++ echo ''
+++ create_dcd_region mem0 decoder0.0
+++ local mem=mem0
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' '' '!=' '' ']'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem0
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
++ inject_shared_extent cxl_mem.0 2281701376 0x4000000 22222222-2222-2222-2222-222222222222 '' 0
++ local device=cxl_mem.0
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=22222222-2222-2222-2222-222222222222
++ local seq=0
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000:22222222-2222-2222-2222-222222222222:0
++ '[' -n 0 ']'
++ cmd=2281701376:0x4000000:22222222-2222-2222-2222-222222222222:0:0
++ echo 2281701376:0x4000000:22222222-2222-2222-2222-222222222222:0:0
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=1
++ [[ 1 != 1 ]]
++ partial_ext_dpa=2315255808
++ inject_shared_extent cxl_mem.0 2147483648 0x4000000 11111111-1111-1111-1111-111111111111 1 0
++ local device=cxl_mem.0
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=0
++ local more=0
++ local cmd
++ '[' 1 '!=' '' ']'
++ more=1
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1
++ '[' -n 0 ']'
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1:0
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1:0
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ wc -l
+++ jq -r '.[].extents[].offset'
++ result=1
++ [[ 1 != 1 ]]
++ inject_shared_extent cxl_mem.0 2315255808 0x4000000 11111111-1111-1111-1111-111111111111 '' 1
++ local device=cxl_mem.0
++ local dpa=2315255808
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=1
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2315255808:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' -n 1 ']'
++ cmd=2315255808:0x4000000:11111111-1111-1111-1111-111111111111:0:1
++ echo 2315255808:0x4000000:11111111-1111-1111-1111-111111111111:0:1
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=1
++ [[ 1 != 1 ]]
++ inject_shared_extent cxl_mem.0 2147483648 0x4000000 11111111-1111-1111-1111-111111111111 '' 0
++ local device=cxl_mem.0
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=0
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' -n 0 ']'
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0:0
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0:0
++ check_extent_cnt region6 2
++ local region=region6
++ local count=2
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ wc -l
+++ jq -r '.[].extents[].offset'
++ result=2
++ [[ 2 != 2 ]]
++ remove_extent cxl_mem.0 2147483648 0x4000000 11111111-1111-1111-1111-111111111111 '' 0
++ local device=cxl_mem.0
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' 0 '!=' '' ']'
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0:0
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0:0
++ remove_extent cxl_mem.0 2281701376 0x4000000 22222222-2222-2222-2222-222222222222 '' 0
++ local device=cxl_mem.0
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=22222222-2222-2222-2222-222222222222
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000:22222222-2222-2222-2222-222222222222:0
++ '[' 0 '!=' '' ']'
++ cmd=2281701376:0x4000000:22222222-2222-2222-2222-222222222222:0:0
++ echo 2281701376:0x4000000:22222222-2222-2222-2222-222222222222:0:0
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_two_regions
++ echo ''
++ echo 'Test: create 2 regions in the same DC partition'
++ echo ''
++ region_size=268435456
+++ create_dcd_region mem5 decoder0.0 268435456
+++ local mem=mem5
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' 268435456 '!=' '' ']'
+++ reg_size_string='-s 268435456'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem5 -s 268435456
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 268435456
++ local search=region6
++ local region_size=268435456
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=268435456
++ '[' 268435456 '!=' 268435456 ']'
+++ create_dcd_region mem5 decoder0.0 268435456
+++ local mem=mem5
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' 268435456 '!=' '' ']'
+++ reg_size_string='-s 268435456'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem5 -s 268435456
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region7
+++ [[ ! -n region7 ]]
+++ echo region7
++ region_two=region7
++ check_region region7 268435456
++ local search=region7
++ local region_size=268435456
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region7
+++ jq -r '.[].region'
++ result=region7
++ '[' region7 '!=' region7 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region7
+++ jq -r '.[].size'
++ result=268435456
++ '[' 268435456 '!=' 268435456 ']'
++ destroy_region region7
++ local region=region7
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl disable-region region7
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl destroy-region region7
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region7
++ local search=region7
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region7
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region7 ']'
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_group_spanning_regions
++ echo ''
++ echo 'Test: tag group with an extent in each of two regions is dropped'
++ echo ''
++ region_size=268435456
+++ create_dcd_region mem5 decoder0.0 268435456
+++ local mem=mem5
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' 268435456 '!=' '' ']'
+++ reg_size_string='-s 268435456'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem5 -s 268435456
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 268435456
++ local search=region6
++ local region_size=268435456
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=268435456
++ '[' 268435456 '!=' 268435456 ']'
+++ create_dcd_region mem5 decoder0.0 268435456
+++ local mem=mem5
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' 268435456 '!=' '' ']'
+++ reg_size_string='-s 268435456'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem5 -s 268435456
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region7
+++ [[ ! -n region7 ]]
+++ echo region7
++ region_two=region7
++ check_region region7 268435456
++ local search=region7
++ local region_size=268435456
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region7
+++ jq -r '.[].region'
++ result=region7
++ '[' region7 '!=' region7 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region7
+++ jq -r '.[].size'
++ result=268435456
++ '[' 268435456 '!=' 268435456 ']'
++ span_dpa=2550136832
++ inject_extent cxl_mem.2 2147483648 0x4000000 11111111-1111-1111-1111-111111111111 1
++ local device=cxl_mem.2
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' 1 '!=' '' ']'
++ more=1
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1
++ '[' -n '' ']'
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ check_extent_cnt region7 0
++ local region=region7
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region7 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ inject_extent cxl_mem.2 2550136832 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.2
++ local dpa=2550136832
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2550136832:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' -n '' ']'
++ echo 2550136832:0x4000000:11111111-1111-1111-1111-111111111111:0
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ check_extent_cnt region7 0
++ local region=region7
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region7 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ fail_create_dax_dev_with_uuid region6 11111111-1111-1111-1111-111111111111
++ local reg=region6
++ local uuid=11111111-1111-1111-1111-111111111111
++ local create_rc
++ set +e
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl create-device -r region6 --uuid 11111111-1111-1111-1111-111111111111
+error creating devices: No space left on device
+created 0 devices
++ create_rc=228
++ set -e
++ '[' 228 -eq 0 ']'
++ fail_create_dax_dev_with_uuid region7 11111111-1111-1111-1111-111111111111
++ local reg=region7
++ local uuid=11111111-1111-1111-1111-111111111111
++ local create_rc
++ set +e
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl create-device -r region7 --uuid 11111111-1111-1111-1111-111111111111
+error creating devices: No space left on device
+created 0 devices
++ create_rc=228
++ set -e
++ '[' 228 -eq 0 ']'
++ inject_extent cxl_mem.2 2147483648 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.2
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' -n '' ']'
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=1
++ [[ 1 != 1 ]]
++ inject_extent cxl_mem.2 2550136832 0x4000000 22222222-2222-2222-2222-222222222222
++ local device=cxl_mem.2
++ local dpa=2550136832
++ local length=0x4000000
++ local tag=22222222-2222-2222-2222-222222222222
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2550136832:0x4000000:22222222-2222-2222-2222-222222222222:0
++ '[' -n '' ']'
++ echo 2550136832:0x4000000:22222222-2222-2222-2222-222222222222:0
++ check_extent_cnt region7 1
++ local region=region7
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region7 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=1
++ [[ 1 != 1 ]]
++ remove_extent cxl_mem.2 2147483648 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.2
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' '' '!=' '' ']'
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ remove_extent cxl_mem.2 2550136832 0x4000000 22222222-2222-2222-2222-222222222222
++ local device=cxl_mem.2
++ local dpa=2550136832
++ local length=0x4000000
++ local tag=22222222-2222-2222-2222-222222222222
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2550136832:0x4000000:22222222-2222-2222-2222-222222222222:0
++ '[' '' '!=' '' ']'
++ echo 2550136832:0x4000000:22222222-2222-2222-2222-222222222222:0
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ check_extent_cnt region7 0
++ local region=region7
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region7 -N
+++ wc -l
+++ jq -r '.[].extents[].offset'
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ destroy_region region7
++ local region=region7
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl disable-region region7
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl destroy-region region7
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region7
++ local search=region7
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region7
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region7 ']'
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_more_bit
++ echo ''
++ echo 'Test: More bit'
++ echo ''
+++ create_dcd_region mem5 decoder0.0
+++ local mem=mem5
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' '' '!=' '' ']'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem5
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
++ inject_extent cxl_mem.2 2281701376 0x4000000 '' 1
++ local device=cxl_mem.2
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=
++ local seq=
++ local more=0
++ local cmd
++ '[' 1 '!=' '' ']'
++ more=1
++ cmd=2281701376:0x4000000::1
++ '[' -n '' ']'
++ echo 2281701376:0x4000000::1
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ inject_extent cxl_mem.2 2147483648 0x4000000 ''
++ local device=cxl_mem.2
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2147483648:0x4000000::0
++ '[' -n '' ']'
++ echo 2147483648:0x4000000::0
++ check_extent_cnt region6 2
++ local region=region6
++ local count=2
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=2
++ [[ 2 != 2 ]]
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_driver_reload
++ test_driver_tear_down
++ echo ''
++ echo 'Test: driver remove tear down'
++ echo ''
+++ create_dcd_region mem5 decoder0.0
+++ local mem=mem5
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' '' '!=' '' ']'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem5
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
++ inject_extent cxl_mem.2 2281701376 0x4000000 ''
++ local device=cxl_mem.2
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000::0
++ '[' -n '' ']'
++ echo 2281701376:0x4000000::0
++ check_extent region6 0x8000000 0x4000000
++ local region=region6
++ local offset=134217728
++ local length=67108864
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[] | select(.offset == 134217728) | .length'
++ result=67108864
++ [[ 67108864 != 67108864 ]]
+++ create_dax_dev_with_uuid region6 0
+++ local reg=region6
+++ local uuid=0
+++ local dax_dev
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/daxctl/daxctl create-device -r region6 --uuid 0
++++ jq -er '.[].chardev'
+created 1 device
+++ dax_dev=dax6.1
+++ echo dax6.1
++ dax_dev=dax6.1
++ modprobe -r dax_cxl
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ test_driver_bring_up
++ echo ''
++ echo 'Test: no driver inject refused'
++ echo ''
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
++ inject_extent cxl_mem.2 2281701376 0x4000000 ''
++ local device=cxl_mem.2
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000::0
++ '[' -n '' ']'
++ echo 2281701376:0x4000000::0
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ modprobe dax_cxl
++ wait_dax_region_probe region6
++ local drv=/sys/bus/cxl/devices/dax_region6/driver
++ local i
+++ seq 100
++ for i in $(seq 100)
++ '[' -e /sys/bus/cxl/devices/dax_region6/driver ']'
++ return 0
++ inject_extent cxl_mem.2 2281701376 0x4000000 ''
++ local device=cxl_mem.2
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000::0
++ '[' -n '' ']'
++ echo 2281701376:0x4000000::0
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=1
++ [[ 1 != 1 ]]
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_log_overflow
++ echo ''
++ echo 'Test: DC event log overflow re-reads the extent list'
++ echo ''
+++ create_dcd_region mem5 decoder0.0
+++ local mem=mem5
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' '' '!=' '' ']'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem5
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
++ inject_extent cxl_mem.2 2281701376 0x4000000 ''
++ local device=cxl_mem.2
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000::0
++ '[' -n '' ']'
++ echo 2281701376:0x4000000::0
++ check_extent region6 0x8000000 0x4000000
++ local region=region6
++ local offset=134217728
++ local length=67108864
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[] | select(.offset == 134217728) | .length'
++ result=67108864
++ [[ 67108864 != 67108864 ]]
++ echo 2281701376
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_log_overflow_group
++ echo ''
++ echo 'Test: DC event log overflow: a group that lost a member is returned whole'
++ echo ''
+++ create_dcd_region mem5 decoder0.0
+++ local mem=mem5
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' '' '!=' '' ']'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem5
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
++ inject_extent cxl_mem.2 2147483648 0x4000000 11111111-1111-1111-1111-111111111111 1
++ local device=cxl_mem.2
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' 1 '!=' '' ']'
++ more=1
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1
++ '[' -n '' ']'
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1
++ inject_extent cxl_mem.2 2281701376 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.2
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' -n '' ']'
++ echo 2281701376:0x4000000:11111111-1111-1111-1111-111111111111:0
++ check_extent_cnt region6 2
++ local region=region6
++ local count=2
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=2
++ [[ 2 != 2 ]]
++ echo 2147483648
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ inject_extent cxl_mem.2 2147483648 0x4000000 11111111-1111-1111-1111-111111111111 1
++ local device=cxl_mem.2
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' 1 '!=' '' ']'
++ more=1
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1
++ '[' -n '' ']'
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1
++ inject_extent cxl_mem.2 2281701376 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.2
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' -n '' ']'
++ echo 2281701376:0x4000000:11111111-1111-1111-1111-111111111111:0
++ check_extent_cnt region6 2
++ local region=region6
++ local count=2
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=2
++ [[ 2 != 2 ]]
++ remove_extent cxl_mem.2 2147483648 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.2
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' '' '!=' '' ']'
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:0
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_forced_release
++ echo ''
++ echo 'Test: Forced Capacity Release'
++ echo ''
+++ create_dcd_region mem5 decoder0.0
+++ local mem=mem5
+++ local decoder=decoder0.0
+++ local reg_size_string=
+++ local region
+++ '[' '' '!=' '' ']'
++++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl create-region -t dynamic_ram -d decoder0.0 -m mem5
++++ jq -r .region
+cxl region: cmd_create_region: created 1 region
+++ region=region6
+++ [[ ! -n region6 ]]
+++ echo region6
++ region=region6
++ check_region region6 536870912
++ local search=region6
++ local region_size=536870912
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
++ result=region6
++ '[' region6 '!=' region6 ']'
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].size'
++ result=536870912
++ '[' 536870912 '!=' 536870912 ']'
++ inject_extent cxl_mem.2 2281701376 0x4000000 ''
++ local device=cxl_mem.2
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000::0
++ '[' -n '' ']'
++ echo 2281701376:0x4000000::0
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
++ result=1
++ [[ 1 != 1 ]]
++ force_remove_extent cxl_mem.2 2281701376 0x4000000 ''
++ local device=cxl_mem.2
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=
++ echo 2281701376:0x4000000:
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ inject_extent cxl_mem.2 2281701376 0x4000000 ''
++ local device=cxl_mem.2
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000::0
++ '[' -n '' ']'
++ echo 2281701376:0x4000000::0
++ check_extent_cnt region6 1
++ local region=region6
++ local count=1
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ wc -l
+++ jq -r '.[].extents[].offset'
++ result=1
++ [[ 1 != 1 ]]
++ remove_extent cxl_mem.2 2281701376 0x4000000 ''
++ local device=cxl_mem.2
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000::0
++ '[' '' '!=' '' ']'
++ echo 2281701376:0x4000000::0
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ inject_extent cxl_mem.2 2147483648 0x4000000 11111111-1111-1111-1111-111111111111 1
++ local device=cxl_mem.2
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' 1 '!=' '' ']'
++ more=1
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1
++ '[' -n '' ']'
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1
++ inject_extent cxl_mem.2 2281701376 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.2
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' -n '' ']'
++ echo 2281701376:0x4000000:11111111-1111-1111-1111-111111111111:0
++ check_extent_cnt region6 2
++ local region=region6
++ local count=2
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ wc -l
+++ jq -r '.[].extents[].offset'
++ result=2
++ [[ 2 != 2 ]]
++ force_remove_extent cxl_mem.2 2147483648 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.2
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ inject_extent cxl_mem.2 2147483648 0x4000000 11111111-1111-1111-1111-111111111111 1
++ local device=cxl_mem.2
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' 1 '!=' '' ']'
++ more=1
++ cmd=2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1
++ '[' -n '' ']'
++ echo 2147483648:0x4000000:11111111-1111-1111-1111-111111111111:1
++ inject_extent cxl_mem.2 2281701376 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.2
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' -n '' ']'
++ echo 2281701376:0x4000000:11111111-1111-1111-1111-111111111111:0
++ check_extent_cnt region6 2
++ local region=region6
++ local count=2
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ wc -l
+++ jq -r '.[].extents[].offset'
++ result=2
++ [[ 2 != 2 ]]
++ remove_extent cxl_mem.2 2281701376 0x4000000 11111111-1111-1111-1111-111111111111
++ local device=cxl_mem.2
++ local dpa=2281701376
++ local length=0x4000000
++ local tag=11111111-1111-1111-1111-111111111111
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2281701376:0x4000000:11111111-1111-1111-1111-111111111111:0
++ '[' '' '!=' '' ']'
++ echo 2281701376:0x4000000:11111111-1111-1111-1111-111111111111:0
++ check_extent_cnt region6 0
++ local region=region6
++ local count=0
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6 -N
+++ jq -r '.[].extents[].offset'
+++ wc -l
+jq: error (at <stdin>:12): Cannot iterate over null (null)
++ result=0
++ [[ 0 != 0 ]]
++ destroy_region region6
++ local region=region6
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl disable-region region6
+cxl region: cmd_disable_region: disabled 1 region
++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl destroy-region region6
+cxl region: cmd_destroy_region: destroyed 1 region
++ check_not_region region6
++ local search=region6
++ local result
+++ /tmp/claude-0/s/801040892204/scratchpad/src/anisa-ndctl/build/cxl/cxl list -r region6
+++ jq -r '.[].region'
+  Warning: no matching devices found
+
++ result=
++ '[' '' == region6 ']'
++ test_event_reporting
++ num_dcd_events_expected=2
++ echo 'Test: Prep event trace'
++ echo ''
++ echo 1
++ echo 1
++ inject_extent cxl_mem.2 2147483648 0x4000000 ''
++ local device=cxl_mem.2
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=
++ local seq=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2147483648:0x4000000::0
++ '[' -n '' ']'
++ echo 2147483648:0x4000000::0
++ remove_extent cxl_mem.2 2147483648 0x4000000 ''
++ local device=cxl_mem.2
++ local dpa=2147483648
++ local length=0x4000000
++ local tag=
++ local more=0
++ local cmd
++ '[' '' '!=' '' ']'
++ cmd=2147483648:0x4000000::0
++ '[' '' '!=' '' ']'
++ echo 2147483648:0x4000000::0
++ echo 0
++ echo 'Test: Events seen'
+++ cat /sys/kernel/tracing/trace
++ trace_out='# tracer: nop
+#
+# entries-in-buffer/entries-written: 2/2   #P:2
+#
+#                                _-----=> irqs-off/BH-disabled
+#                               / _----=> need-resched
+#                              | / _---=> hardirq/softirq
+#                              || / _--=> preempt-depth
+#                              ||| / _-=> migrate-disable
+#                              |||| /     delay
+#           TASK-PID     CPU#  |||||  TIMESTAMP  FUNCTION
+#              | |         |   |||||     |         |
+            bash-105     [001] .l...   255.044034: cxl_dynamic_capacity: memdev=mem5 host=cxl_mem.2 serial=3 log=Dynamic Capacity : time=0 uuid=ca95afa7-f183-4018-8c2f-95268e101a2a len=128 flags='\'''\'' handle=5 related_handle=0 maint_op_class=0 maint_op_sub_class=0 ld_id=0 head_id=0 : event_type='\''Add capacity'\'' updated_region_index='\''255'\'' flags='\''0x0'\'' start_dpa=80000000 length=4000000 uuid=00000000-0000-0000-0000-000000000000 shared_extn_seq=0
+            bash-105     [001] .....   255.049757: cxl_dynamic_capacity: memdev=mem5 host=cxl_mem.2 serial=3 log=Dynamic Capacity : time=0 uuid=ca95afa7-f183-4018-8c2f-95268e101a2a len=128 flags='\'''\'' handle=6 related_handle=0 maint_op_class=0 maint_op_sub_class=0 ld_id=0 head_id=0 : event_type='\''Release capacity'\'' updated_region_index='\''255'\'' flags='\''0x0'\'' start_dpa=80000000 length=4000000 uuid=00000000-0000-0000-0000-000000000000 shared_extn_seq=0'
+++ grep -c cxl_dynamic_capacity
++ num_dcd_events=2
++ echo '     LOG     (Expected) : (Found)'
++ echo '     DCD events    (2) : 2'
++ '[' 2 -ne 2 ']'
++ modprobe -r cxl_test
++ check_dmesg 1742
++ sleep 1
+++ journalctl -r -k --since -247s
+No journal files were found.
++ log='-- No entries --'
++ grep -q 'Call Trace'
++ true
++ exit 0
+VNG EXIT 0

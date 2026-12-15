@@ -1,0 +1,1 @@
+The delete format is <start>:<length>:<uuid>

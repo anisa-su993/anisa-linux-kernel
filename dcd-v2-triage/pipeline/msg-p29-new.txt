@@ -1,0 +1,5 @@
+would be read for nothing.
+
+The cxl_test mock, which enabled DCD for its own devices so that the
+extent handling could be tested ahead of this commit, no longer has to:
+it is enabled like any device that implements the commands.

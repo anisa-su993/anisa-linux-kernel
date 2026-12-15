@@ -1,0 +1,80 @@
+[   54.982078] cxl_core:cxl_region_can_probe:4168: cxl_region region0: config state: 0
+[   54.982184] cxl_core:cxl_bus_probe:2412: cxl_region region0: probe: -6
+[   54.984418] cxl_core:devm_cxl_add_region:2805: cxl_acpi ACPI0017:00: decoder0.0: created region0
+[   55.360259] cxl_core:cxl_port_attach_region:1302: cxl region0: mem0:endpoint2 decoder2.0 add: mem0:decoder2.0 @ 0 next: none nr_eps: 1 nr_targets: 1
+[   55.368491] cxl_core:cxl_port_attach_region:1302: cxl region0: pci0000:0c:port1 decoder1.0 add: mem0:decoder2.0 @ 0 next: mem0 nr_eps: 1 nr_targets: 1
+[   55.369356] cxl_core:cxl_port_setup_targets:1621: cxl region0: pci0000:0c:port1 iw: 1 ig: 256
+[   55.369519] cxl_core:cxl_port_setup_targets:1646: cxl region0: pci0000:0c:port1 target[0] = 0000:0c:00.0 for mem0:decoder2.0 @ 0
+[   55.370619] cxl_core:cxl_calc_interleave_pos:2025: cxl_mem mem0: decoder:decoder2.0 parent:0000:0d:00.0 port:endpoint2 range:0x190000000-0x20fffffff pos:0
+[   55.395189] cxl region0: Bypassing cpu_cache_invalidate_memregion() for testing!
+[   55.411206] cxl_core:devm_cxl_add_dax_region:203: cxl_region region0: region0: register dax_region0
+[   55.411309] cxl_core:cxl_bus_probe:2412: cxl_region region0: probe: 0
+[   55.415894] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x4801
+[   55.415967] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   55.422484] cxl_core:cxl_read_extent_list:2542: cxl_pci 0000:0d:00.0: Got extent list 0-5 of 12 generation Num:0
+[   55.422646] cxl_core:cxl_read_extent_list:2567: cxl_pci 0000:0d:00.0: Processing extent 0/12 [range 0x00000000a0000000-0x00000000a0ffffff] (0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0) seq 0
+[   55.425843] cxl_core:cxl_read_extent_list:2567: cxl_pci 0000:0d:00.0: Processing extent 1/12 [range 0x00000000a2000000-0x00000000a2ffffff] (0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0) seq 0
+[   55.425927] cxl_core:cxl_read_extent_list:2567: cxl_pci 0000:0d:00.0: Processing extent 2/12 [range 0x00000000a4000000-0x00000000a4ffffff] (0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0) seq 0
+[   55.426881] cxl_core:cxl_read_extent_list:2567: cxl_pci 0000:0d:00.0: Processing extent 3/12 [range 0x00000000a6000000-0x00000000a6ffffff] (0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0) seq 0
+[   55.426963] cxl_core:cxl_read_extent_list:2567: cxl_pci 0000:0d:00.0: Processing extent 4/12 [range 0x00000000a8000000-0x00000000a8ffffff] (0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0) seq 0
+[   55.432400] cxl_core:cxl_read_extent_list:2567: cxl_pci 0000:0d:00.0: Processing extent 5/12 [range 0x00000000aa000000-0x00000000aaffffff] (0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0) seq 0
+[   55.432609] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x4801
+[   55.432639] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   55.432688] cxl_core:cxl_read_extent_list:2542: cxl_pci 0000:0d:00.0: Got extent list 6-11 of 12 generation Num:0
+[   55.432703] cxl_core:cxl_read_extent_list:2567: cxl_pci 0000:0d:00.0: Processing extent 6/12 [range 0x00000000ac000000-0x00000000acffffff] (0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0) seq 0
+[   55.432726] cxl_core:cxl_read_extent_list:2567: cxl_pci 0000:0d:00.0: Processing extent 7/12 [range 0x00000000ae000000-0x00000000aeffffff] (0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0) seq 0
+[   55.432745] cxl_core:cxl_read_extent_list:2567: cxl_pci 0000:0d:00.0: Processing extent 8/12 [range 0x00000000b0000000-0x00000000b0ffffff] (0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0) seq 0
+[   55.432763] cxl_core:cxl_read_extent_list:2567: cxl_pci 0000:0d:00.0: Processing extent 9/12 [range 0x00000000b2000000-0x00000000b2ffffff] (0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0) seq 0
+[   55.432782] cxl_core:cxl_read_extent_list:2567: cxl_pci 0000:0d:00.0: Processing extent 10/12 [range 0x00000000b4000000-0x00000000b4ffffff] (0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0) seq 0
+[   55.432802] cxl_core:cxl_read_extent_list:2567: cxl_pci 0000:0d:00.0: Processing extent 11/12 [range 0x00000000b6000000-0x00000000b6ffffff] (0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0) seq 0
+[   55.441423] cxl_core:__cxl_dpa_to_region:3130: cxl decoder2.0: dpa:0xa0000000 mapped in region:region0
+[   55.445186] cxl_core:cxl_add_extent:579: cxl decoder2.0: Add extent [range 0x00000000a0000000-0x00000000a0ffffff] (0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0)
+[   55.445277] cxl_core:tag_group_insert_extent:503: cxl_dax_region dax_region0: Alloc new tag group
+[   55.446278] cxl_core:__cxl_dpa_to_region:3130: cxl decoder2.0: dpa:0xa2000000 mapped in region:region0
+[   55.449498] cxl_core:cxl_add_extent:579: cxl decoder2.0: Add extent [range 0x00000000a2000000-0x00000000a2ffffff] (0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0)
+[   55.449591] cxl_core:tag_group_insert_extent:512: cxl_dax_region dax_region0: Append dc_extent to tag group
+[   55.449679] cxl_core:__cxl_dpa_to_region:3130: cxl decoder2.0: dpa:0xa4000000 mapped in region:region0
+[   55.449763] cxl_core:cxl_add_extent:579: cxl decoder2.0: Add extent [range 0x00000000a4000000-0x00000000a4ffffff] (0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0)
+[   55.449779] cxl_core:tag_group_insert_extent:512: cxl_dax_region dax_region0: Append dc_extent to tag group
+[   55.449801] cxl_core:__cxl_dpa_to_region:3130: cxl decoder2.0: dpa:0xa6000000 mapped in region:region0
+[   55.449878] cxl_core:cxl_add_extent:579: cxl decoder2.0: Add extent [range 0x00000000a6000000-0x00000000a6ffffff] (0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0)
+[   55.449892] cxl_core:tag_group_insert_extent:512: cxl_dax_region dax_region0: Append dc_extent to tag group
+[   55.449925] cxl_core:__cxl_dpa_to_region:3130: cxl decoder2.0: dpa:0xa8000000 mapped in region:region0
+[   55.452118] cxl_core:cxl_add_extent:579: cxl decoder2.0: Add extent [range 0x00000000a8000000-0x00000000a8ffffff] (0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0)
+[   55.452171] cxl_core:tag_group_insert_extent:512: cxl_dax_region dax_region0: Append dc_extent to tag group
+[   55.452219] cxl_core:__cxl_dpa_to_region:3130: cxl decoder2.0: dpa:0xaa000000 mapped in region:region0
+[   55.452299] cxl_core:cxl_add_extent:579: cxl decoder2.0: Add extent [range 0x00000000aa000000-0x00000000aaffffff] (0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0)
+[   55.452315] cxl_core:tag_group_insert_extent:512: cxl_dax_region dax_region0: Append dc_extent to tag group
+[   55.452335] cxl_core:__cxl_dpa_to_region:3130: cxl decoder2.0: dpa:0xac000000 mapped in region:region0
+[   55.452413] cxl_core:cxl_add_extent:579: cxl decoder2.0: Add extent [range 0x00000000ac000000-0x00000000acffffff] (0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0)
+[   55.452428] cxl_core:tag_group_insert_extent:512: cxl_dax_region dax_region0: Append dc_extent to tag group
+[   55.452446] cxl_core:__cxl_dpa_to_region:3130: cxl decoder2.0: dpa:0xae000000 mapped in region:region0
+[   55.452557] cxl_core:cxl_add_extent:579: cxl decoder2.0: Add extent [range 0x00000000ae000000-0x00000000aeffffff] (0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0)
+[   55.452574] cxl_core:tag_group_insert_extent:512: cxl_dax_region dax_region0: Append dc_extent to tag group
+[   55.452594] cxl_core:__cxl_dpa_to_region:3130: cxl decoder2.0: dpa:0xb0000000 mapped in region:region0
+[   55.452673] cxl_core:cxl_add_extent:579: cxl decoder2.0: Add extent [range 0x00000000b0000000-0x00000000b0ffffff] (0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0)
+[   55.452686] cxl_core:tag_group_insert_extent:512: cxl_dax_region dax_region0: Append dc_extent to tag group
+[   55.452705] cxl_core:__cxl_dpa_to_region:3130: cxl decoder2.0: dpa:0xb2000000 mapped in region:region0
+[   55.452910] cxl_core:cxl_add_extent:579: cxl decoder2.0: Add extent [range 0x00000000b2000000-0x00000000b2ffffff] (0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0)
+[   55.452928] cxl_core:tag_group_insert_extent:512: cxl_dax_region dax_region0: Append dc_extent to tag group
+[   55.453128] cxl_core:__cxl_dpa_to_region:3130: cxl decoder2.0: dpa:0xb4000000 mapped in region:region0
+[   55.458858] cxl_core:cxl_add_extent:579: cxl decoder2.0: Add extent [range 0x00000000b4000000-0x00000000b4ffffff] (0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0)
+[   55.459318] cxl_core:tag_group_insert_extent:512: cxl_dax_region dax_region0: Append dc_extent to tag group
+[   55.459391] cxl_core:__cxl_dpa_to_region:3130: cxl decoder2.0: dpa:0xb6000000 mapped in region:region0
+[   55.459571] cxl_core:cxl_add_extent:579: cxl decoder2.0: Add extent [range 0x00000000b6000000-0x00000000b6ffffff] (0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0)
+[   55.459600] cxl_core:tag_group_insert_extent:512: cxl_dax_region dax_region0: Append dc_extent to tag group
+[   55.467586] cxl_core:cxl_online_tag_group:805:  extent0.1: dc_extent HPA [range 0x0000000000000000-0x0000000000ffffff] (0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0)
+[   55.467920] cxl_core:cxl_online_tag_group:805:  extent0.2: dc_extent HPA [range 0x0000000002000000-0x0000000002ffffff] (0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0)
+[   55.468432] cxl_core:cxl_online_tag_group:805:  extent0.3: dc_extent HPA [range 0x0000000004000000-0x0000000004ffffff] (0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0)
+[   55.468863] cxl_core:cxl_online_tag_group:805:  extent0.4: dc_extent HPA [range 0x0000000006000000-0x0000000006ffffff] (0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0)
+[   55.469479] cxl_core:cxl_online_tag_group:805:  extent0.5: dc_extent HPA [range 0x0000000008000000-0x0000000008ffffff] (0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0)
+[   55.469727] cxl_core:cxl_online_tag_group:805:  extent0.6: dc_extent HPA [range 0x000000000a000000-0x000000000affffff] (0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0)
+[   55.471735] cxl_core:cxl_online_tag_group:805:  extent0.7: dc_extent HPA [range 0x000000000c000000-0x000000000cffffff] (0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0)
+[   55.472540] cxl_core:cxl_online_tag_group:805:  extent0.8: dc_extent HPA [range 0x000000000e000000-0x000000000effffff] (0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0)
+[   55.472779] cxl_core:cxl_online_tag_group:805:  extent0.9: dc_extent HPA [range 0x0000000010000000-0x0000000010ffffff] (0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0)
+[   55.473329] cxl_core:cxl_online_tag_group:805:  extent0.10: dc_extent HPA [range 0x0000000012000000-0x0000000012ffffff] (0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0)
+[   55.473709] cxl_core:cxl_online_tag_group:805:  extent0.11: dc_extent HPA [range 0x0000000014000000-0x0000000014ffffff] (0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0)
+[   55.474357] cxl_core:cxl_online_tag_group:805:  extent0.12: dc_extent HPA [range 0x0000000016000000-0x0000000016ffffff] (0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0)
+[   55.476494] cxl_core:cxlr_notify_extent:463: cxl_dax_region dax_region0: Notify: type 0 tag 0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0
+[   55.549327] cxl_core:cxl_bus_probe:2412: cxl_dax_region dax_region0: probe: 0
+[   58.012600] sshd-auth (405) used greatest stack depth: 11928 bytes left

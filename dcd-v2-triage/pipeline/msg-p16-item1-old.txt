@@ -1,0 +1,3 @@
+1. Forced Capacity Release, and capacity found missing after a DC event
+   log overflow, go through the release path; the host panics only for
+   capacity in use (Jonathan Cameron, Alison Schofield).

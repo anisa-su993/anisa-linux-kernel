@@ -1,0 +1,3 @@
+A tagged allocation cannot span DC partitions: its extents must land
+in one region, a dynamic capacity region has one endpoint decoder, and
+a decoder maps one partition.

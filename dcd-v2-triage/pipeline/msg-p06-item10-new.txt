@@ -1,0 +1,9 @@
+10. cxl_dax_region records the region's endpoint decoder and the memdev
+    behind it, each with a reference, as a pmem region holds the
+    memdevs it maps; the decoder reference was taken in the
+    existing-extents commit and the release paths reached the memdev
+    through each extent.  The teardown uses the memdev's driver state
+    under cxl_memdev_rwsem with a cxlmd->cxlds check, as the memdev
+    ioctls do: the detach that starts it drops cxl_rwsem.region before
+    the region driver is released, so the memdev can be deleted by then
+    (Sashiko).

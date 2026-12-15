@@ -1,0 +1,2 @@
+does, is not stopped by that: it has to mount read-only capacity
+read-only, which the region's read_only attribute tells it.

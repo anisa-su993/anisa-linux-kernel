@@ -1,0 +1,5 @@
+2. One devres action, registered after the dax_region, returns the
+   region's groups on unbind in place of one action per onlined group;
+   the decoder reference moved into the Add Capacity commit, which also
+   takes one on the memdev (follows the single-list rework, Richard
+   Cheng).

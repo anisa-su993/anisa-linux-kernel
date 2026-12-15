@@ -1,0 +1,35 @@
+# DCD guest tests, suite t9, kernel 7.4.0-rc1+
+ok 1 - region A commits
+ok 2 - region B commits
+ok 3 - dax_region created for region A
+ok 4 - dax_region created for region B
+ok 5 - the two regions have distinct dax_regions
+ok 6 - region A starts with no extents
+ok 7 - region B starts with no extents
+1..7
+# pass 7 fail 0 skip 0
+--- t9 phase C: grp1 to region A, then grp1 offered to B ---
+ok host1 - add grp1 extent in region A (mem0)
+ok host2 - offer grp1 again, in region B (mem1)
+# DCD guest tests, suite t9c, kernel 7.4.0-rc1+
+ok 1 - grp1 surfaced in region A
+ok 2 - grp1 is one tag_group in A
+ok 3 - grp1 refused in region B
+ok 4 - cross-region tag refusal logged
+1..4
+# pass 4 fail 0 skip 0
+--- t9 phase D: grp2 to region B ---
+ok host1 - add grp2 extent in region B (mem1)
+# DCD guest tests, suite t9d, kernel 7.4.0-rc1+
+ok 1 - region A still holds grp1
+ok 2 - grp2 surfaced in region B
+ok 3 - the regions carry different tags
+1..3
+# pass 3 fail 0 skip 0
+--- t9 phase E: release grp1 by tag ---
+ok host1 - tag-based release of grp1 (mem0)
+# DCD guest tests, suite t9e, kernel 7.4.0-rc1+
+ok 1 - tag-based release emptied region A
+ok 2 - region B untouched by A's release
+1..2
+# pass 2 fail 0 skip 0

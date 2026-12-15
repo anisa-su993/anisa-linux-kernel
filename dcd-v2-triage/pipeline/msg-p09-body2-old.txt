@@ -1,0 +1,6 @@
+Check the tag as the group registers on the host-wide list of online
+groups, under the list lock, so the check and the insert are one step:
+a non-null tag already on the list refuses the group with -EBUSY.  The
+Add response has gone out by then, so the group is given back with a
+Release DC like any other online failure.  Null uuids are not compared:
+untagged extents are not associated with a single allocation.

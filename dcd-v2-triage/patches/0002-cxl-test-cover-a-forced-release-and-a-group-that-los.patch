@@ -1,0 +1,130 @@
+From a32c29597db36b0ab2ca51ab23182f9ed1d0bb27 Mon Sep 17 00:00:00 2001
+From: Anisa Su <anisa.su@samsung.com>
+Date: Wed, 9 Dec 2026 21:59:36 +0000
+Subject: [PATCH 2/3] cxl/test: cover a forced release and a group that loses a
+ member to a log overflow
+
+test_forced_release: the device takes back an unclaimed untagged extent,
+then one member of a two-extent tagged group.  The host drops what the
+device no longer lists without a response, returns the member the device
+still lists with a Release DC, and both ranges can be offered again; the
+mock refuses to offer a range it still counts as the host's.
+
+test_log_overflow_group: one member of a two-extent group is lost to a
+log overflow.  The host re-reads the extent list, drops the group and
+returns the surviving member, so the device lists nothing afterwards.
+
+force_remove_extent() writes the mock's dc_force_del_extent attribute.
+
+Signed-off-by: Anisa Su <anisa.su@samsung.com>
+---
+ test/cxl-dcd.sh | 79 +++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 79 insertions(+)
+
+diff --git a/test/cxl-dcd.sh b/test/cxl-dcd.sh
+index 4fbdb22..1238285 100644
+--- a/test/cxl-dcd.sh
++++ b/test/cxl-dcd.sh
+@@ -366,6 +366,16 @@ check_extent()
+ 	fi
+ }
+ 
++force_remove_extent()
++{
++	local device="$1"
++	local dpa="$2"
++	local length="$3"
++	local tag="$4"
++
++	echo "${dpa}:${length}:${tag}" > "${dev_path}/${device}/dc_force_del_extent"
++}
++
+ check_extent_cnt()
+ {
+ 	local region=$1
+@@ -1518,6 +1528,73 @@ test_log_overflow()
+ 	check_not_region ${region}
+ }
+ 
++test_log_overflow_group()
++{
++	echo ""
++	echo "Test: DC event log overflow: a group that lost a member is returned whole"
++	echo ""
++	region=$(create_dcd_region ${mem} ${decoder})
++	check_region ${region} ${dra_size}
++
++	# One tagged group of two extents
++	inject_extent ${device} $base_ext_dpa $base_ext_length "$test_tag_a" 1
++	inject_extent ${device} $pre_ext_dpa $pre_ext_length "$test_tag_a"
++	check_extent_cnt ${region} 2
++
++	# The device loses one member unreported.  The host re-reads the
++	# list, drops the whole group and returns the member the device
++	# still lists with a Release DC, so the device ends up listing nothing.
++	echo ${base_ext_dpa} > "${dev_path}/${device}/dc_lose_extent"
++	check_extent_cnt ${region} 0
++
++	# Both ranges are the device's again: the same offer is accepted.
++	# The mock refuses to offer a range it still counts as the host's.
++	inject_extent ${device} $base_ext_dpa $base_ext_length "$test_tag_a" 1
++	inject_extent ${device} $pre_ext_dpa $pre_ext_length "$test_tag_a"
++	check_extent_cnt ${region} 2
++
++	remove_extent ${device} $base_ext_dpa $base_ext_length "$test_tag_a"
++	check_extent_cnt ${region} 0
++	destroy_region ${region}
++	check_not_region ${region}
++}
++
++test_forced_release()
++{
++	echo ""
++	echo "Test: Forced Capacity Release"
++	echo ""
++	region=$(create_dcd_region ${mem} ${decoder})
++	check_region ${region} ${dra_size}
++
++	# An unclaimed untagged extent: the device takes it back, the host
++	# drops it without a response, and the range can be offered again.
++	inject_extent ${device} $pre_ext_dpa $pre_ext_length ""
++	check_extent_cnt ${region} 1
++	force_remove_extent ${device} $pre_ext_dpa $pre_ext_length ""
++	check_extent_cnt ${region} 0
++	inject_extent ${device} $pre_ext_dpa $pre_ext_length ""
++	check_extent_cnt ${region} 1
++	remove_extent ${device} $pre_ext_dpa $pre_ext_length ""
++	check_extent_cnt ${region} 0
++
++	# One member of a tagged group: the group goes, and the member the
++	# device still lists is returned with a Release DC.
++	inject_extent ${device} $base_ext_dpa $base_ext_length "$test_tag_a" 1
++	inject_extent ${device} $pre_ext_dpa $pre_ext_length "$test_tag_a"
++	check_extent_cnt ${region} 2
++	force_remove_extent ${device} $base_ext_dpa $base_ext_length "$test_tag_a"
++	check_extent_cnt ${region} 0
++	inject_extent ${device} $base_ext_dpa $base_ext_length "$test_tag_a" 1
++	inject_extent ${device} $pre_ext_dpa $pre_ext_length "$test_tag_a"
++	check_extent_cnt ${region} 2
++	remove_extent ${device} $pre_ext_dpa $pre_ext_length "$test_tag_a"
++	check_extent_cnt ${region} 0
++
++	destroy_region ${region}
++	check_not_region ${region}
++}
++
+ test_event_reporting()
+ {
+ 	# Test event reporting
+@@ -1655,6 +1732,8 @@ test_group_spanning_regions
+ test_more_bit
+ test_driver_reload
+ test_log_overflow
++test_log_overflow_group
++test_forced_release
+ test_event_reporting
+ 
+ modprobe -r cxl_test
+-- 
+2.43.0
+

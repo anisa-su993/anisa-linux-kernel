@@ -1,0 +1,3 @@
+2. dc_extent_visible() reaches the decoder and the memdev through the
+   group's dax region; dc_extent no longer records the decoder (follows
+   the single-list rework).

@@ -1,0 +1,4 @@
+recovered whole or not at all. One with extents on both sides of the
+range, which can only happen when the decoder's range has changed since
+the group was accepted, is released back to the device whole, as is an
+extent that only partly overlaps the range.

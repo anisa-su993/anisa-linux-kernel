@@ -1,0 +1,2 @@
+decoder to another region, can happen while the scan runs.
+cxl_trigger_poison_list() holds the same locks across its list read.

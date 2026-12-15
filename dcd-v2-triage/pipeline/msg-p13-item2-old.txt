@@ -1,0 +1,2 @@
+2. A chain left open by the lost records is dropped before the extent
+   list is read, so that the next record does not join it (Sashiko).

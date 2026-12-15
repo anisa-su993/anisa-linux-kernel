@@ -1,0 +1,231 @@
+From a1e0606831b6b0014f7f3a0199fb42169b34c97d Mon Sep 17 00:00:00 2001
+From: Anisa Su <anisa.su@samsung.com>
+Date: Wed, 9 Dec 2026 19:19:13 +0000
+Subject: [PATCH 1/3] cxl/test: cover in-chain duplicate extents, zero-length
+ releases and region-spanning groups
+
+Three cases the v2 review turned up, each asserting the kernel message
+that distinguishes the fixed driver from one that merely ends in the
+same sysfs state:
+
+- test_reject_chain_duplicate: a More-chain whose second extent repeats
+  or overlaps its first is dropped by the driver itself (a repeat logs
+  "already accepted; dropping group"; an overlap is refused silently),
+  not only refused by the device's Add response; the tags involved
+  cannot be claimed.
+- test_zero_length_release: a Release record of length 0 strictly inside
+  an owned extent is held ("names no owned extent; holding for retry")
+  instead of releasing the whole group; a proper release still works.
+- test_group_spanning_regions: one tag group with an extent in each of
+  two regions on the same partition is dropped whole; the same extents
+  as two single-extent groups are accepted and released.
+
+dmesg_count()/check_dmesg_logged() count a kernel message before and
+after an action so the suite can assert that the driver, not the mock,
+refused something.
+
+Signed-off-by: Anisa Su <anisa.su@samsung.com>
+---
+ test/cxl-dcd.sh | 162 ++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 162 insertions(+)
+
+diff --git a/test/cxl-dcd.sh b/test/cxl-dcd.sh
+index 3346a46..4fbdb22 100644
+--- a/test/cxl-dcd.sh
++++ b/test/cxl-dcd.sh
+@@ -380,6 +380,28 @@ check_extent_cnt()
+ }
+ 
+ 
++# dmesg_count <pattern>: occurrences of <pattern> in the kernel log, taken
++# before an action so check_dmesg_logged can tell that the action logged it.
++dmesg_count()
++{
++	dmesg | grep -c -- "$1" || true
++}
++
++# check_dmesg_logged <pattern> <count before the action>
++check_dmesg_logged()
++{
++	local pattern="$1"
++	local before=$2
++	local now
++
++	now=$(dmesg_count "$pattern")
++	if [ "$now" -le "$before" ]; then
++		echo "FAIL kernel did not log '$pattern'"
++		err "$LINENO"
++	fi
++}
++
++
+ # ========================================================================
+ # Tests
+ # ========================================================================
+@@ -1000,6 +1022,101 @@ test_reject_duplicate()
+ 	check_not_region ${region}
+ }
+ 
++# Two extents of one More-chain that repeat or overlap each other.  The
++# device refuses an Add response naming both (CXL r4.0 8.2.10.9.9.3), so the
++# host must catch the repeat against the chain's own groups, not only
++# against capacity already online.
++test_reject_chain_duplicate()
++{
++	echo ""
++	echo "Test: duplicate extents inside one More-chain drop their group"
++	echo ""
++
++	region=$(create_dcd_region ${mem} ${decoder})
++	check_region ${region} ${dra_size}
++
++	# The mock refuses a repeated start DPA, so the repeat is the second
++	# quarter of base, offered in the same chain as base itself.
++	#
++	# |         |----|----|----|----|                                   |
++	# |         |        (base)     |                                   |
++	# |         |    |dup |                                             |
++	dup_dpa=$(($base_ext_dpa + ($base_ext_length / 4)))
++	dup_length=$(($base_ext_length / 4))
++
++	# Same tag: the repeat is caught against the group under
++	# construction and the whole group is dropped by the host, before
++	# the Add response.  (The mock, like a real device, refuses a
++	# response naming the range twice; the host must not rely on that.)
++	dup_msgs=$(dmesg_count "already accepted; dropping group")
++	inject_extent ${device} $base_ext_dpa $base_ext_length "$test_tag_a" 1
++	inject_extent ${device} $dup_dpa $dup_length "$test_tag_a"
++	check_extent_cnt ${region} 0
++	check_dmesg_logged "already accepted; dropping group" $dup_msgs
++	fail_create_dax_dev_with_uuid ${region} "$test_tag_a"
++
++	# Two tags in one chain, the second only overlapping the first:
++	#
++	# |         |----|----|----|----|                                   |
++	# |         |        (base)     |                                   |
++	# |         |         |     overlap       |                         |
++	#
++	# The first group is accepted, the second dropped (silently: only
++	# a re-offer of accepted capacity is logged).  Were both reported,
++	# the device would refuse the response and the host would lose the
++	# first group too.
++	ovl_dpa=$(($base_ext_dpa + ($base_ext_length / 2)))
++	ovl_length=$base_ext_length
++	inject_extent ${device} $base_ext_dpa $base_ext_length "$test_tag_a" 1
++	inject_extent ${device} $ovl_dpa $ovl_length "$test_tag_b"
++	check_extent_cnt ${region} 1
++	check_extent ${region} ${base_ext_offset} ${base_ext_length}
++	fail_create_dax_dev_with_uuid ${region} "$test_tag_b"
++	dax_dev=$(create_dax_dev_with_uuid ${region} "$test_tag_a")
++	check_dax_dev ${dax_dev} $base_ext_length
++	destroy_dax_dev ${dax_dev}
++
++	destroy_region ${region}
++	check_not_region ${region}
++}
++
++# A release record of length 0 names no capacity.  It must be refused and
++# held for the device to retry, neither releasing the extent at its start
++# nor being acknowledged back to the device as capacity the host does not
++# own.
++test_zero_length_release()
++{
++	echo ""
++	echo "Test: zero-length release record is refused"
++	echo ""
++
++	region=$(create_dcd_region ${mem} ${decoder})
++	check_region ${region} ${dra_size}
++	inject_extent ${device} $base_ext_dpa $base_ext_length "$test_tag_a"
++	check_extent_cnt ${region} 1
++
++	# A zero-length record at the extent's own start overlaps nothing and
++	# is acknowledged as untracked; one strictly inside the extent is the
++	# dangerous shape: [start, start - 1] lies within the extent's range.
++	zero_dpa=$(($base_ext_dpa + ($base_ext_length / 2)))
++	held_msgs=$(dmesg_count "names no owned extent; holding for retry")
++	remove_extent ${device} $zero_dpa 0 "$test_tag_a"
++	check_extent_cnt ${region} 1
++	check_extent ${region} ${base_ext_offset} ${base_ext_length}
++	check_dmesg_logged "names no owned extent; holding for retry" $held_msgs
++
++	# The group is still whole and claimable, and a proper release of it
++	# still works.
++	dax_dev=$(create_dax_dev_with_uuid ${region} "$test_tag_a")
++	check_dax_dev ${dax_dev} $base_ext_length
++	destroy_dax_dev ${dax_dev}
++	remove_extent ${device} $base_ext_dpa $base_ext_length "$test_tag_a"
++	check_extent_cnt ${region} 0
++
++	destroy_region ${region}
++	check_not_region ${region}
++}
++
+ test_group_all_or_nothing()
+ {
+ 	echo ""
+@@ -1099,6 +1216,48 @@ test_two_regions()
+ 	check_not_region ${region}
+ }
+ 
++test_group_spanning_regions()
++{
++	echo ""
++	echo "Test: tag group with an extent in each of two regions is dropped"
++	echo ""
++	region_size=$(($dra_size / 2))
++	region=$(create_dcd_region ${mem} ${decoder} ${region_size})
++	check_region ${region} ${region_size}
++	region_two=$(create_dcd_region ${mem} ${decoder} ${region_size})
++	check_region ${region_two} ${region_size}
++
++	# One More-chain, one tag, first extent in the first region's DPA
++	# half, second in the other region's: a tag group is confined to a
++	# region, so the whole group is dropped and neither region surfaces
++	# an extent.
++	span_dpa=$(($base_dpa + $region_size + $pre_ext_offset))
++	inject_extent ${device} $base_ext_dpa $base_ext_length "$test_tag_a" 1
++	check_extent_cnt ${region} 0
++	check_extent_cnt ${region_two} 0
++	inject_extent ${device} $span_dpa $pre_ext_length "$test_tag_a"
++	check_extent_cnt ${region} 0
++	check_extent_cnt ${region_two} 0
++	fail_create_dax_dev_with_uuid ${region} "$test_tag_a"
++	fail_create_dax_dev_with_uuid ${region_two} "$test_tag_a"
++
++	# The same two extents offered as separate single-extent groups,
++	# one tag each, are fine: the rule is about the group, not the DPA.
++	inject_extent ${device} $base_ext_dpa $base_ext_length "$test_tag_a"
++	check_extent_cnt ${region} 1
++	inject_extent ${device} $span_dpa $pre_ext_length "$test_tag_b"
++	check_extent_cnt ${region_two} 1
++	remove_extent ${device} $base_ext_dpa $base_ext_length "$test_tag_a"
++	remove_extent ${device} $span_dpa $pre_ext_length "$test_tag_b"
++	check_extent_cnt ${region} 0
++	check_extent_cnt ${region_two} 0
++
++	destroy_region ${region_two}
++	check_not_region ${region_two}
++	destroy_region ${region}
++	check_not_region ${region}
++}
++
+ test_more_bit()
+ {
+ 	echo ""
+@@ -1487,9 +1646,12 @@ test_destroy_with_extent_and_dax
+ test_dax_device_ops
+ test_reject_overlapping
+ test_reject_duplicate
++test_reject_chain_duplicate
++test_zero_length_release
+ test_group_all_or_nothing
+ test_shared_group_all_or_nothing
+ test_two_regions
++test_group_spanning_regions
+ test_more_bit
+ test_driver_reload
+ test_log_overflow
+-- 
+2.43.0
+

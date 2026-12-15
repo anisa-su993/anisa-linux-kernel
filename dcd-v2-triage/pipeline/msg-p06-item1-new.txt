@@ -1,0 +1,5 @@
+1. Send the Add response before onlining the accepted groups; a group
+   that fails to online is released with Release DC instead of being
+   left pending on the device.  A response that fails, or a chain still
+   open when the memdev driver unbinds, discards its built groups, which
+   the device has not been told are the host's (Richard Cheng, Sashiko).

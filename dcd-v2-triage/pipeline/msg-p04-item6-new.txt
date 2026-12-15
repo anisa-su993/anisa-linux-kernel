@@ -1,0 +1,4 @@
+6. An empty Release Dynamic Capacity command (invalid, CXL r4.0 Table
+   8-352) is refused by a single check at the top of
+   cxl_send_dc_response(). v1 refused it only when the response
+   allocation failed; Alison asked for the cnt == 0 path too.

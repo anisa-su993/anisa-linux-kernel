@@ -1,0 +1,4 @@
+recovered whole or not at all. One with extents on both sides of the
+range spans two regions, which Linux refuses by choice at add time, so
+it is released back to the device whole, as is an extent that only
+partly overlaps the range.

@@ -1,0 +1,392 @@
+From b4fd0949e3f8710919ec6c2e7f9583575bc9fb49 Mon Sep 17 00:00:00 2001
+From: Ira Weiny <iweiny@kernel.org>
+Date: Thu, 30 May 2024 08:26:58 -0500
+Subject: [PATCH 2/5] libcxl: Add extent functionality to DC regions
+
+DCD regions have 0 or more extents.  The ability to list those and their
+properties is useful to end users.
+
+Add extent scanning and reporting functionality to libcxl.  Extents
+sit under their allocation's tag_groupX.Y directory in the region's
+dax_region, the directory's uuid being the tag; an untagged extent is
+an extentX.Y child of the dax_region itself and is read with the null
+tag.
+
+Signed-off-by: Ira Weiny <iweiny@kernel.org>
+[anisa.su@samsung.com: read untagged extents directly under the dax_region]
+Signed-off-by: Anisa Su <anisa.su@samsung.com>
+---
+ Documentation/cxl/lib/libcxl.txt |  29 ++++
+ cxl/lib/libcxl.c                 | 220 +++++++++++++++++++++++++++++++
+ cxl/lib/libcxl.sym               |   6 +
+ cxl/lib/private.h                |  11 ++
+ cxl/libcxl.h                     |  12 ++
+ 5 files changed, 278 insertions(+)
+
+diff --git a/Documentation/cxl/lib/libcxl.txt b/Documentation/cxl/lib/libcxl.txt
+index 056de17..d721029 100644
+--- a/Documentation/cxl/lib/libcxl.txt
++++ b/Documentation/cxl/lib/libcxl.txt
+@@ -635,6 +635,35 @@ where its properties can be interrogated by daxctl. The helper
+ cxl_region_get_daxctl_region() returns an 'struct daxctl_region *' that
+ can be used with other libdaxctl APIs.
+ 
++EXTENTS
++-------
++
++=== EXTENT: Enumeration
++----
++struct cxl_region_extent;
++struct cxl_region_extent *cxl_extent_get_first(struct cxl_region *region);
++struct cxl_region_extent *cxl_extent_get_next(struct cxl_region_extent *extent);
++#define cxl_extent_foreach(region, extent) \
++        for (extent = cxl_extent_get_first(region); \
++             extent != NULL; \
++             extent = cxl_extent_get_next(extent))
++
++----
++
++=== EXTENT: Attributes
++----
++unsigned long long cxl_extent_get_offset(struct cxl_region_extent *extent);
++unsigned long long cxl_extent_get_length(struct cxl_region_extent *extent);
++void cxl_extent_get_uuid(struct cxl_region_extent *extent, uuid_t uuid);
++int cxl_extent_get_shared_extent_seq(struct cxl_region_extent *extent);
++void cxl_extent_get_uuid(struct cxl_region_extent *extent, uuid_t uuid);
++----
++
++Extents represent available memory within a dynamic capacity region.  Extent
++objects are available for informational purposes to aid in allocation of
++memory.
++
++
+ include::../../copyright.txt[]
+ 
+ SEE ALSO
+diff --git a/cxl/lib/libcxl.c b/cxl/lib/libcxl.c
+index e731071..7eee9a9 100644
+--- a/cxl/lib/libcxl.c
++++ b/cxl/lib/libcxl.c
+@@ -110,11 +110,16 @@ static void free_target(struct cxl_target *target, struct list_head *head)
+ static void free_region(struct cxl_region *region, struct list_head *head)
+ {
+ 	struct cxl_memdev_mapping *mapping, *_m;
++	struct cxl_region_extent *extent, *_e;
+ 
+ 	list_for_each_safe(&region->mappings, mapping, _m, list) {
+ 		list_del_from(&region->mappings, &mapping->list);
+ 		free(mapping);
+ 	}
++	list_for_each_safe(&region->extents, extent, _e, list) {
++		list_del_from(&region->extents, &extent->list);
++		free(extent);
++	}
+ 	if (head)
+ 		list_del_from(head, &region->list);
+ 	kmod_module_unref(region->module);
+@@ -635,6 +640,7 @@ static void *add_cxl_region(void *parent, int id, const char *cxlregion_base)
+ 	region->ctx = ctx;
+ 	region->decoder = decoder;
+ 	list_head_init(&region->mappings);
++	list_head_init(&region->extents);
+ 
+ 	region->dev_path = strdup(cxlregion_base);
+ 	if (!region->dev_path)
+@@ -1257,6 +1263,220 @@ cxl_mapping_get_next(struct cxl_memdev_mapping *mapping)
+ 	return list_next(&region->mappings, mapping, list);
+ }
+ 
++/* Read one extentX.Y directory; @uuid is the tag of its allocation */
++static void cxl_extents_add_extent(struct cxl_region *region,
++				   const char *extent_path, const char *name,
++				   const uuid_t uuid)
++{
++	const char *devname = cxl_region_get_devname(region);
++	struct cxl_ctx *ctx = cxl_region_get_ctx(region);
++	char buf[SYSFS_ATTR_SIZE];
++	struct cxl_region_extent *extent;
++	u64 offset, length;
++	char *path;
++
++	path = calloc(1, strlen(extent_path) + 32);
++	if (!path) {
++		err(ctx, "%s: allocation failure\n", devname);
++		return;
++	}
++
++	sprintf(path, "%s/offset", extent_path);
++	if (sysfs_read_attr(ctx, path, buf) < 0) {
++		err(ctx, "%s: failed to read %s/offset\n", devname, name);
++		goto out;
++	}
++
++	offset = strtoull(buf, NULL, 0);
++	if (offset == ULLONG_MAX) {
++		err(ctx, "%s %s: failed to read offset\n", devname, name);
++		goto out;
++	}
++
++	sprintf(path, "%s/length", extent_path);
++	if (sysfs_read_attr(ctx, path, buf) < 0) {
++		err(ctx, "%s: failed to read %s/length\n", devname, name);
++		goto out;
++	}
++
++	length = strtoull(buf, NULL, 0);
++	if (length == ULLONG_MAX) {
++		err(ctx, "%s %s: failed to read length\n", devname, name);
++		goto out;
++	}
++
++	extent = calloc(1, sizeof(*extent));
++	if (!extent) {
++		err(ctx, "%s %s: allocation failure\n", devname, name);
++		goto out;
++	}
++	uuid_copy(extent->uuid, uuid);
++	extent->region = region;
++	extent->offset = offset;
++	extent->length = length;
++
++	/* Only extents of a shareable partition carry a sequence */
++	extent->shared_extent_seq = -1;
++	sprintf(path, "%s/shared_extn_seq", extent_path);
++	if (sysfs_read_attr(ctx, path, buf) == 0)
++		extent->shared_extent_seq = strtol(buf, NULL, 0);
++
++	list_node_init(&extent->list);
++	list_add(&region->extents, &extent->list);
++	dbg(ctx, "%s added %s\n", devname, name);
++out:
++	free(path);
++}
++
++/* Read the extentX.Y entries of one tag_groupX.Y directory */
++static void cxl_extents_add_group(struct cxl_region *region,
++				  const char *group_path)
++{
++	const char *devname = cxl_region_get_devname(region);
++	struct cxl_ctx *ctx = cxl_region_get_ctx(region);
++	char buf[SYSFS_ATTR_SIZE];
++	struct dirent *de;
++	char *extent_path;
++	uuid_t uuid;
++	DIR *dir;
++
++	extent_path = calloc(1, strlen(group_path) + 64);
++	if (!extent_path) {
++		err(ctx, "%s: allocation failure\n", devname);
++		return;
++	}
++
++	/* The group's uuid is the tag of every extent in it */
++	sprintf(extent_path, "%s/uuid", group_path);
++	if (sysfs_read_attr(ctx, extent_path, buf) < 0 ||
++	    uuid_parse(buf, uuid) < 0) {
++		err(ctx, "%s: failed to read %s\n", devname, extent_path);
++		free(extent_path);
++		return;
++	}
++
++	dir = opendir(group_path);
++	if (!dir) {
++		err(ctx, "%s: failed to open %s: %s\n", devname, group_path,
++		    strerror(errno));
++		free(extent_path);
++		return;
++	}
++
++	while ((de = readdir(dir)) != NULL) {
++		int id, region_id;
++
++		if (sscanf(de->d_name, "extent%d.%d", &region_id, &id) != 2)
++			continue;
++
++		sprintf(extent_path, "%s/%s", group_path, de->d_name);
++		cxl_extents_add_extent(region, extent_path, de->d_name, uuid);
++	}
++	free(extent_path);
++	closedir(dir);
++}
++
++static void cxl_extents_init(struct cxl_region *region)
++{
++	const char *devname = cxl_region_get_devname(region);
++	struct cxl_ctx *ctx = cxl_region_get_ctx(region);
++	char *child_path, *dax_region_path;
++	struct dirent *de;
++	DIR *dir;
++
++	if (region->extents_init)
++		return;
++	region->extents_init = 1;
++
++	dax_region_path = calloc(1, strlen(region->dev_path) + 64);
++	if (!dax_region_path) {
++		err(ctx, "%s: allocation failure\n", devname);
++		return;
++	}
++
++	child_path = calloc(1, strlen(region->dev_path) + 100);
++	if (!child_path) {
++		err(ctx, "%s: allocation failure\n", devname);
++		free(dax_region_path);
++		return;
++	}
++
++	sprintf(dax_region_path, "%s/dax_region%d",
++		region->dev_path, region->id);
++	dir = opendir(dax_region_path);
++	if (!dir) {
++		err(ctx, "no extents found (%s): %s\n",
++			strerror(errno), dax_region_path);
++		free(child_path);
++		free(dax_region_path);
++		return;
++	}
++
++	/*
++	 * Tagged extents sit under their tag_groupX.Y; untagged extents are
++	 * extentX.Y children of the dax_region itself.
++	 */
++	while ((de = readdir(dir)) != NULL) {
++		int id, region_id;
++
++		sprintf(child_path, "%s/%s", dax_region_path, de->d_name);
++		if (sscanf(de->d_name, "tag_group%d.%d", &region_id, &id) == 2) {
++			cxl_extents_add_group(region, child_path);
++		} else if (sscanf(de->d_name, "extent%d.%d",
++				  &region_id, &id) == 2) {
++			uuid_t null_uuid;
++
++			uuid_clear(null_uuid);
++			cxl_extents_add_extent(region, child_path, de->d_name,
++					       null_uuid);
++		}
++	}
++	free(child_path);
++	free(dax_region_path);
++	closedir(dir);
++}
++
++CXL_EXPORT struct cxl_region_extent *
++cxl_extent_get_first(struct cxl_region *region)
++{
++	cxl_extents_init(region);
++
++	return list_top(&region->extents, struct cxl_region_extent, list);
++}
++
++CXL_EXPORT struct cxl_region_extent *
++cxl_extent_get_next(struct cxl_region_extent *extent)
++{
++	struct cxl_region *region = extent->region;
++
++	return list_next(&region->extents, extent, list);
++}
++
++CXL_EXPORT unsigned long long
++cxl_extent_get_offset(struct cxl_region_extent *extent)
++{
++	return extent->offset;
++}
++
++CXL_EXPORT unsigned long long
++cxl_extent_get_length(struct cxl_region_extent *extent)
++{
++	return extent->length;
++}
++
++CXL_EXPORT void
++cxl_extent_get_uuid(struct cxl_region_extent *extent, uuid_t uuid)
++{
++	memcpy(uuid, extent->uuid, sizeof(uuid_t));
++}
++
++/* The device-assigned Shared Extent Sequence, or -1 off a shareable partition */
++CXL_EXPORT int
++cxl_extent_get_shared_extent_seq(struct cxl_region_extent *extent)
++{
++	return extent->shared_extent_seq;
++}
++
+ CXL_EXPORT struct cxl_decoder *
+ cxl_mapping_get_decoder(struct cxl_memdev_mapping *mapping)
+ {
+diff --git a/cxl/lib/libcxl.sym b/cxl/lib/libcxl.sym
+index b969d6b..935321c 100644
+--- a/cxl/lib/libcxl.sym
++++ b/cxl/lib/libcxl.sym
+@@ -327,4 +327,10 @@ global:
+ 	cxl_memdev_get_dynamic_ram_1_qos_class;
+ 	cxl_decoder_is_dynamic_ram_capable;
+ 	cxl_decoder_create_dynamic_ram_region;
++	cxl_extent_get_first;
++	cxl_extent_get_next;
++	cxl_extent_get_offset;
++	cxl_extent_get_length;
++	cxl_extent_get_uuid;
++	cxl_extent_get_shared_extent_seq;
+ } LIBCXL_12;
+diff --git a/cxl/lib/private.h b/cxl/lib/private.h
+index 6c1d265..a7987d0 100644
+--- a/cxl/lib/private.h
++++ b/cxl/lib/private.h
+@@ -183,6 +183,7 @@ struct cxl_region {
+ 	struct cxl_decoder *decoder;
+ 	struct list_node list;
+ 	int mappings_init;
++	int extents_init;
+ 	struct cxl_ctx *ctx;
+ 	void *dev_buf;
+ 	size_t buf_len;
+@@ -200,6 +201,7 @@ struct cxl_region {
+ 	struct daxctl_region *dax_region;
+ 	struct kmod_module *module;
+ 	struct list_head mappings;
++	struct list_head extents;
+ };
+ 
+ struct cxl_memdev_mapping {
+@@ -209,6 +211,15 @@ struct cxl_memdev_mapping {
+ 	struct list_node list;
+ };
+ 
++struct cxl_region_extent {
++	struct cxl_region *region;
++	u64 offset;
++	u64 length;
++	uuid_t uuid;
++	int shared_extent_seq;
++	struct list_node list;
++};
++
+ enum cxl_cmd_query_status {
+ 	CXL_CMD_QUERY_NOT_RUN = 0,
+ 	CXL_CMD_QUERY_OK,
+diff --git a/cxl/libcxl.h b/cxl/libcxl.h
+index b841617..815f613 100644
+--- a/cxl/libcxl.h
++++ b/cxl/libcxl.h
+@@ -395,6 +395,18 @@ unsigned int cxl_mapping_get_position(struct cxl_memdev_mapping *mapping);
+              mapping != NULL; \
+              mapping = cxl_mapping_get_next(mapping))
+ 
++struct cxl_region_extent;
++struct cxl_region_extent *cxl_extent_get_first(struct cxl_region *region);
++struct cxl_region_extent *cxl_extent_get_next(struct cxl_region_extent *extent);
++#define cxl_extent_foreach(region, extent) \
++        for (extent = cxl_extent_get_first(region); \
++             extent != NULL; \
++             extent = cxl_extent_get_next(extent))
++unsigned long long cxl_extent_get_offset(struct cxl_region_extent *extent);
++unsigned long long cxl_extent_get_length(struct cxl_region_extent *extent);
++void cxl_extent_get_uuid(struct cxl_region_extent *extent, uuid_t uuid);
++int cxl_extent_get_shared_extent_seq(struct cxl_region_extent *extent);
++
+ struct cxl_cmd;
+ const char *cxl_cmd_get_devname(struct cxl_cmd *cmd);
+ struct cxl_cmd *cxl_cmd_new_raw(struct cxl_memdev *memdev, int opcode);
+-- 
+2.43.0
+

@@ -1,0 +1,68 @@
+diff --git a/drivers/cxl/core/extent.c b/drivers/cxl/core/extent.c
+index 83a1b89cf..025fe878e 100644
+--- a/drivers/cxl/core/extent.c
++++ b/drivers/cxl/core/extent.c
+@@ -95,12 +95,8 @@ bool cxl_tag_online(const uuid_t *tag)
+ static int register_tag_group(struct cxl_dc_tag_group *group)
+ {
+ 	guard(mutex)(&cxl_dc_group_lock);
+-	if (tag_online(&group->uuid)) {
+-		dev_warn_ratelimited(&group->cxlr_dax->dev,
+-				     "Tag %pUb already online on this host; refusing the group\n",
+-				     &group->uuid);
++	if (tag_online(&group->uuid))
+ 		return -EBUSY;
+-	}
+ 	list_add_tail(&group->node, &cxl_dc_groups);
+ 	return 0;
+ }
+diff --git a/drivers/cxl/pci.c b/drivers/cxl/pci.c
+index ad59ef757..bcac177c5 100644
+--- a/drivers/cxl/pci.c
++++ b/drivers/cxl/pci.c
+@@ -1036,7 +1036,8 @@ static int cxl_pci_probe(struct pci_dev *pdev, const struct pci_device_id *id)
+ 
+ 	/*
+ 	 * cxl_event_config() may have disabled DCD; dynamic_ram_1 is keyed on
+-	 * it.  The memdev lock serializes the refresh with the endpoint probe's.
++	 * it.  The memdev lock serializes the refresh with the one the endpoint
++	 * port probe makes under cxl_mem_probe(), which holds it.
+ 	 */
+ 	if (dcd_supported && !cxl_dcd_supported(mds)) {
+ 		scoped_guard(device, &cxlmd->dev)
+diff --git a/tools/testing/cxl/test/mem.c b/tools/testing/cxl/test/mem.c
+index 3ae6e323e..6e950d6d1 100644
+--- a/tools/testing/cxl/test/mem.c
++++ b/tools/testing/cxl/test/mem.c
+@@ -785,7 +785,7 @@ static void release_dc_ext(void *md)
+ }
+ 
+ /* Pretend to have some previous accepted extents */
+-struct pre_ext_info {
++static struct pre_ext_info {
+ 	u64 offset;
+ 	u64 length;
+ 	const char *tag;
+@@ -2429,8 +2429,11 @@ static int cxl_mock_mem_probe(struct platform_device *pdev)
+ 	if (rc)
+ 		return rc;
+ 
+-	if (cxl_dcd_supported(mds))
+-		cxl_configure_dcd(mds, &range_info);
++	if (cxl_dcd_supported(mds)) {
++		rc = cxl_configure_dcd(mds, &range_info);
++		if (rc)
++			cxl_disable_dcd(mds);
++	}
+ 
+ 	rc = cxl_dpa_setup(cxlds, &range_info);
+ 	if (rc)
+@@ -2583,7 +2586,7 @@ struct cxl_test_dcd {
+ 	struct cxl_event_dcd rec;
+ } __packed;
+ 
+-struct cxl_test_dcd dcd_event_rec_template = {
++static struct cxl_test_dcd dcd_event_rec_template = {
+ 	.id = CXL_EVENT_DC_EVENT_UUID,
+ 	.rec = {
+ 		.hdr = {

@@ -1,0 +1,73 @@
+[   44.160528] cxl_core:cxl_region_can_probe:4168: cxl_region region0: config state: 0
+[   44.161387] cxl_core:cxl_bus_probe:2412: cxl_region region0: probe: -6
+[   44.166667] cxl_core:devm_cxl_add_region:2805: cxl_acpi ACPI0017:00: decoder0.0: created region0
+[   44.458443] cxl_core:cxl_port_attach_region:1302: cxl region0: mem0:endpoint2 decoder2.0 add: mem0:decoder2.0 @ 0 next: none nr_eps: 1 nr_targets: 1
+[   44.460861] cxl_core:cxl_port_attach_region:1302: cxl region0: pci0000:0c:port1 decoder1.0 add: mem0:decoder2.0 @ 0 next: mem0 nr_eps: 1 nr_targets: 1
+[   44.461377] cxl_core:cxl_port_setup_targets:1621: cxl region0: pci0000:0c:port1 iw: 1 ig: 256
+[   44.461507] cxl_core:cxl_port_setup_targets:1646: cxl region0: pci0000:0c:port1 target[0] = 0000:0c:00.0 for mem0:decoder2.0 @ 0
+[   44.464636] cxl_core:cxl_calc_interleave_pos:2025: cxl_mem mem0: decoder:decoder2.0 parent:0000:0d:00.0 port:endpoint2 range:0x190000000-0x20fffffff pos:0
+[   44.483090] cxl region0: Bypassing cpu_cache_invalidate_memregion() for testing!
+[   44.496282] cxl_core:devm_cxl_add_dax_region:203: cxl_region region0: region0: register dax_region0
+[   44.496519] cxl_core:cxl_bus_probe:2412: cxl_region region0: probe: 0
+[   44.506495] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x4801
+[   44.506654] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   44.510551] cxl_core:cxl_read_extent_list:2483: cxl_pci 0000:0d:00.0: Got extent list 0-0 of 0 generation Num:0
+[   44.546563] cxl_core:cxl_bus_probe:2412: cxl_dax_region dax_region0: probe: 0
+[   44.805261] cxl_core:cxl_mem_get_event_records:1985: cxl_pci 0000:0d:00.0: Reading event logs: 10
+[   44.805542] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x0100
+[   44.805570] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   44.807430] cxl_core:cxl_handle_dcd_event_records:1884: cxl_pci 0000:0d:00.0: DCD event add : DPA:0xa0000000 LEN:0x1000000
+[   44.809272] cxl_core:__cxl_dpa_to_region:3130: cxl decoder2.0: dpa:0xa0000000 mapped in region:region0
+[   44.810442] cxl_core:cxl_add_extent:560: cxl decoder2.0: Add extent [range 0x00000000a0000000-0x00000000a0ffffff] (00000000-0000-0000-0000-000000000000)
+[   44.810817] cxl_core:tag_group_insert_extent:484: cxl_dax_region dax_region0: Alloc new tag group
+[   44.811786] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x4802
+[   44.811838] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   44.813269] cxl_core:cxl_online_tag_group:833:  extent0.1: dc_extent HPA [range 0x0000000000000000-0x0000000000ffffff] (00000000-0000-0000-0000-000000000000)
+[   44.813430] cxl_core:cxlr_notify_extent:456: cxl_dax_region dax_region0: Notify: type 0 tag 00000000-0000-0000-0000-000000000000
+[   44.815525] cxl_core:cxl_clear_event_record:1082: cxl_pci 0000:0d:00.0: Event log '4': Clearing 1
+[   44.815750] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x0101
+[   44.815779] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   44.815844] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x0100
+[   44.815859] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   44.833160] cxl_core:cxl_mem_get_event_records:1985: cxl_pci 0000:0d:00.0: Reading event logs: 10
+[   44.833226] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x0100
+[   44.833249] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   44.833280] cxl_core:cxl_handle_dcd_event_records:1884: cxl_pci 0000:0d:00.0: DCD event add : DPA:0xa2000000 LEN:0x1000000
+[   44.833342] cxl_core:__cxl_dpa_to_region:3130: cxl decoder2.0: dpa:0xa2000000 mapped in region:region0
+[   44.833790] cxl_core:cxl_add_extent:560: cxl decoder2.0: Add extent [range 0x00000000a2000000-0x00000000a2ffffff] (00000000-0000-0000-0000-000000000000)
+[   44.833821] cxl_core:tag_group_insert_extent:484: cxl_dax_region dax_region0: Alloc new tag group
+[   44.833959] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x4802
+[   44.833984] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   44.834354] cxl_core:cxl_online_tag_group:833:  extent0.2: dc_extent HPA [range 0x0000000002000000-0x0000000002ffffff] (00000000-0000-0000-0000-000000000000)
+[   44.834385] cxl_core:cxlr_notify_extent:456: cxl_dax_region dax_region0: Notify: type 0 tag 00000000-0000-0000-0000-000000000000
+[   44.834489] cxl_core:cxl_clear_event_record:1082: cxl_pci 0000:0d:00.0: Event log '4': Clearing 2
+[   44.834777] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x0101
+[   44.834822] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   44.834877] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x0100
+[   44.834918] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   50.307006] cxl_core:cxl_mem_get_event_records:1985: cxl_pci 0000:0d:00.0: Reading event logs: 10
+[   50.307096] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x0100
+[   50.307122] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   50.307194] cxl_core:cxl_handle_dcd_event_records:1884: cxl_pci 0000:0d:00.0: DCD event release : DPA:0xa0000000 LEN:0x1000000
+[   50.308507] cxl_core:cxlr_notify_extent:456: cxl_dax_region dax_region0: Notify: type 1 tag 00000000-0000-0000-0000-000000000000
+[   50.309116] cxl_core:cxl_rm_tag_group:742:  extent0.1: DAX region rm extent HPA [range 0x0000000000000000-0x0000000000ffffff]
+[   50.311223] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x4803
+[   50.311263] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   50.311372] cxl_core:cxl_clear_event_record:1082: cxl_pci 0000:0d:00.0: Event log '4': Clearing 3
+[   50.311393] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x0101
+[   50.311409] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   50.311431] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x0100
+[   50.311445] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   54.883769] cxl_core:cxl_mem_get_event_records:1985: cxl_pci 0000:0d:00.0: Reading event logs: 10
+[   54.883863] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x0100
+[   54.883889] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   54.883921] cxl_core:cxl_handle_dcd_event_records:1884: cxl_pci 0000:0d:00.0: DCD event release : DPA:0xa2000000 LEN:0x1000000
+[   54.884044] cxl_core:cxlr_notify_extent:456: cxl_dax_region dax_region0: Notify: type 1 tag 00000000-0000-0000-0000-000000000000
+[   54.884119] cxl_core:cxl_rm_tag_group:742:  extent0.2: DAX region rm extent HPA [range 0x0000000002000000-0x0000000002ffffff]
+[   54.885091] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x4803
+[   54.885139] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   54.885212] cxl_core:cxl_clear_event_record:1082: cxl_pci 0000:0d:00.0: Event log '4': Clearing 4
+[   54.885278] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x0101
+[   54.885299] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms
+[   54.885346] cxl_pci:__cxl_pci_mbox_send_cmd:264: cxl_pci 0000:0d:00.0: Sending command: 0x0100
+[   54.885402] cxl_pci:cxl_pci_mbox_wait_for_doorbell:75: cxl_pci 0000:0d:00.0: Doorbell wait took 0ms

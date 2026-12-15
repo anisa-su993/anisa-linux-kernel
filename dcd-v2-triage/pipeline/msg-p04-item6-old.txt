@@ -1,0 +1,2 @@
+6. cxl_send_dc_response() sends no Release Dynamic Capacity command for
+   an empty extent list: an empty one is invalid (CXL r4.0 Table 8-352).

@@ -1,0 +1,61 @@
+=== [1/30] c7fc53e19b cxl/core: Return endpoint decoder information from region search
+    build=0 cxl_test=0 warnings=0 kernel-doc=10 time=1012s | total: 0 errors, 0 warnings, 0 checks, 99 lines checked
+=== [2/30] 42655f8f32 cxl/port: Add dynamic capacity options to endpoint decoder mode
+    build=0 cxl_test=0 warnings=0 kernel-doc=31 time=20s | total: 0 errors, 0 warnings, 0 checks, 191 lines checked
+=== [3/30] 50958a965e cxl/region: Add dynamic DAX region support
+    build=0 cxl_test=0 warnings=0 kernel-doc=8 time=40s | total: 0 errors, 0 warnings, 0 checks, 262 lines checked
+=== [4/30] d66ca320bc cxl/mem: Introduce DC event handlers
+    build=0 cxl_test=0 warnings=0 kernel-doc=5 time=39s | total: 0 errors, 0 warnings, 0 checks, 533 lines checked
+=== [5/30] 41afc9c4c0 cxl/extent: Handle DC Add Capacity events
+    build=0 cxl_test=0 warnings=0 kernel-doc=9 time=39s | total: 0 errors, 0 warnings, 1 checks, 1101 lines checked
+=== [6/30] db86e459cf cxl/mem: Drop misaligned DCD extent groups
+    build=0 cxl_test=0 warnings=0 kernel-doc=2 time=15s | total: 0 errors, 0 warnings, 0 checks, 69 lines checked
+=== [7/30] de2bc6f0bd cxl/extent: Validate DC extents against their partition
+    build=0 cxl_test=0 warnings=0 kernel-doc=0 time=11s | total: 0 errors, 0 warnings, 0 checks, 36 lines checked
+=== [8/30] 23d0997523 cxl/mem: Enforce tag-group semantics
+    build=0 cxl_test=0 warnings=0 kernel-doc=2 time=12s | total: 0 errors, 0 warnings, 0 checks, 80 lines checked
+=== [9/30] 07891867cd cxl/extent: Enforce cross-region tag uniqueness
+    build=0 cxl_test=0 warnings=0 kernel-doc=0 time=10s | total: 0 errors, 0 warnings, 0 checks, 38 lines checked
+=== [10/30] 84ca060427 cxl/extent: Handle DC Release Capacity events
+    build=0 cxl_test=0 warnings=0 kernel-doc=2 time=21s | total: 0 errors, 0 warnings, 0 checks, 227 lines checked
+=== [11/30] 566501830c cxl/region: Read existing extents when the dax region probes
+    build=0 cxl_test=0 warnings=0 kernel-doc=4 time=40s | total: 0 errors, 0 warnings, 0 checks, 608 lines checked
+=== [12/30] f4261213b6 cxl/mem: Trace Dynamic capacity Event Record
+    build=0 cxl_test=0 warnings=0 kernel-doc=4 time=17s | total: 0 errors, 1 warnings, 3 checks, 91 lines checked
+=== [13/30] c494394485 cxl/mem: Read the extent list when the DC event log overflows
+    build=0 cxl_test=0 warnings=0 kernel-doc=4 time=33s | total: 0 errors, 0 warnings, 0 checks, 129 lines checked
+=== [14/30] fed1035b12 Documentation/cxl: Document DCD extent handling
+    build=0 cxl_test=0 warnings=0 kernel-doc=0 time=12s | total: 0 errors, 0 warnings, 0 checks, 163 lines checked
+=== [15/30] ea1bb42bb2 cxl + dax: Surface dax_resources on DCD Add Capacity events
+    build=0 cxl_test=0 warnings=0 kernel-doc=13 time=54s | total: 0 errors, 0 warnings, 0 checks, 665 lines checked
+=== [16/30] 464764309c cxl + dax: Release dax_resources on DCD Release Capacity events
+    build=0 cxl_test=0 warnings=0 kernel-doc=21 time=30s | total: 0 errors, 0 warnings, 0 checks, 203 lines checked
+=== [17/30] 66284e4f2d dax/bus: Factor out dev dax resize logic
+    build=0 cxl_test=0 warnings=0 kernel-doc=20 time=24s | total: 0 errors, 0 warnings, 0 checks, 193 lines checked
+=== [18/30] 55167fbd80 dax/bus: Add uuid sysfs attribute to dax devices
+    build=0 cxl_test=0 warnings=0 kernel-doc=20 time=26s | total: 0 errors, 0 warnings, 0 checks, 50 lines checked
+=== [19/30] 7862aae181 dax/bus: Reject resize on DC dax devices and enforce 0-size creation
+    build=0 cxl_test=0 warnings=0 kernel-doc=20 time=25s | total: 0 errors, 0 warnings, 0 checks, 113 lines checked
+=== [20/30] 60a68ce764 dax/bus: Tag-aware uuid claim and show on DC dax devices
+    build=0 cxl_test=0 warnings=0 kernel-doc=20 time=25s | total: 0 errors, 0 warnings, 0 checks, 332 lines checked
+=== [21/30] 062989a234 dax: Refuse writable opens of read-only dynamic capacity
+    build=0 cxl_test=0 warnings=0 kernel-doc=6 time=28s | total: 0 errors, 0 warnings, 0 checks, 44 lines checked
+=== [22/30] 94723200d3 cxl/mem: Expose dynamic ram 1 partition in sysfs
+    build=0 cxl_test=0 warnings=0 kernel-doc=2 time=13s | total: 0 errors, 0 warnings, 0 checks, 183 lines checked
+=== [23/30] af6def4ba8 cxl/region/extent: Expose dc_extent information in sysfs
+    build=0 cxl_test=0 warnings=0 kernel-doc=0 time=12s | total: 0 errors, 0 warnings, 0 checks, 108 lines checked
+=== [24/30] fcf7f90599 cxl/region/extent: Expose tag group uuid and size in sysfs
+    build=0 cxl_test=0 warnings=0 kernel-doc=0 time=60s | total: 0 errors, 0 warnings, 0 checks, 80 lines checked
+=== [25/30] 51836bc6c0 cxl/region: Add create_dynamic_ram*_region to root decoders
+    build=0 cxl_test=0 warnings=0 kernel-doc=29 time=34s | total: 0 errors, 0 warnings, 0 checks, 129 lines checked
+=== [26/30] 77a0fd2d5c Documentation/cxl: Document DC-backed DAX regions
+    build=0 cxl_test=0 warnings=0 kernel-doc=0 time=13s | total: 0 errors, 0 warnings, 0 checks, 233 lines checked
+=== [27/30] 3b33c32966 tools/testing/cxl: Make event logs dynamic
+    build=0 cxl_test=0 warnings=0 kernel-doc=0 time=12s | total: 0 errors, 0 warnings, 0 checks, 396 lines checked
+=== [28/30] fab680e613 tools/testing/cxl: Add DC Regions to mock mem data
+    build=0 cxl_test=0 warnings=0 kernel-doc=0 time=13s | total: 0 errors, 0 warnings, 0 checks, 987 lines checked
+=== [29/30] 181aa165aa cxl/mem: Enable dynamic capacity support
+    build=0 cxl_test=0 warnings=0 kernel-doc=4 time=13s | total: 0 errors, 0 warnings, 0 checks, 15 lines checked
+=== [30/30] fe11feccc8 .github: add ndctl-test-runner
+    build=0 cxl_test=0 warnings=0 kernel-doc=0 time=11s | total: 0 errors, 0 warnings, 0 checks, 31 lines checked
+ALL DONE

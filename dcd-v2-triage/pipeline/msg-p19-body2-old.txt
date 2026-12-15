@@ -1,0 +1,3 @@
+__dev_dax_resize() and gains an optional @dax_resource; a thin
+dev_dax_resize_static() wrapper passes the region resource and NULL,
+so static behaviour is unchanged.  The

@@ -1,0 +1,2 @@
+6. Tag groups are validated and put online one at a time; only the Add
+   response waits for the whole chain (Alison Schofield).

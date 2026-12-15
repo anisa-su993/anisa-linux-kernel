@@ -1,0 +1,8 @@
+Recovered extents are already accepted on the device, so no Add
+response follows the scan.  cxl_add_extent() and cxl_add_pending()
+take an 'existing' flag for this, and a recovered group that fails
+validation or online is released back to the device with Release DC
+instead of being left out of a response.  A recovered group that
+repeats a tag or a range the host already holds is dropped instead,
+with an error: a Release DC for it would name capacity in use, and
+the fabric manager has to sort it out.

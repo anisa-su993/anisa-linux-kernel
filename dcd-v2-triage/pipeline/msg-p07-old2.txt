@@ -1,0 +1,7 @@
+Add an alignment gate, cxl_validate_group(), that cxl_add_pending() runs
+before realizing a tag group: every extent in the group must map to a
+host physical address, and have a length, aligned to the dax region's
+mapping granularity.
+A misaligned extent makes the resulting dax device unusable, so drop
+the whole group rather than accept a partial allocation that would
+surface a broken dax_resource.

@@ -1,0 +1,38 @@
+# DCD guest tests, suite t5, kernel 7.4.0-rc1+
+ok 1 - DC region commits
+ok 2 - dax_region created
+ok 3 - region starts with no extents
+1..3
+# pass 3 fail 0 skip 0
+--- t5 phase B: add two extents ---
+ok host1 - add extent 0 (offset 0, 16M)
+ok host2 - add extent 1 (offset 32M, 16M)
+# DCD guest tests, suite t5b, kernel 7.4.0-rc1+
+ok 1 - two extents surfaced after add
+ok 2 - untagged extents form no tag group
+ok 3 - extent extent0.1 exposes offset
+ok 4 - extent extent0.1 exposes length
+ok 5 - extent extent0.1 sits directly under the dax_region
+ok 6 - extent extent0.1 length is non-zero
+ok 7 - extent extent0.2 exposes offset
+ok 8 - extent extent0.2 exposes length
+ok 9 - extent extent0.2 sits directly under the dax_region
+ok 10 - extent extent0.2 length is non-zero
+ok 11 - extent extent0.1 length is block aligned
+ok 12 - extent extent0.2 length is block aligned
+ok 13 - no extent rejection logged
+1..13
+# pass 13 fail 0 skip 0
+--- t5 phase C: release one extent ---
+ok host1 - release extent 0
+# DCD guest tests, suite t5c, kernel 7.4.0-rc1+
+ok 1 - one extent remains after partial release
+1..1
+# pass 1 fail 0 skip 0
+--- t5 phase D: release the rest ---
+ok host1 - release extent 1
+# DCD guest tests, suite t5d, kernel 7.4.0-rc1+
+ok 1 - no extents remain after full release
+ok 2 - dax_region still present after releases
+1..2
+# pass 2 fail 0 skip 0

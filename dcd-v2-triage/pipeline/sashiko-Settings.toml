@@ -1,0 +1,16 @@
+# Sashiko local review via the Claude Code CLI (subscription auth).
+log_level = "info"
+
+[ai]
+provider = "claude-cli"
+model = "opus"
+max_input_tokens = 950000
+max_interactions = 150
+
+[ai.claude_cli]
+effort = "high"
+
+[review]
+concurrency = 3
+timeout_seconds = 7200
+max_retries = 3

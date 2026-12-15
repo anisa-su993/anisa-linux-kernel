@@ -1,0 +1,4 @@
+The spec confines a tagged allocation to one DC partition. Linux
+confines it to one region, a choice the Add Capacity patch makes; a
+dynamic capacity region has one endpoint decoder and a decoder maps
+one partition, so the region rule covers the partition rule.

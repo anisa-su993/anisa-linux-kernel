@@ -1,0 +1,2 @@
+Define mock_dc_partition information within the mock memory data. Add
+sysfs entries on the mock device to inject and delete extents.

@@ -1,0 +1,2 @@
+before realizing a tag group: every extent in the group must have its
+start_dpa and length aligned to the dax region's mapping granularity.

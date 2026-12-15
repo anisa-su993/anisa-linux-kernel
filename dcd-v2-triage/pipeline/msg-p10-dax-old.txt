@@ -1,0 +1,3 @@
+Extents are not usable until exposed through DAX.  The DAX series that
+adds that capability also adds the check that an extent is not in use
+before it is released.

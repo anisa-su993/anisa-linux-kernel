@@ -1,0 +1,6 @@
+A Forced Capacity Release now takes the same path instead of panicking
+outright.  The device has already removed the capacity, so what the
+host is not using is given up and acknowledged, and the host panics
+only when the dax layer still holds the capacity in use.  Capacity
+found missing after a DC event log overflow is given up the same way,
+without a response.

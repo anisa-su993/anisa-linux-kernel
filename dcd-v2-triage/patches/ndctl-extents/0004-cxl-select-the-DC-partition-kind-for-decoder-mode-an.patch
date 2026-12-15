@@ -1,0 +1,323 @@
+From 43d87b322184d9d0374818017ce80f625212a479 Mon Sep 17 00:00:00 2001
+From: Anisa Su <anisa.su@samsung.com>
+Date: Mon, 2 Nov 2026 14:21:08 -0800
+Subject: [PATCH 4/5] cxl: select the DC partition kind for decoder mode and
+ region create
+
+The kernel names one kind of DC partition per selector: 'dynamic_ram'
+plus '_shareable' and/or '_ro' for the partition's shareable and read-only
+properties, both in decoderX.Y/mode and in the root decoder's
+create_dynamic_ram*_region files.  libcxl still wrote 'dynamic_ram_1',
+which the kernel now rejects, and always created a plain dynamic_ram
+region, which a decoder pointed at a shareable partition cannot join.
+
+Read memX/dynamic_ram_1/{shareable,read_only}, compose the selector from
+them when setting a decoder's mode, and let cxl create-region pick the
+matching create file from its targets (which must all be the same
+kind).  Accept any 'dynamic_ram*' selector when reading a decoder's
+mode.  Report both properties in cxl list -M as dynamic_ram_1_shareable
+and dynamic_ram_1_read_only.  cxl_decoder_create_dynamic_ram_region()
+takes the two properties.
+
+The kernel no longer exposes a root decoder cap_dynamic_ram file (it was
+an alias of cap_ram); a DC region needs a volatile window, so
+dynamic_ram_capable now follows cap_ram on kernels that offer the
+create_dynamic_ram_region file.  A kernel without DCD support has no
+such file and reports no DC-capable decoder.
+
+Signed-off-by: Anisa Su <anisa.su@samsung.com>
+---
+ Documentation/cxl/lib/libcxl.txt |  6 ++-
+ cxl/json.c                       | 10 +++++
+ cxl/lib/libcxl.c                 | 72 +++++++++++++++++++++++++++-----
+ cxl/lib/libcxl.sym               |  2 +
+ cxl/lib/private.h                |  2 +
+ cxl/libcxl.h                     |  6 ++-
+ cxl/region.c                     | 27 +++++++++++-
+ 7 files changed, 112 insertions(+), 13 deletions(-)
+
+diff --git a/Documentation/cxl/lib/libcxl.txt b/Documentation/cxl/lib/libcxl.txt
+index d721029..e1b7536 100644
+--- a/Documentation/cxl/lib/libcxl.txt
++++ b/Documentation/cxl/lib/libcxl.txt
+@@ -75,6 +75,8 @@ int cxl_memdev_get_minor(struct cxl_memdev *memdev);
+ unsigned long long cxl_memdev_get_pmem_size(struct cxl_memdev *memdev);
+ unsigned long long cxl_memdev_get_ram_size(struct cxl_memdev *memdev);
+ unsigned long long cxl_memdev_get_dynamic_ram_1_size(struct cxl_memdev *memdev);
++bool cxl_memdev_is_dynamic_ram_1_shareable(struct cxl_memdev *memdev);
++bool cxl_memdev_is_dynamic_ram_1_read_only(struct cxl_memdev *memdev);
+ const char *cxl_memdev_get_firmware_version(struct cxl_memdev *memdev);
+ size_t cxl_memdev_get_label_size(struct cxl_memdev *memdev);
+ int cxl_memdev_nvdimm_bridge_active(struct cxl_memdev *memdev);
+@@ -96,7 +98,9 @@ cxl_memdev_get_{major,minor}().
+ 
+ The 'pmem_size', 'ram_size', and 'dynamic_ram_1_size' attributes return the
+ current provisioning of DPA (Device Physical Address / local capacity) in the
+-device.
++device.  cxl_memdev_is_dynamic_ram_1_{shareable,read_only}() report the
++properties of the Dynamic Capacity partition, which select the kind of DC
++region its decoders can join.
+ 
+ cxl_memdev_get_numa_node() returns the affinitized CPU node number if
+ available or -1 otherwise.
+diff --git a/cxl/json.c b/cxl/json.c
+index 5d526ff..5751c02 100644
+--- a/cxl/json.c
++++ b/cxl/json.c
+@@ -632,6 +632,16 @@ struct json_object *util_cxl_memdev_to_json(struct cxl_memdev *memdev,
+ 			if (jobj)
+ 				json_object_object_add(jdev, "dynamic_ram_1_qos_class", jobj);
+ 		}
++
++		jobj = json_object_new_boolean(
++			cxl_memdev_is_dynamic_ram_1_shareable(memdev));
++		if (jobj)
++			json_object_object_add(jdev, "dynamic_ram_1_shareable", jobj);
++
++		jobj = json_object_new_boolean(
++			cxl_memdev_is_dynamic_ram_1_read_only(memdev));
++		if (jobj)
++			json_object_object_add(jdev, "dynamic_ram_1_read_only", jobj);
+ 	}
+ 
+ 	if (flags & UTIL_JSON_HEALTH) {
+diff --git a/cxl/lib/libcxl.c b/cxl/lib/libcxl.c
+index 7eee9a9..b5e13a7 100644
+--- a/cxl/lib/libcxl.c
++++ b/cxl/lib/libcxl.c
+@@ -1653,6 +1653,14 @@ static void *add_cxl_memdev(void *parent, int id, const char *cxlmem_base)
+ 	if (sysfs_read_attr(ctx, path, buf) == 0)
+ 		memdev->dynamic_ram_1_size = strtoull(buf, NULL, 0);
+ 
++	sprintf(path, "%s/dynamic_ram_1/shareable", cxlmem_base);
++	if (sysfs_read_attr(ctx, path, buf) == 0)
++		memdev->dynamic_ram_1_shareable = !!strtoul(buf, NULL, 0);
++
++	sprintf(path, "%s/dynamic_ram_1/read_only", cxlmem_base);
++	if (sysfs_read_attr(ctx, path, buf) == 0)
++		memdev->dynamic_ram_1_read_only = !!strtoul(buf, NULL, 0);
++
+ 	sprintf(path, "%s/pmem/qos_class", cxlmem_base);
+ 	if (sysfs_read_attr(ctx, path, buf) < 0)
+ 		memdev->pmem_qos_class = CXL_QOS_CLASS_NONE;
+@@ -1938,6 +1946,31 @@ CXL_EXPORT int cxl_memdev_get_dynamic_ram_1_qos_class(struct cxl_memdev *memdev)
+ 	return memdev->dynamic_ram_1_qos_class;
+ }
+ 
++CXL_EXPORT bool cxl_memdev_is_dynamic_ram_1_shareable(struct cxl_memdev *memdev)
++{
++	return memdev->dynamic_ram_1_shareable;
++}
++
++CXL_EXPORT bool cxl_memdev_is_dynamic_ram_1_read_only(struct cxl_memdev *memdev)
++{
++	return memdev->dynamic_ram_1_read_only;
++}
++
++/*
++ * The kernel names one kind of DC partition per selector: 'dynamic_ram'
++ * plus '_shareable' and/or '_ro' for the partition's CDAT properties.
++ */
++static const char *cxl_dc_selector(bool shareable, bool read_only)
++{
++	if (shareable && read_only)
++		return "dynamic_ram_shareable_ro";
++	if (shareable)
++		return "dynamic_ram_shareable";
++	if (read_only)
++		return "dynamic_ram_ro";
++	return "dynamic_ram";
++}
++
+ CXL_EXPORT const char *cxl_memdev_get_firmware_verison(struct cxl_memdev *memdev)
+ {
+ 	return memdev->firmware_version;
+@@ -2708,7 +2741,7 @@ static void *add_cxl_decoder(void *parent, int id, const char *cxldecoder_base)
+ 			decoder->mode = CXL_DECODER_MODE_MIXED;
+ 		else if (strcmp(buf, "none") == 0)
+ 			decoder->mode = CXL_DECODER_MODE_NONE;
+-		else if (strcmp(buf, "dynamic_ram_1") == 0)
++		else if (strncmp(buf, "dynamic_ram", strlen("dynamic_ram")) == 0)
+ 			decoder->mode = CXL_DECODER_MODE_DYNAMIC_RAM;
+ 		else
+ 			decoder->mode = CXL_DECODER_MODE_MIXED;
+@@ -2774,7 +2807,6 @@ static void *add_cxl_decoder(void *parent, int id, const char *cxldecoder_base)
+ 			{ "cap_type3", &decoder->mem_capable },
+ 			{ "cap_ram", &decoder->volatile_capable },
+ 			{ "cap_pmem", &decoder->pmem_capable },
+-			{ "cap_dynamic_ram", &decoder->dynamic_ram_capable },
+ 			{ "locked", &decoder->locked },
+ 		};
+ 
+@@ -2785,6 +2817,13 @@ static void *add_cxl_decoder(void *parent, int id, const char *cxldecoder_base)
+ 			if (sysfs_read_attr(ctx, path, buf) == 0)
+ 				*(flag->flag) = !!strtoul(buf, NULL, 0);
+ 		}
++		/*
++		 * A DC region needs a volatile window and a kernel with DCD
++		 * support, which is what the dynamic_ram create file shows.
++		 */
++		sprintf(path, "%s/create_dynamic_ram_region", cxldecoder_base);
++		decoder->dynamic_ram_capable = decoder->volatile_capable &&
++						 access(path, F_OK) == 0;
+ 		decoder->max_available_extent =
+ 			cxl_decoder_calc_max_available_extent(decoder);
+ 		break;
+@@ -3025,9 +3064,16 @@ CXL_EXPORT int cxl_decoder_set_mode(struct cxl_decoder *decoder,
+ 	case CXL_DECODER_MODE_RAM:
+ 		sprintf(buf, "ram");
+ 		break;
+-	case CXL_DECODER_MODE_DYNAMIC_RAM:
+-		sprintf(buf, "dynamic_ram_1");
++	case CXL_DECODER_MODE_DYNAMIC_RAM: {
++		struct cxl_endpoint *ep = cxl_port_to_endpoint(port);
++		struct cxl_memdev *memdev = ep ? cxl_endpoint_get_memdev(ep) : NULL;
++		bool shareable = memdev && memdev->dynamic_ram_1_shareable;
++		bool read_only = memdev && memdev->dynamic_ram_1_read_only;
++
++		/* Point the decoder at the memdev's kind of DC partition */
++		sprintf(buf, "%s", cxl_dc_selector(shareable, read_only));
+ 		break;
++	}
+ 	default:
+ 		err(ctx, "%s: unsupported mode: %d\n",
+ 		    cxl_decoder_get_devname(decoder), mode);
+@@ -3146,7 +3192,8 @@ cxl_decoder_get_region(struct cxl_decoder *decoder)
+ }
+ 
+ static struct cxl_region *cxl_decoder_create_region(struct cxl_decoder *decoder,
+-						    enum cxl_decoder_mode mode)
++						    enum cxl_decoder_mode mode,
++						    bool shareable, bool read_only)
+ {
+ 	struct cxl_ctx *ctx = cxl_decoder_get_ctx(decoder);
+ 	char *path = decoder->dev_buf;
+@@ -3159,7 +3206,8 @@ static struct cxl_region *cxl_decoder_create_region(struct cxl_decoder *decoder,
+ 	else if (mode == CXL_DECODER_MODE_RAM)
+ 		sprintf(path, "%s/create_ram_region", decoder->dev_path);
+ 	else if (mode == CXL_DECODER_MODE_DYNAMIC_RAM)
+-		sprintf(path, "%s/create_dynamic_ram_region", decoder->dev_path);
++		sprintf(path, "%s/create_%s_region", decoder->dev_path,
++			cxl_dc_selector(shareable, read_only));
+ 
+ 	rc = sysfs_read_attr(ctx, path, buf);
+ 	if (rc < 0) {
+@@ -3202,19 +3250,23 @@ static struct cxl_region *cxl_decoder_create_region(struct cxl_decoder *decoder,
+ CXL_EXPORT struct cxl_region *
+ cxl_decoder_create_pmem_region(struct cxl_decoder *decoder)
+ {
+-	return cxl_decoder_create_region(decoder, CXL_DECODER_MODE_PMEM);
++	return cxl_decoder_create_region(decoder, CXL_DECODER_MODE_PMEM, false,
++					 false);
+ }
+ 
+ CXL_EXPORT struct cxl_region *
+ cxl_decoder_create_ram_region(struct cxl_decoder *decoder)
+ {
+-	return cxl_decoder_create_region(decoder, CXL_DECODER_MODE_RAM);
++	return cxl_decoder_create_region(decoder, CXL_DECODER_MODE_RAM, false,
++					 false);
+ }
+ 
+ CXL_EXPORT struct cxl_region *
+-cxl_decoder_create_dynamic_ram_region(struct cxl_decoder *decoder)
++cxl_decoder_create_dynamic_ram_region(struct cxl_decoder *decoder,
++				      bool shareable, bool read_only)
+ {
+-	return cxl_decoder_create_region(decoder, CXL_DECODER_MODE_DYNAMIC_RAM);
++	return cxl_decoder_create_region(decoder, CXL_DECODER_MODE_DYNAMIC_RAM,
++					 shareable, read_only);
+ }
+ 
+ CXL_EXPORT int cxl_decoder_get_nr_targets(struct cxl_decoder *decoder)
+diff --git a/cxl/lib/libcxl.sym b/cxl/lib/libcxl.sym
+index 935321c..c51699f 100644
+--- a/cxl/lib/libcxl.sym
++++ b/cxl/lib/libcxl.sym
+@@ -326,6 +326,8 @@ global:
+ 	cxl_memdev_get_dynamic_ram_1_size;
+ 	cxl_memdev_get_dynamic_ram_1_qos_class;
+ 	cxl_decoder_is_dynamic_ram_capable;
++	cxl_memdev_is_dynamic_ram_1_shareable;
++	cxl_memdev_is_dynamic_ram_1_read_only;
+ 	cxl_decoder_create_dynamic_ram_region;
+ 	cxl_extent_get_first;
+ 	cxl_extent_get_next;
+diff --git a/cxl/lib/private.h b/cxl/lib/private.h
+index a7987d0..c1d04d1 100644
+--- a/cxl/lib/private.h
++++ b/cxl/lib/private.h
+@@ -56,6 +56,8 @@ struct cxl_memdev {
+ 	int ram_qos_class;
+ 	int pmem_qos_class;
+ 	int dynamic_ram_1_qos_class;
++	bool dynamic_ram_1_shareable;
++	bool dynamic_ram_1_read_only;
+ 	int payload_max;
+ 	size_t lsa_size;
+ 	struct kmod_module *module;
+diff --git a/cxl/libcxl.h b/cxl/libcxl.h
+index 815f613..4821f5d 100644
+--- a/cxl/libcxl.h
++++ b/cxl/libcxl.h
+@@ -79,6 +79,8 @@ unsigned long long cxl_memdev_get_dynamic_ram_1_size(struct cxl_memdev *memdev);
+ int cxl_memdev_get_pmem_qos_class(struct cxl_memdev *memdev);
+ int cxl_memdev_get_ram_qos_class(struct cxl_memdev *memdev);
+ int cxl_memdev_get_dynamic_ram_1_qos_class(struct cxl_memdev *memdev);
++bool cxl_memdev_is_dynamic_ram_1_shareable(struct cxl_memdev *memdev);
++bool cxl_memdev_is_dynamic_ram_1_read_only(struct cxl_memdev *memdev);
+ const char *cxl_memdev_get_firmware_verison(struct cxl_memdev *memdev);
+ bool cxl_memdev_fw_update_in_progress(struct cxl_memdev *memdev);
+ size_t cxl_memdev_fw_update_get_remaining(struct cxl_memdev *memdev);
+@@ -280,7 +282,9 @@ unsigned int cxl_decoder_get_interleave_ways(struct cxl_decoder *decoder);
+ struct cxl_region *cxl_decoder_get_region(struct cxl_decoder *decoder);
+ struct cxl_region *cxl_decoder_create_pmem_region(struct cxl_decoder *decoder);
+ struct cxl_region *cxl_decoder_create_ram_region(struct cxl_decoder *decoder);
+-struct cxl_region *cxl_decoder_create_dynamic_ram_region(struct cxl_decoder *decoder);
++struct cxl_region *cxl_decoder_create_dynamic_ram_region(struct cxl_decoder *decoder,
++							 bool shareable,
++							 bool read_only);
+ struct cxl_decoder *cxl_decoder_get_by_name(struct cxl_ctx *ctx,
+ 					    const char *ident);
+ struct cxl_memdev *cxl_decoder_get_memdev(struct cxl_decoder *decoder);
+diff --git a/cxl/region.c b/cxl/region.c
+index 2cf78be..d043944 100644
+--- a/cxl/region.c
++++ b/cxl/region.c
+@@ -714,7 +714,32 @@ static int create_region(struct cxl_ctx *ctx, int *count,
+ 			return -ENXIO;
+ 		}
+ 	} else if (p->mode == CXL_DECODER_MODE_DYNAMIC_RAM) {
+-		region = cxl_decoder_create_dynamic_ram_region(p->root_decoder);
++		bool shareable = false, read_only = false;
++
++		/*
++		 * A DC region is created for one kind of partition (shared
++		 * and/or read-only); every target must carry that kind.
++		 */
++		for (i = 0; i < p->ways; i++) {
++			struct json_object *jobj =
++				json_object_array_get_idx(p->memdevs, i);
++			struct cxl_memdev *memdev = json_object_get_userdata(jobj);
++			bool s = cxl_memdev_is_dynamic_ram_1_shareable(memdev);
++			bool r = cxl_memdev_is_dynamic_ram_1_read_only(memdev);
++
++			if (i == 0) {
++				shareable = s;
++				read_only = r;
++			} else if (s != shareable || r != read_only) {
++				log_err(&rl, "%s: dynamic_ram_1 partition kind differs from the first target\n",
++					cxl_memdev_get_devname(memdev));
++				return -EINVAL;
++			}
++		}
++
++		region = cxl_decoder_create_dynamic_ram_region(p->root_decoder,
++							       shareable,
++							       read_only);
+ 		if (!region) {
+ 			log_err(&rl, "failed to create region under %s\n",
+ 				param.root_decoder);
+-- 
+2.43.0
+

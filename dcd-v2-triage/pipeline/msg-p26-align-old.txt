@@ -1,0 +1,2 @@
+dev_dax_visible() makes the uuid attribute writable on DC dax devices
+and read-only elsewhere.

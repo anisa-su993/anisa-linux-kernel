@@ -1,0 +1,3 @@
+The dax_region device probes asynchronously, so the extent list is read
+from the cxl_dax_region probe, on every bind of the dax driver, instead
+of at region creation.
