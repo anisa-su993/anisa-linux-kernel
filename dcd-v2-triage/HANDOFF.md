@@ -224,6 +224,16 @@ ndctl-part-1 = b7e641b, ndctl-part-2 = 02a6731, pushed with lease (superseded be
 with 0 warnings; the full suite at squashed-r21l and the extent suite at cxl-half-r21l matched
 the baseline, and again at r22 (build-and-tests.md).
 
+**Decision, root decoder create files (15 Dec)**: on hardware the CXL half alone shows the four
+create_dynamic_ram*_region files on every RAM-capable root decoder (visibility follows
+can_create_ram(); a root decoder has no memdev whose dcd_supported it could ask), while the
+partition, decoder modes, extents and tag groups stay hidden behind the forced-off dcd_supported
+in cxl_walk_cel().  A region created through them cannot be populated.  Anisa decided to leave
+it: the only fix that keeps cxl_test working on the CXL half is a core predicate that is
+test-aware (IS_ENABLED(CXL_TEST_ENABLE) or a flag the mock sets), which she does not want, and
+moving the real enable into the CXL half would reshuffle both halves.  The split is what the
+reviewers asked for.
+
 **ndctl message clean-up (15 Dec, later)**: Anisa: the ndctl patches were never on the list, so
 their messages carry no changelog.  The bracketed "[anisa.su@samsung.com: ...]" notes between the
 sign-offs of "libcxl, cxl/region: Add dynamic_ram partition mode support" and "libcxl: Add extent
