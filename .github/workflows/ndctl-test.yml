@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - dcd-*
+      - claude/**
   workflow_dispatch:
     inputs:
       kernel_branch:
@@ -13,7 +14,7 @@ on:
       ndctl_branch:
         description: 'NDCTL branch to test'
         required: false
-        default: dcd-v8
+        default: ndctl-part-2
 jobs:
   trigger:
     runs-on: ubuntu-latest
@@ -27,5 +28,5 @@ jobs:
             -f kernel_repo=${{ github.repository }} \
             -f kernel_branch=${{ github.event.inputs.kernel_branch || github.ref_name }} \
             -f ndctl_repo=anisa-su993/anisa-ndctl \
-            -f ndctl_branch=${{ github.event.inputs.ndctl_branch || 'dcd-v8' }} \
+            -f ndctl_branch=${{ github.event.inputs.ndctl_branch || 'ndctl-part-2' }} \
             -f test_suite=cxl
