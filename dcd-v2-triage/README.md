@@ -232,14 +232,12 @@ old branches, the ones the v1 items were checked against and the squash pipeline
 
 | File | What |
 |---|---|
-| replies/richard-cheng.md, jonathan-cameron.md, alison-schofield.md, sashiko.md | draft replies per reviewer, one section per original mail, in mailing-list form: the reviewer's text quoted with `> ` and trimmed, Anisa's answer under each passage; `[decide]` marks the spots that need Anisa's call, `[A38]`-style lines carry the matrix item id (strip before sending), `[no draft answer yet: ...]` marks an ask with no answer drafted |
 | matrix-items.md | every review item (S/R/J/A numbering) with the exact ask |
 | matrix-verdicts.md | verdict per item against the v2 code: VERIFIED / FIXED / PARTIAL / OPEN / WAS NOT APPLIED |
 | fixes-squashed.md | the fixes folded into the series, which commit, why, how tested |
 | open-items.md | A: said-on-list-but-not-in-code; B: open discussions; C: cover-letter notes; D: new from the sweep; E: test-infrastructure findings |
 | sashiko-sweep.md | the fresh sashiko run on both branches, every finding with a disposition |
 | sashiko-triage-r19.md | triage of the Sashiko r17 run's Mediums, easy ones and 26 "new" findings against r19 (agent's reading, two Mediums spot-checked); the header lists what r20 applied and what Anisa declined |
-| replies-audit-r19.md | the reply drafts checked claim by claim against the r19 code (201 claims, 20 corrected); evidence in logs/audit-replies-r19/ |
 | build-and-tests.md | per-commit build table, checkpatch/kernel-doc, ndctl and cxl-tests results |
 | tests-added.md | the new tests, what each asserts, before/after results |
 | loc-review.md | every change against dcd-dax-v2 justified from a maintainer's view, what could be cut, and Anisa's decisions with the r12 result (10 Dec) |

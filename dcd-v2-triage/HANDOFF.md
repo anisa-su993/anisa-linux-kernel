@@ -364,11 +364,10 @@ Anisa's decisions, taken one by one in the chat, and what was done with them
 
 ## 3. To do, in order
 
-1. **Anisa**: check the D35 spec reading above; strip the `[Snn]`/`[note]` lines from
-   replies/*.md and send them on the v1 thread; post the CXL half from dcd-cxl-v2 with
-   cover-letter-cxl-v2.md (its notes list what to adjust: hardware paragraph; the
-   CONFIG_CXL_REGION=n build is verified since r21h and may be claimed).  Decide the four
-   Sashiko r21f Mediums in sashiko-triage-r21f.md.
+1. Done (16 Dec): the v1 replies were sent and the CXL half was posted from dcd-cxl-v2.
+   The reply drafts, their audit and both cover-letter drafts were removed from this
+   directory afterwards; the posted texts are on lore.  Decide the Sashiko v2 items in
+   sashiko-triage-v2.md.
 2. **Still-open design items for v3** (sashiko-sweep.md rows VALID without APPLIED; open-items.md
    B; sashiko-triage-r19.md Low findings): CXL #19/#20, #3/#5 (an aborted chain's tail opens a
    new chain), #4 chain-length cap, #19 total_extent_count bound, #10 one Release DC per
@@ -385,11 +384,10 @@ Anisa's decisions, taken one by one in the chat, and what was done with them
 README.md (map, round history), fixes-squashed.md (every hunk folded in, by round, sections
 1-14), matrix-items.md + matrix-verdicts.md (every v1 review comment -> code), open-items.md
 (A-E lists), sashiko-sweep.md (the 9 Dec sweep dispositions + the untriaged r17 run),
-changelog-audit-r17.md (v1->v2 "Changes" accuracy audit, all 86 items), replies-audit-r19.md
-(the reply drafts checked claim by claim), build-and-tests.md (every verification run),
-tests-added.md, loc-review.md, cover-letter-cxl-v2.md, replies/, patches/, logs/ (per-commit
-summaries, ndctl logs, Sashiko logs, msgdiff-r18.txt, range-diff-r18-r19.txt,
-audit-replies-r19/), pipeline/ (the scripts; see pipeline/README.md for re-pointing paths;
+changelog-audit-r17.md (v1->v2 "Changes" accuracy audit, all 86 items), build-and-tests.md (every verification run),
+tests-added.md, loc-review.md, sashiko-triage-v2.md + sashiko-v2/, patches/, logs/ (per-commit
+summaries, ndctl logs, Sashiko logs, msgdiff-r18.txt, range-diff-r18-r19.txt),
+pipeline/ (the scripts; see pipeline/README.md for re-pointing paths;
 pipeline/infra/ sets a fresh container up), pin-memdev.diff (the r17 S9 change),
 hook-decoder-release.diff (an earlier, rejected S9 approach).
 

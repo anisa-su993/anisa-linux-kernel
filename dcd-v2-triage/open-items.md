@@ -15,7 +15,7 @@
    is acknowledged as untracked (a forced one needs no answer), and the next dax_region bind
    reads it back from the extent list.  The log overflow resync does NOT cover this case:
    cxl_dc_resync() only finds groups the host holds that the device no longer lists, not the
-   reverse.  Reply drafted in replies/richard-cheng.md.
+   reverse.  Reply drafted in the v1 reply (sent 16 Dec; draft removed).
 3. S7/A30 and S11/A60 were treated as done in the v2 changelogs but were not; now fixed and
    squashed (fixes-squashed.md).
 
@@ -25,7 +25,7 @@
    gate in the Add patch; the code has it in P12 (keyed off the completed scan of the device's
    existing extents, which does not exist before P12), and between P06 and P12 an Add can
    online extent devices under a driverless dax_region (harmless: nothing consumes them).
-   Needs a reply, not a code change: the draft in replies/alison-schofield.md explains why the
+   Needs a reply, not a code change: the draft in the v1 reply (sent 16 Dec; draft removed) explains why the
    gate waits for the scan patch and offers a placeholder gate in P06 if she prefers.  (Listed
    under A in the first version of this report by mistake; nothing was said on the list.)
 5. A15 (Alison, patch 04): can other mailbox commands run between the More-chained payloads
@@ -33,10 +33,10 @@
    (Anisa, 11 Dec): the behaviour stays as it is; DC responses never interleave among
    themselves (chain lock; a teardown's Release DC chain under the region read lock), unrelated
    commands can.  The spec reading is to be settled on the list for v3; a follow-up in the
-   patch 04 thread is drafted in replies/alison-schofield.md.
+   patch 04 thread is drafted in the v1 reply (sent 16 Dec; draft removed).
 6. A66 (Alison, patch 11): APPLIED 10 Dec as (a)+(b) below, one command per chain kept
    (Anisa: "stick with a + b for now"); fixes-squashed.md section 9, reply rewritten in
-   replies/alison-schofield.md.  It is a different path from Richard's
+   the v1 reply (sent 16 Dec; draft removed).  It is a different path from Richard's
    point.  Richard's point was the Add path: the Add DC Response must go out before DAX sees
    the capacity, and v2 does that (cxl_add_pending() sends, then onlines).  A66 is the
    device-initiated Release path, cxl_rm_pending(): for every group the chain names it
@@ -68,7 +68,7 @@
    CXL_CONFIG_COMMIT without __commit()'s check.  r5 (item 17): a forced release and the
    overflow resync give the group up regardless of a failed invalidation, and report it.
 8. R2 (Richard, patch 11): no reply yet on list; fixed in v2.  Draft in
-   replies/richard-cheng.md.
+   the v1 reply (sent 16 Dec; draft removed).
 9. A93 (Alison, cover): DONE (r13, 11 Dec).  The two cxl_test mock commits and the four cxl
    sysfs commits (dynamic_ram_1 partition, extentX.Y and tag_groupX.Y attributes,
    create_dynamic_ram*_region) now end the CXL half (positions 15-20); the mock enables DCD
@@ -92,7 +92,7 @@
     not wrap (end = ULLONG_MAX): it is -EINVAL while the memdev holds any extent (it straddles
     everything) and acknowledged as untracked otherwise.  r19 put the explicit `!length ||` check
     in `cxl_validate_extent()` only (Anisa, 12 Dec: P05 only).  Decide whether
-    `cxl_resolve_extent()` gets the same one-line check; the S11 draft in replies/sashiko.md
+    `cxl_resolve_extent()` gets the same one-line check; the S11 draft in the v1 reply (sent 16 Dec; draft removed)
     carries a `[decide]` note and currently states the `end < start` behaviour only.
     **Decided and done in r20** (Anisa, 14 Dec: yes): `!length ||` in cxl_resolve_extent()
     (fixes-squashed.md 15); the S11 draft says "zero-length or wrapped" again.
