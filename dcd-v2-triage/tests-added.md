@@ -65,8 +65,8 @@ refused"), which is why the QEMU t10 suite below was dropped.
 
 ## ndctl, extent-only branch ndctl-part-1 (pushed to anisa-ndctl; patches/ndctl-extents/0001-0005, 11 Dec, A93)
 
-15 Dec: ndctl-part-1 (723a6d1, 4 commits after the message clean-up in HANDOFF.md; b7e641b before) and
-ndctl-part-2 (44f2870 (02a6731 before) = part-1 + "daxctl: Add --uuid option"
+15 Dec: ndctl-part-1 (3757957 after the 16 Dec doc/whitespace fixes; 723a6d1 after the message clean-up
+in HANDOFF.md; b7e641b before) and ndctl-part-2 (4baf1f0; 44f2870 and 02a6731 before) = part-1 + "daxctl: Add --uuid option"
 + "cxl/test: Add Dynamic Capacity DAX device tests", replacing dcd-v2-tests) are on upstream
 pmem/ndctl pending (v86); the series' libcxl symbols are in a new LIBCXL_14 section.  The
 section above describes the dcd-v2-tests layout before the split; HANDOFF.md has the current one.

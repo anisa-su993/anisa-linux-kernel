@@ -8,14 +8,14 @@ series.  Rules Anisa set for the work are at the end; they still apply.
 
 | What | Where | SHA |
 |---|---|---|
-| CXL half, commits 1-20 (the v2 to post first) | origin `dcd-cxl-v2` | 2cfdef7826 on v7.4-rc7 (tag cxl-half-r22, the r21l series rebased by Anisa from her clone; before that 142e4e6fac on v7.4-rc1 = local tag cxl-half-r21l; the five small Sashiko r21f items at positions 9, 15 and 20 against cxl-half-r21k 1db0b490b1, which dropped position 13's Changes item 2 against cxl-half-r21j b1e1a1dd3d, position 4 Changes item 6 reworded against cxl-half-r21i 61345c80ff, position 4 message credit "(me)" against cxl-half-r21h 81f5a412ac, which added the CONFIG_CXL_REGION=n stub in core.h, position 10, against cxl-half-r21g e9f1fed323, which put the Recovering Extents section in the rst against cxl-half-r21f 753e3edf63, which added the extent.c warning to r21e 64e9c49fa4; r21e = r21d 66b3297ea7 plus two comments and the rst; r21d's tree is cxl-half-r21 8749fdea6d's) |
-| Full series, commits 1-29 (DAX half on top) | origin `dcd-dax-v2` | e3fcb07c54 on v7.4-rc7 (tag squashed-r22, Anisa's rebase; before that 9e9381633d on v7.4-rc1 = local tag squashed-r21l; the small items against squashed-r21k 1b6c73f8a7, which dropped the position 13 item against squashed-r21j 864b4c3716, the position 4 item 6 against squashed-r21i d57e684fdd, the position 4 credit against squashed-r21h 493d79254e, which added the core.h stub against squashed-r21g 24aa4d9f1b, which put the same rst section against squashed-r21f e01d6232a2; r21f = r21e 095b8dec59 plus the extent.c warning; r21e = r21d c1290e0cf1 plus two comments and the rst; r21d's tree is squashed-r21c 9d9cf78dfa's) |
+| CXL half, commits 1-20 (the v2 to post first) | origin `dcd-cxl-v2` | bc0bf0abbf5 on v7.4-rc7 (tag cxl-half-r23; 2cfdef7826 = cxl-half-r22 before Fan Ni's Tested-by left patch 16, the r21l series rebased by Anisa from her clone; before that 142e4e6fac on v7.4-rc1 = local tag cxl-half-r21l; the five small Sashiko r21f items at positions 9, 15 and 20 against cxl-half-r21k 1db0b490b1, which dropped position 13's Changes item 2 against cxl-half-r21j b1e1a1dd3d, position 4 Changes item 6 reworded against cxl-half-r21i 61345c80ff, position 4 message credit "(me)" against cxl-half-r21h 81f5a412ac, which added the CONFIG_CXL_REGION=n stub in core.h, position 10, against cxl-half-r21g e9f1fed323, which put the Recovering Extents section in the rst against cxl-half-r21f 753e3edf63, which added the extent.c warning to r21e 64e9c49fa4; r21e = r21d 66b3297ea7 plus two comments and the rst; r21d's tree is cxl-half-r21 8749fdea6d's) |
+| Full series, commits 1-29 (DAX half on top) | origin `dcd-dax-v2` | 304265e2304 on v7.4-rc7 (tag squashed-r23; e3fcb07c54 = squashed-r22 before Fan Ni's Tested-by left patch 16, Anisa's rebase; before that 9e9381633d on v7.4-rc1 = local tag squashed-r21l; the small items against squashed-r21k 1b6c73f8a7, which dropped the position 13 item against squashed-r21j 864b4c3716, the position 4 item 6 against squashed-r21i d57e684fdd, the position 4 credit against squashed-r21h 493d79254e, which added the core.h stub against squashed-r21g 24aa4d9f1b, which put the same rst section against squashed-r21f e01d6232a2; r21f = r21e 095b8dec59 plus the extent.c warning; r21e = r21d c1290e0cf1 plus two comments and the rst; r21d's tree is squashed-r21c 9d9cf78dfa's) |
 | Dev branch: the 29 commits, then the .github workflow commit, then one commit adding this directory | origin `claude/sleepy-maxwell-3t8av6` | see `git log -3` there |
 | Base | Linux 7.4-rc1 | 6628e7d4c6 |
 | Fetched (pre-triage) 30 commits the pipeline cherry-picks | tag dcd-dax-v2-fetched; origin serves it by full SHA | fe11feccc8716e39a30bb591711174fd22015805 |
 | v1 as posted ([PATCH v1 00/14]; the branch has 30 commits, the audits' "v1 did X" baseline) | origin `dcd-dax-v1` | 3412081789 |
-| ndctl extent-only tests for the CXL half (4 patches; send with dcd-cxl-v2) | anisa-ndctl `ndctl-part-1` | 723a6d1 on upstream pmem/ndctl `pending` 1a23dd5 (v86), 15 Dec (was b7e641b, 5 patches, before the message clean-up below); before that 6c8626d on e859fd822 (patches/ndctl-extents/); passes against cxl-half-r22, build-and-tests.md |
-| ndctl DAX-side tests (the full 38-test suite; send with the DAX half) | anisa-ndctl `ndctl-part-2` (= `ndctl-part-1` + daxctl --uuid + "cxl/test: Add Dynamic Capacity DAX device tests") | 44f2870 on upstream pending, 15 Dec (was 02a6731); replaces `dcd-v2-tests` f1c2fb6 (= dcd-v8 + 3), which is still on GitHub only because the git proxy refuses branch deletes; passes against squashed-r22 |
+| ndctl extent-only tests for the CXL half (4 patches; send with dcd-cxl-v2) | anisa-ndctl `ndctl-part-1` | 3757957 on upstream pmem/ndctl `pending` 1a23dd5 (723a6d1 before the three doc/whitespace fixes below) (v86), 15 Dec (was b7e641b, 5 patches, before the message clean-up below); before that 6c8626d on e859fd822 (patches/ndctl-extents/); passes against cxl-half-r22, build-and-tests.md |
+| ndctl DAX-side tests (the full 38-test suite; send with the DAX half) | anisa-ndctl `ndctl-part-2` (= `ndctl-part-1` + daxctl --uuid + "cxl/test: Add Dynamic Capacity DAX device tests") | 4baf1f0 on upstream pending, 16 Dec (44f2870 before the doc/whitespace fixes, 02a6731 before the message clean-up); replaces `dcd-v2-tests` f1c2fb6 (= dcd-v8 + 3), which is still on GitHub only because the git proxy refuses branch deletes; passes against squashed-r22 |
 | cxl-tests DCD suite update | anisa-su993/cxl-tests `dcd-v2-tests` (= main + 3) | 3ae0da4, then 89d4c7c (r21: DAX-held release, tag refused in the Add response; patches/cxl-tests-r21-new-suites.patch), then 9403761 (15 Dec: t10, responses split across the 256-byte payload and recovery after a guest reboot; patches/0001-dcd-t10-*.patch) |
 | QEMU DCD fixes and test knob | anisa-su993/qemu-anisa `dcd-v2-tests` (= `dcd-tests` + 3) | 73c7f41 (tags), 61f6bd5 (More flag on a split Add DC Response, DVSEC control reset), 70ef9f9 (TEST ONLY: CXL_TEST_EVENT_LOG_DEPTH); patches/0001-hw-cxl-carry-*, 0001-hw-cxl-honour-*, 0002-TEST-ONLY-CXL_TEST_EVENT_LOG_DEPTH-*.patch |
 
@@ -29,8 +29,8 @@ dcd-v2-triage; git commit`), then push --force-with-lease.  A session started on
 claude/sleepy-maxwell-3t8av6 has the directory already; from any other branch:
 `git checkout origin/claude/sleepy-maxwell-3t8av6 -- dcd-v2-triage`.
 
-A fresh clone has none of the local tags: `git tag squashed-r22 e3fcb07c54; git tag cxl-half-r22
-2cfdef7826; git fetch origin fe11feccc8716e39a30bb591711174fd22015805 && git tag
+A fresh clone has none of the local tags: `git tag squashed-r23 304265e2304; git tag cxl-half-r23
+bc0bf0abbf5; git tag squashed-r22 e3fcb07c54; git tag cxl-half-r22 2cfdef7826; git fetch origin fe11feccc8716e39a30bb591711174fd22015805 && git tag
 dcd-dax-v2-fetched FETCH_HEAD`.  Older round SHAs are in fixes-squashed.md.  Authorship: 12
 commits Anisa, 17 Ira Weiny; committer Anisa Su <anisa.su@samsung.com> on all 29 (the pipeline
 exports it; so must any rebase done by hand, see pipeline/README.md); no attribution trailers
@@ -247,6 +247,21 @@ attribute (Anisa: there is none; the kernel exposes memX/dynamic_ram_1/size): th
 upstream's 'pmem_size' / 'ram_size' sentence and says cxl_memdev_get_dynamic_ram_1_size() reads
 'dynamic_ram_1/size'.  Tip trees are identical to b7e641b / 02a6731 apart from that doc paragraph,
 so the r22 test results stand.  ndctl-part-1 = 723a6d1, ndctl-part-2 = 44f2870, pushed with lease.
+
+**r23 and ndctl fixes (16 Dec)**: pre-send check of both tips.  Kernel: Anisa keeps the Tested-by of
+Wonjae Lee, Junhee Park and Heesoo Kim (carried from v1 on 18 of 20 patches) and drops Fan Ni's,
+which was only on patch 16 ("cxl/region/extent: Expose dc_extent information in sysfs"); message-only
+change, trees identical to r22 at every position.  squashed-r23 = 304265e2304, cxl-half-r23 =
+bc0bf0abbf5, pushed with lease; the dev branch was rebased onto squashed-r23.  checkpatch over the 20
+patches: 0 errors, 2 warnings (new-file MAINTAINERS notice, trace.h continuation), 4 CHECKs (the
+DEFINE_FREE in patch 05, three TRACE_EVENT layout notes in patch 12); no whitespace errors; no stale
+wording in Documentation.  get_maintainer union: the CXL maintainers and reviewers, John Groves,
+Richard Cheng, Jonathan Corbet + linux-doc, Shuah Khan, and linux-hardening (pattern noise).
+ndctl: Documentation/cxl/cxl-create-region.txt's -t text now names 'dynamic_ram' and says the
+region takes its targets' partition properties (patch 1); the duplicated cxl_extent_get_uuid line
+in libcxl.txt is gone (patch 2); trailing whitespace stripped from test/cxl-dcd.sh (patch 4 and the
+part-2 test commit).  Messages unchanged; `bash -n` parses the script.  ndctl-part-1 = 3757957,
+ndctl-part-2 = 4baf1f0, pushed with lease.  Not rerun: the r22 suites (the C code is untouched).
 
 **r22 (15 Dec, later): rebase onto v7.4-rc7.**  Anisa asked for the kernel branches on the
 latest Linus tag.  `git rebase --onto v7.4-rc7 v7.4-rc1` of the 29 commits applied with no

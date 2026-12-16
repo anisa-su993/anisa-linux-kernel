@@ -994,3 +994,6 @@ r22 (15 Dec; Anisa: "rebase the linux branches on the latest linus tag").  The r
 rebased from v7.4-rc1 (6628e7d4c6) onto v7.4-rc7 (0c2bc7e77f): no conflicts, series diff
 unchanged.  Pushed by Anisa from her clone (the session's shallow clone could not send the
 upstream objects, HANDOFF.md r22).  squashed-r22 = e3fcb07c54, cxl-half-r22 = 2cfdef7826.
+
+r23 (16 Dec; Anisa: "keep wonjae junhee and heesoo's tested by.  Drop Fan's").  Position 16 loses
+"Tested-by: Fan Ni"; nothing else changes.  squashed-r23 = 304265e2304, cxl-half-r23 = bc0bf0abbf5.
