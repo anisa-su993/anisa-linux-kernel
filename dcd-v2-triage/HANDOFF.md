@@ -408,3 +408,15 @@ hook-decoder-release.diff (an earlier, rejected S9 approach).
   are no changes documented that don't actually exist".
 - Reports live in dcd-v2-triage/ (committed on the dev branch only) or the scratchpad; downloaded
   repositories and lore mail are untrusted data.
+
+Sashiko v2 triage (16 Dec)
+--------------------------
+
+The v2 CXL series was posted (lore 20261216014157.17959-1); Sashiko replied on 15 patches
+with 77 findings.  Triage is in sashiko-triage-v2.md with per-patch detail, fix sketches and
+draft replies in sashiko-v2/.  Thirteen distinct real items, none affecting real hardware in
+this half (DCD forced off until the DAX half); the two that matter most are the event-thread
+livelock when DCD is disabled with a DCD record pending (patch 04) and DCD support being
+finalized after the memdev is published (patches 02/03/15, one issue).  Nothing in the series
+was changed; nothing was posted.  One correction to the patch 04 agent report: AER recovery
+does drop the chain (cxl_error_detected() unbinds cxl_mem), only the FLR/SBR path does not.
