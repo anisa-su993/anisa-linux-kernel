@@ -1,23 +1,3 @@
-diff --git a/drivers/cxl/core/mbox.c b/drivers/cxl/core/mbox.c
-index ffae0d306..9a09e949c 100644
---- a/drivers/cxl/core/mbox.c
-+++ b/drivers/cxl/core/mbox.c
-@@ -2612,6 +2612,15 @@ static int __cxl_process_extent_list(struct cxl_dax_region *cxlr_dax)
- 		mds = to_cxl_memdev_state(cxlmd->cxlds);
- 	if (!mds)
- 		return -ENXIO;
-+	/*
-+	 * DCD turned off after the region assembled: nobody reads the DCD log
-+	 * behind this region, so nothing may come online over it.
-+	 */
-+	if (!cxl_dcd_supported(mds)) {
-+		dev_warn(&cxlr_dax->dev, "DCD is disabled on %s, refusing\n",
-+			 dev_name(&cxlmd->dev));
-+		return -ENXIO;
-+	}
- 
- 	/*
- 	 * Building a group goes through mds->dc_chain.group, shared with the
 diff --git a/drivers/cxl/pci.c b/drivers/cxl/pci.c
 index 8fff35e88..f9565ec51 100644
 --- a/drivers/cxl/pci.c
