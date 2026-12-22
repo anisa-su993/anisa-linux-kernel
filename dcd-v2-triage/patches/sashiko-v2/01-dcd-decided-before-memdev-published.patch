@@ -1,0 +1,173 @@
+diff --git a/drivers/cxl/core/mbox.c b/drivers/cxl/core/mbox.c
+index ffae0d306..9a09e949c 100644
+--- a/drivers/cxl/core/mbox.c
++++ b/drivers/cxl/core/mbox.c
+@@ -2612,6 +2612,15 @@ static int __cxl_process_extent_list(struct cxl_dax_region *cxlr_dax)
+ 		mds = to_cxl_memdev_state(cxlmd->cxlds);
+ 	if (!mds)
+ 		return -ENXIO;
++	/*
++	 * DCD turned off after the region assembled: nobody reads the DCD log
++	 * behind this region, so nothing may come online over it.
++	 */
++	if (!cxl_dcd_supported(mds)) {
++		dev_warn(&cxlr_dax->dev, "DCD is disabled on %s, refusing\n",
++			 dev_name(&cxlmd->dev));
++		return -ENXIO;
++	}
+ 
+ 	/*
+ 	 * Building a group goes through mds->dc_chain.group, shared with the
+diff --git a/drivers/cxl/pci.c b/drivers/cxl/pci.c
+index 8fff35e88..f9565ec51 100644
+--- a/drivers/cxl/pci.c
++++ b/drivers/cxl/pci.c
+@@ -685,7 +685,7 @@ static int cxl_event_irqsetup(struct cxl_memdev_state *mds,
+ 
+ static int cxl_irqsetup(struct cxl_memdev_state *mds,
+ 			struct cxl_event_interrupt_policy *policy,
+-			bool native_cxl, size_t policy_size)
++			bool native_cxl)
+ {
+ 	struct cxl_dev_state *cxlds = &mds->cxlds;
+ 	int rc;
+@@ -696,18 +696,16 @@ static int cxl_irqsetup(struct cxl_memdev_state *mds,
+ 			return rc;
+ 	}
+ 
++	/*
++	 * The memdev is published by now and a DC region may already hang off
++	 * it, so DCD can no longer be turned off here: a vector that cannot be
++	 * requested fails the probe, as for the other event logs.
++	 */
+ 	if (cxl_dcd_supported(mds)) {
+ 		rc = cxl_event_req_irq(cxlds, policy->dcd_settings);
+ 		if (rc) {
+ 			dev_err(cxlds->dev, "Failed to get interrupt for DCD event log\n");
+-			cxl_disable_dcd(mds);
+-			/* No handler will service the DCD vector; tell the device */
+-			policy->dcd_settings = CXL_INT_NONE;
+-			rc = cxl_event_set_int_policy(mds, policy, policy_size);
+-			if (rc)
+-				dev_warn(cxlds->dev,
+-					 "DCD disabled but its interrupt policy could not be cleared: %d\n",
+-					 rc);
++			return rc;
+ 		}
+ 	}
+ 
+@@ -729,6 +727,50 @@ static bool cxl_event_fw_owns_mem_logs(struct cxl_event_interrupt_policy *policy
+ 	       cxl_event_int_is_fw(policy->fatal_settings);
+ }
+ 
++/*
++ * Settle DCD support before the memdev is published.  cxl_mem probes
++ * synchronously, so a firmware-committed decoder in the DC partition can
++ * assemble a region inside devm_cxl_add_classdev(), and nothing walks that
++ * region back if DCD is turned off afterwards.  Every condition that needs
++ * only the mailbox and the vector count is decided here; cxl_irqsetup()
++ * fails the probe if the DCD vector itself cannot be requested.
++ */
++static void cxl_dcd_event_precheck(struct cxl_memdev_state *mds, bool irq_avail)
++{
++	struct cxl_event_interrupt_policy policy = { 0 };
++	size_t policy_size;
++	int rc;
++
++	if (!cxl_dcd_supported(mds))
++		return;
++
++	if (!irq_avail) {
++		dev_info(mds->cxlds.dev, "DCD requires interrupts, disable DCD\n");
++		cxl_disable_dcd(mds);
++		return;
++	}
++
++	rc = cxl_event_get_int_policy(mds, &policy, &policy_size);
++	if (rc) {
++		dev_warn(mds->cxlds.dev,
++			 "Event interrupt policy failed (%d), disabling DCD\n", rc);
++		cxl_disable_dcd(mds);
++		return;
++	}
++
++	/*
++	 * dcd_settings cannot be sent to a device whose policy is too short
++	 * to hold it, so the device would never accept the setting
++	 * cxl_irqsetup() arms the DCD interrupt with.
++	 */
++	if (policy_size < sizeof(policy)) {
++		dev_warn(mds->cxlds.dev,
++			 "DCD supported but interrupt policy is only %zu bytes\n",
++			 policy_size);
++		cxl_disable_dcd(mds);
++	}
++}
++
+ static int cxl_event_config(struct pci_host_bridge *host_bridge,
+ 			    struct cxl_memdev_state *mds, bool irq_avail)
+ {
+@@ -750,10 +792,6 @@ static int cxl_event_config(struct pci_host_bridge *host_bridge,
+ 
+ 	if (!irq_avail) {
+ 		dev_info(mds->cxlds.dev, "No interrupt support, disable event processing.\n");
+-		if (cxl_dcd_supported(mds)) {
+-			dev_info(mds->cxlds.dev, "DCD requires interrupts, disable DCD\n");
+-			cxl_disable_dcd(mds);
+-		}
+ 		return 0;
+ 	}
+ 
+@@ -761,21 +799,6 @@ static int cxl_event_config(struct pci_host_bridge *host_bridge,
+ 	if (rc)
+ 		goto err;
+ 
+-	/*
+-	 * dcd_settings cannot be sent to a device whose policy is too short
+-	 * to hold it, so the device would never accept the setting
+-	 * cxl_irqsetup() arms the DCD interrupt with.
+-	 */
+-	if (cxl_dcd_supported(mds) && policy_size < sizeof(policy)) {
+-		dev_warn(mds->cxlds.dev,
+-			 "DCD supported but interrupt policy is only %zu bytes\n",
+-			 policy_size);
+-		cxl_disable_dcd(mds);
+-		/* DCD was the only reason to be here */
+-		if (!native_cxl)
+-			return 0;
+-	}
+-
+ 	if (native_cxl && cxl_event_fw_owns_mem_logs(&policy)) {
+ 		dev_err(mds->cxlds.dev,
+ 			"FW still in control of Event Logs despite _OSC settings\n");
+@@ -790,7 +813,7 @@ static int cxl_event_config(struct pci_host_bridge *host_bridge,
+ 	if (rc)
+ 		return rc;
+ 
+-	rc = cxl_irqsetup(mds, &policy, native_cxl, policy_size);
++	rc = cxl_irqsetup(mds, &policy, native_cxl);
+ 	if (rc)
+ 		return rc;
+ 
+@@ -1004,6 +1027,7 @@ static int cxl_pci_probe(struct pci_dev *pdev, const struct pci_device_id *id)
+ 		if (rc)
+ 			cxl_disable_dcd(mds);
+ 	}
++	cxl_dcd_event_precheck(mds, irq_avail);
+ 
+ 	rc = cxl_dpa_setup(cxlds, &range_info);
+ 	if (rc)
+@@ -1035,9 +1059,10 @@ static int cxl_pci_probe(struct pci_dev *pdev, const struct pci_device_id *id)
+ 		return rc;
+ 
+ 	/*
+-	 * cxl_event_config() may have disabled DCD; dynamic_ram_1 is keyed on
+-	 * it.  The memdev lock serializes the refresh with the one the endpoint
+-	 * port probe makes under cxl_mem_probe(), which holds it.
++	 * cxl_event_config() still disables DCD when the interrupt policy
++	 * cannot be set while BIOS owns the other logs; dynamic_ram_1 is keyed
++	 * on it.  The memdev lock serializes the refresh with the one the
++	 * endpoint port probe makes under cxl_mem_probe(), which holds it.
+ 	 */
+ 	if (dcd_supported && !cxl_dcd_supported(mds)) {
+ 		scoped_guard(device, &cxlmd->dev)

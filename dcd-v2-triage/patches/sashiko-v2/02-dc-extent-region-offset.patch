@@ -1,0 +1,77 @@
+diff --git a/drivers/cxl/core/extent.c b/drivers/cxl/core/extent.c
+index 025fe878e..6b5c63f0a 100644
+--- a/drivers/cxl/core/extent.c
++++ b/drivers/cxl/core/extent.c
+@@ -296,11 +296,20 @@ static int cxl_validate_extent(struct cxl_memdev_state *mds,
+ 		.start = cxled->dpa_res->start,
+ 		.end = cxled->dpa_res->end,
+ 	};
++	if (!range_contains(&ed_range, &ext_range)) {
++		dev_err_ratelimited(&cxled->cxld.dev,
++				    "DC extent DPA %pra (%pU) is not fully in ED %pra\n",
++				    &ext_range, extent->uuid, &ed_range);
++		return -ENXIO;
++	}
+ 	/*
+ 	 * The dax region maps extents at PMD granularity in HPA.  A DC region
+-	 * is 1-way interleaved, so the DPA offset maps linearly.
++	 * is 1-way interleaved, so the extent sits at its DPA offset into the
++	 * decoder from the region's HPA base.  The decoder's own hpa_range is
++	 * not used: under Normalized Addressing it is not in the region's
++	 * address space.
+ 	 */
+-	hpa = cxled->cxld.hpa_range.start + (start_dpa - cxled->dpa_res->start);
++	hpa = cxlr->cxlr_dax->hpa_range.start + (start_dpa - ed_range.start);
+ 	if (!IS_ALIGNED(hpa, PMD_SIZE) ||
+ 	    !IS_ALIGNED(length, PMD_SIZE)) {
+ 		dev_warn_ratelimited(&cxled->cxld.dev,
+@@ -308,12 +317,6 @@ static int cxl_validate_extent(struct cxl_memdev_state *mds,
+ 				     &ext_range, extent->uuid, hpa, (u64)PMD_SIZE);
+ 		return -EINVAL;
+ 	}
+-	if (!range_contains(&ed_range, &ext_range)) {
+-		dev_err_ratelimited(&cxled->cxld.dev,
+-				    "DC extent DPA %pra (%pU) is not fully in ED %pra\n",
+-				    &ext_range, extent->uuid, &ed_range);
+-		return -ENXIO;
+-	}
+ 
+ 	/* The decoder's partition says what its extents carry (Table 8-230) */
+ 	import_uuid(&uuid, extent->uuid);
+@@ -416,12 +419,11 @@ cxlr_dax_classify_extent(struct cxl_memdev_state *mds,
+  */
+ static struct cxl_dc_extent *
+ dc_extent_build(struct cxl_endpoint_decoder *cxled,
+-		struct cxl_dax_region *cxlr_dax,
+ 		struct cxl_extent *extent,
+ 		const struct range *ext_range, u16 seq_num)
+ {
+-	resource_size_t dpa_offset = ext_range->start - cxled->dpa_res->start;
+-	resource_size_t hpa = cxled->cxld.hpa_range.start + dpa_offset;
++	/* 1-way region: the region-relative HPA offset is the DPA offset */
++	u64 dpa_offset = ext_range->start - cxled->dpa_res->start;
+ 	struct cxl_dc_extent *dc_extent;
+ 
+ 	dc_extent = kzalloc_obj(*dc_extent);
+@@ -429,9 +431,8 @@ dc_extent_build(struct cxl_endpoint_decoder *cxled,
+ 		return ERR_PTR(-ENOMEM);
+ 
+ 	dc_extent->dpa_range = *ext_range;
+-	dc_extent->hpa_range.start = hpa - cxlr_dax->hpa_range.start;
+-	dc_extent->hpa_range.end = dc_extent->hpa_range.start +
+-				   range_len(ext_range) - 1;
++	dc_extent->hpa_range.start = dpa_offset;
++	dc_extent->hpa_range.end = dpa_offset + range_len(ext_range) - 1;
+ 	dc_extent->seq_num = seq_num;
+ 	import_uuid(&dc_extent->uuid, extent->uuid);
+ 	return dc_extent;
+@@ -567,8 +568,7 @@ int cxl_add_extent(struct cxl_memdev_state *mds, struct cxl_extent *extent,
+ 		break;
+ 	}
+ 
+-	dc_extent = dc_extent_build(cxled, cxlr_dax, extent, &ext_range,
+-				    seq_num);
++	dc_extent = dc_extent_build(cxled, extent, &ext_range, seq_num);
+ 	if (IS_ERR(dc_extent))
+ 		return PTR_ERR(dc_extent);
+ 
